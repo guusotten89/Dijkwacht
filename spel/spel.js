@@ -41,13 +41,14 @@ function maakWave(n, L, rng, aantalPaden, factor) {
   const soorten = Math.min(kan.length, n < 2 ? 1 : n < 5 ? 2 : n < 9 ? 3 : 4);
   let pogingen = 0;
   while (keuze.length < soorten && pogingen++ < 60) {
-    const t = kan[Math.floor(Math.max(rng(), rng()) * kan.length)];
+    const wil = rng() < .72, soort = kan.filter(t => !!VIJ[t].bende === wil), uitlijst = soort.length ? soort : kan, t = uitlijst[Math.floor(Math.max(rng(), rng()) * uitlijst.length)];      // ruim twee derde is mens: de bende van het land
     if (!keuze.includes(t)) keuze.push(t);
   }
   const open = openPaden(L, n, aantalPaden), nieuw = (L.openingen || []).find(o => o.wave === n);      // alleen paden die op deze wave open zijn
   let groepen = keuze.map((t, i) => {
-    const deel = budget / keuze.length, aantal = Math.max(1, Math.round(deel / VIJ[t].kost)), hp = Math.max(.4, Math.min(1, deel * 1.7 / VIJ[t].kost));      // een zwaargewicht die eigenlijk te duur is voor deze wave komt alleen, en wat zwakker
-    return { t, n: aantal, gat: Math.min(VIJ[t].gat, 24 / aantal), start: i * 3.5, pad: open[(i + n) % open.length], hp };
+    const deel = budget * (VIJ[t].bende ? 1.25 : .75) / keuze.reduce((s, q) => s + (VIJ[q].bende ? 1.25 : .75), 0), aantal = Math.max(1, Math.round(deel / VIJ[t].kost)), hp = Math.max(.4, Math.min(1, deel * 1.7 / VIJ[t].kost));      // een zwaargewicht die eigenlijk te duur is voor deze wave komt alleen, en wat zwakker
+    const troep = aantal > 1 && ['vechter', 'snel', 'zwerm'].includes(VIJ[t].rol) ? 1.6 : 1, man = Math.round(aantal * troep), M = man / aantal;      // een bende komt als troep: meer man, ieder wat minder taai en met minder goud op zak
+    return { t, n: man, goudM: 1 / M, gat: Math.min(VIJ[t].gat / M, 24 / man), start: i * 3.5, pad: open[(i + n) % open.length], hp: hp / M };
   });
   if (nieuw) groepen[0].pad = nieuw.pad;      // wat net opengaat wordt meteen gebruikt
   if (n >= 9 && open.length > 2) groepen = groepen.flatMap(gr => {      // later in een kaart met veel ingangen komt een grote groep over twee wegen tegelijk
@@ -104,7 +105,7 @@ function startWave() {
   let duur = 0;
   for (const gr of groepen) {
     const start = gr.start + (wacht[gr.pad] || 0);      // even wachten tot de nieuwe ingang echt open is
-    for (let i = 0; i < gr.n; i++) G.wachtrij.push({ op: G.tijd + start + i * gr.gat, t: gr.t, pad: gr.pad, hpM: hpM * (gr.hp || 1), levens: gr.levens, golf: n });
+    for (let i = 0; i < gr.n; i++) G.wachtrij.push({ op: G.tijd + start + i * gr.gat, t: gr.t, pad: gr.pad, hpM: hpM * (gr.hp || 1), levens: gr.levens, golf: n, goudM: gr.goudM });
     duur = Math.max(duur, start + gr.n * gr.gat);
   }
   G.wachtrij.sort((a, b) => a.op - b.op);
@@ -228,6 +229,7 @@ function maakVijand(t, padIdx, hpM, levens, afst, golf) {
     zij: rnd(-9, 9), kostLevens: levens || d.levens, blok: null, traag: 0, brand: 0, brandDps: 0, aanval: .6, heel: 2.5, dood: false, wiebel: Math.random() * TAU, wit: 0 };
   zetVijand(e); monsterBegin(e); G.vijanden.push(e);
   if (!G.gezien[t]) { G.gezien[t] = true; S.gezien[t] = 1; if (G.wave > 1 || t !== 'k') meld(d.naam + ': ' + d.tip, 4.5); }
+  return e;
 }
 function zetVijand(e) {
   const q = puntOpPad(e.pad, e.afst, e.seg);
@@ -249,7 +251,7 @@ function raak(e, schade, soort, bron, door) {      // door = deel van pantser of
   if (e.hp <= 0) {
     e.dood = true; if (e.blok) { e.blok.doel = null; e.blok = null; }
     if (d.kroost) for (let i = 0; i < d.kroost.n; i++) maakVijand(d.kroost.t, e.pad, e.hpM, null, Math.max(0, e.afst - i * 9), e.golf);
-    const buit = d.goud * (e.deel ? .3 : 1) * G.buit * (1 + V('algBuit') / 100);
+    const buit = d.goud * (e.goudM || 1) * (e.deel ? .3 : 1) * G.buit * (1 + V('algBuit') / 100);
     geefGoud(buit); S.tel.dood++; valNa(e); laatRest(e, true); monsterDood(e);
     G.teksten.push({ x: e.x, y: e.y - d.r * 2 - 6, txt: '+' + Math.round(buit), kleur: '#ffd24a', leven: .9 });
     stof(e.x, e.y - d.r, e.t === 'dw' ? '#9ffff0' : '#cfd8a8', d.baas ? 26 : 7);
@@ -473,7 +475,8 @@ function spreekUit(soort, x, y) {
     for (let i = 0; i < 4; i++) G.projectielen.push({ soort: 'meteoor', tx: x + rnd(-38, 38), ty: y + rnd(-26, 26), t: -i * .22, duur: .45, straal: 56, lo: 45, hi: 75, m });
     piep(240, .5, 'sawtooth', .05, 120);
   }
-  G.spreuk[soort] = spreukCd(soort); G.richt = null; G.telling.spreuken++; return true;
+  G.spreuk[soort] = spreukCd(soort); G.richt = null; G.telling.spreuken++; if (typeof geheimSpreuk === 'function') geheimSpreuk(soort, x, y);
+  return true;
 }
 const spreukCd = k => (k === 'versterking' ? 15 : SPREUKEN[k].cd) * (1 - V('algSpreuk') / 100);
 
@@ -545,7 +548,7 @@ function stap(dt) {
   if (!G || G.klaar) return;
   G.tijd += dt;
   if (G.volgendeIn != null) { G.volgendeIn -= dt; if (G.volgendeIn <= 0) startWave(); }
-  while (G.wachtrij.length && G.wachtrij[0].op <= G.tijd) { const w = G.wachtrij.shift(); maakVijand(w.t, w.pad, w.hpM, w.levens, 0, w.golf); }
+  while (G.wachtrij.length && G.wachtrij[0].op <= G.tijd) { const w = G.wachtrij.shift(); maakVijand(w.t, w.pad, w.hpM, w.levens, 0, w.golf).goudM = w.goudM || 1; }
   for (const k of Object.keys(G.spreuk)) if (G.spreuk[k] > 0) G.spreuk[k] = Math.max(0, G.spreuk[k] - dt);
   for (const f of G.fx) f.t += dt;
   if (G.fx.length) G.fx = G.fx.filter(f => f.t < f.duur);
@@ -781,6 +784,7 @@ function tekenMenuUitleg(g) {      // uitlegbalk bij een aangetikte keuze, in sc
 /* ---------- besturing ---------- */
 function tik(x, y) {
   if (!G || G.klaar) return;
+  if (typeof geheimAanraking === 'function') geheimAanraking();
   if (binnen(HUD.pauze, x, y)) { pauzeer(true); return; }
   if (G.pauze) return;
   if (binnen(HUD.snel, x, y)) { G.snelheid = G.snelheid > 1 ? 1 : 2; return; }
@@ -820,6 +824,7 @@ function tik(x, y) {
     G.menu = null;
   }
   if (heldTik(x, y)) return;
+  if (typeof geheimTik === 'function' && geheimTik(x, y)) return;
   let raak = null, ver = 34;      // de dichtstbijzijnde bouwplek; een toren kun je ook op zijn lijf aantikken
   for (const p of G.plekken) { let d = Math.hypot(p.x - x, p.y - y); if (p.toren) for (const h of [18, 36]) d = Math.min(d, Math.hypot(p.x - x, p.y - h - y) + 6); if (d < ver) { ver = d; raak = p; } }
   if (raak) { openMenu(raak); return; }

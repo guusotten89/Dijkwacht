@@ -1,0 +1,546 @@
+{
+ "vij-z01": {
+  "src": "sprites/vij-z01.webp",
+  "cel": 128,
+  "anker": [
+   60,
+   102
+  ],
+  "schaal": 0.3667,
+  "hoog": 55,
+  "anim": {
+   "loop": [
+    0,
+    8,
+    19
+   ],
+   "aanval": [
+    1,
+    8,
+    11
+   ]
+  },
+  "eens": {
+   "aanval": 4
+  }
+ },
+ "vij-z02": {
+  "src": "sprites/vij-z02.webp",
+  "cel": 128,
+  "anker": [
+   64,
+   108
+  ],
+  "schaal": 0.2668,
+  "hoog": 68,
+  "anim": {
+   "loop": [
+    0,
+    8,
+    19
+   ],
+   "aanval": [
+    1,
+    8,
+    12
+   ]
+  },
+  "eens": {
+   "aanval": 4
+  }
+ },
+ "vij-z03": {
+  "src": "sprites/vij-z03.webp",
+  "cel": 128,
+  "anker": [
+   64,
+   108
+  ],
+  "schaal": 0.3448,
+  "hoog": 61,
+  "anim": {
+   "loop": [
+    0,
+    8,
+    19
+   ]
+  },
+  "eens": {}
+ },
+ "vij-z04": {
+  "src": "sprites/vij-z04.webp",
+  "cel": 128,
+  "anker": [
+   58,
+   108
+  ],
+  "schaal": 0.527,
+  "hoog": 44,
+  "anim": {
+   "loop": [
+    0,
+    8,
+    19
+   ],
+   "aanval": [
+    1,
+    8,
+    11
+   ]
+  },
+  "eens": {
+   "aanval": 4
+  }
+ },
+ "vij-z05": {
+  "src": "sprites/vij-z05.webp",
+  "cel": 128,
+  "anker": [
+   64,
+   105
+  ],
+  "schaal": 0.5615,
+  "hoog": 63,
+  "anim": {
+   "loop": [
+    0,
+    8,
+    14.7
+   ],
+   "aanval": [
+    1,
+    8,
+    11
+   ]
+  },
+  "eens": {
+   "aanval": 4
+  }
+ },
+ "vij-z06": {
+  "src": "sprites/vij-z06.webp",
+  "cel": 128,
+  "anker": [
+   64,
+   108
+  ],
+  "schaal": 0.5241,
+  "hoog": 74,
+  "anim": {
+   "loop": [
+    0,
+    8,
+    14.7
+   ],
+   "aanval": [
+    1,
+    8,
+    11
+   ],
+   "extra": [
+    2,
+    8,
+    10
+   ]
+  },
+  "eens": {
+   "aanval": 4,
+   "extra": 4
+  }
+ },
+ "vij-z07": {
+  "src": "sprites/vij-z07.webp",
+  "cel": 128,
+  "anker": [
+   64,
+   108
+  ],
+  "schaal": 0.4853,
+  "hoog": 71,
+  "anim": {
+   "loop": [
+    0,
+    8,
+    19
+   ],
+   "aanval": [
+    1,
+    8,
+    11
+   ]
+  },
+  "eens": {
+   "aanval": 4
+  }
+ },
+ "vij-z08": {
+  "src": "sprites/vij-z08.webp",
+  "cel": 128,
+  "anker": [
+   64,
+   106
+  ],
+  "schaal": 0.4743,
+  "hoog": 74,
+  "anim": {
+   "loop": [
+    0,
+    8,
+    19
+   ],
+   "aanval": [
+    1,
+    8,
+    10
+   ],
+   "rust": [
+    2,
+    9,
+    4.1
+   ]
+  },
+  "eens": {
+   "aanval": 4,
+   "rust": 2
+  }
+ },
+ "vij-z09": {
+  "src": "sprites/vij-z09.webp",
+  "cel": 128,
+  "anker": [
+   73,
+   108
+  ],
+  "schaal": 0.5039,
+  "hoog": 70,
+  "anim": {
+   "loop": [
+    0,
+    8,
+    15.7
+   ]
+  },
+  "eens": {}
+ },
+ "vij-z10": {
+  "src": "sprites/vij-z10.webp",
+  "cel": 128,
+  "anker": [
+   64,
+   101
+  ],
+  "schaal": 0.6066,
+  "hoog": 43,
+  "anim": {
+   "loop": [
+    0,
+    8,
+    14.5
+   ],
+   "aanval": [
+    1,
+    8,
+    11
+   ]
+  },
+  "eens": {
+   "aanval": 4
+  }
+ },
+ "vij-z11": {
+  "src": "sprites/vij-z11.webp",
+  "cel": 128,
+  "anker": [
+   64,
+   114
+  ],
+  "schaal": 0.6066,
+  "hoog": 76,
+  "anim": {
+   "loop": [
+    0,
+    8,
+    17.8
+   ],
+   "aanval": [
+    1,
+    8,
+    11
+   ]
+  },
+  "eens": {
+   "aanval": 4
+  }
+ },
+ "vij-z12": {
+  "src": "sprites/vij-z12.webp",
+  "cel": 128,
+  "anker": [
+   64,
+   108
+  ],
+  "schaal": 0.7055,
+  "hoog": 62,
+  "anim": {
+   "loop": [
+    0,
+    8,
+    9
+   ],
+   "aanval": [
+    1,
+    8,
+    11
+   ]
+  },
+  "eens": {
+   "aanval": 4
+  }
+ },
+ "vij-z13": {
+  "src": "sprites/vij-z13.webp",
+  "cel": 128,
+  "anker": [
+   59,
+   100
+  ],
+  "schaal": 0.713,
+  "hoog": 75,
+  "anim": {
+   "loop": [
+    0,
+    8,
+    8.6
+   ],
+   "aanval": [
+    1,
+    8,
+    11
+   ]
+  },
+  "eens": {
+   "aanval": 4
+  }
+ },
+ "vij-z14": {
+  "src": "sprites/vij-z14.webp",
+  "cel": 128,
+  "anker": [
+   64,
+   108
+  ],
+  "schaal": 0.5459,
+  "hoog": 74,
+  "anim": {
+   "loop": [
+    0,
+    8,
+    6.7
+   ]
+  },
+  "eens": {}
+ },
+ "vij-z15": {
+  "src": "sprites/vij-z15.webp",
+  "cel": 128,
+  "anker": [
+   64,
+   108
+  ],
+  "schaal": 0.5682,
+  "hoog": 100,
+  "anim": {
+   "loop": [
+    0,
+    8,
+    8.9
+   ]
+  },
+  "eens": {}
+ },
+ "vij-z16": {
+  "src": "sprites/vij-z16.webp",
+  "cel": 128,
+  "anker": [
+   70,
+   95
+  ],
+  "schaal": 0.6896,
+  "hoog": 51,
+  "anim": {
+   "loop": [
+    0,
+    8,
+    8.4
+   ]
+  },
+  "eens": {}
+ },
+ "vij-z17": {
+  "src": "sprites/vij-z17.webp",
+  "cel": 128,
+  "anker": [
+   64,
+   108
+  ],
+  "schaal": 0.5697,
+  "hoog": 77,
+  "anim": {
+   "loop": [
+    0,
+    8,
+    6.2
+   ]
+  },
+  "eens": {}
+ },
+ "vij-z18": {
+  "src": "sprites/vij-z18.webp",
+  "cel": 128,
+  "anker": [
+   64,
+   108
+  ],
+  "schaal": 0.4787,
+  "hoog": 86,
+  "anim": {
+   "loop": [
+    0,
+    8,
+    19
+   ],
+   "aanval": [
+    1,
+    8,
+    11
+   ],
+   "extra": [
+    2,
+    8,
+    9
+   ]
+  },
+  "eens": {
+   "aanval": 4,
+   "extra": 4
+  }
+ },
+ "vij-z19": {
+  "src": "sprites/vij-z19.webp",
+  "cel": 128,
+  "anker": [
+   56,
+   106
+  ],
+  "schaal": 0.5647,
+  "hoog": 67,
+  "anim": {
+   "loop": [
+    0,
+    8,
+    18.9
+   ],
+   "aanval": [
+    1,
+    8,
+    11
+   ],
+   "extra": [
+    2,
+    8,
+    9
+   ]
+  },
+  "eens": {
+   "aanval": 4,
+   "extra": 4
+  }
+ },
+ "vij-z20": {
+  "src": "sprites/vij-z20.webp",
+  "cel": 192,
+  "anker": [
+   96,
+   162
+  ],
+  "schaal": 0.6442,
+  "hoog": 123,
+  "anim": {
+   "loop": [
+    0,
+    8,
+    5.7
+   ],
+   "aanval": [
+    1,
+    8,
+    9
+   ]
+  },
+  "eens": {
+   "aanval": 4
+  }
+ },
+ "vij-z21": {
+  "src": "sprites/vij-z21.webp",
+  "cel": 192,
+  "anker": [
+   96,
+   154
+  ],
+  "schaal": 0.7065,
+  "hoog": 112,
+  "anim": {
+   "loop": [
+    0,
+    8,
+    6.2
+   ],
+   "aanval": [
+    1,
+    8,
+    11
+   ],
+   "extra": [
+    2,
+    8,
+    10
+   ]
+  },
+  "eens": {
+   "aanval": 4,
+   "extra": 4
+  }
+ },
+ "vij-z22": {
+  "src": "sprites/vij-z22.webp",
+  "cel": 192,
+  "anker": [
+   100,
+   152
+  ],
+  "schaal": 0.7004,
+  "hoog": 134,
+  "anim": {
+   "loop": [
+    0,
+    8,
+    8
+   ],
+   "aanval": [
+    1,
+    8,
+    9
+   ],
+   "extra": [
+    2,
+    8,
+    9
+   ]
+  },
+  "eens": {
+   "aanval": 4,
+   "extra": 4
+  }
+ }
+}

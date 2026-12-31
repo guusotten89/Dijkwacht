@@ -1,7 +1,7 @@
 'use strict';
 /* Dijkwacht: schermen, werkplaats, kisten, back-up, opslag in het account en de spellus. */
 let scherm = 'home', laatsteModus = 'snel', laatsteLevel = 0;
-const SCHERMEN = ['home', 'kaart', 'klaar', 'werkplaats', 'kisten', 'boek', 'prestaties', 'backup', 'spel'];
+const SCHERMEN = ['home', 'kaart', 'klaar', 'werkplaats', 'kisten', 'boek', 'geheimen', 'prestaties', 'backup', 'spel'];
 const getal = v => String(Number(v.toFixed(2))).replace('.', ',');
 function el(tag, klas, tekst) { const e = document.createElement(tag); if (klas) e.className = klas; if (tekst != null) e.textContent = tekst; return e; }
 
@@ -23,6 +23,7 @@ function naar(naam) {
   else if (naam === 'backup') tekenBackup();
   else if (naam === 'klaar') tekenKlaar();
   else if (naam === 'boek') tekenBoek();
+  else if (naam === 'geheimen') tekenGeheimboek();
   else if (naam === 'prestaties') tekenPrestaties();
   if (naam !== 'spel') { const s = $('s-' + naam); if (s) s.scrollTop = 0; }
 }
@@ -38,7 +39,7 @@ function tekenHome() {
   for (const id of HELDVOLGORDE) for (const s of HELDSPOREN) gekocht += HU(id, s.id);
   $('h-werk').textContent = gekocht ? gekocht + ' upgrades gekocht' : 'Upgrades voor torens, poppetjes en helden';
   const gezien = Object.keys(S.gezien).length;
-  $('h-boek').textContent = gezien ? gezien + ' van ' + Object.keys(VIJ).length + ' vijanden gezien' : 'Wie je al bent tegengekomen';
+  $('h-boek').textContent = gezien ? gezien + ' van ' + boekTypes().length + ' vijanden gezien' : 'Wie je al bent tegengekomen';
   const nieuw = wolkGeweest ? controleerPrestaties() : [], behaald = Object.keys(S.prestaties).length;      // pas boeken als de opslag in het account gelezen is
   if (nieuw.length) bewaar();
   $('h-prest').textContent = nieuw.length ? 'Nieuw: ' + nieuw.map(p => p.naam).join(', ') : behaald ? behaald + ' van ' + PRESTATIES.length + ' behaald' : 'Kleine doelen met een beloning';
@@ -46,7 +47,7 @@ function tekenHome() {
   $('h-kist').textContent = kisten ? kisten + (kisten === 1 ? ' kist wacht op je' : ' kisten wachten op je') : 'Nog geen kisten';
   $('b-geluid').textContent = $('p-geluid').textContent = S.geluid ? 'Geluid staat aan' : 'Geluid staat uit';
   $('b-muziek').textContent = $('p-muziek').textContent = S.muziek ? 'Muziek staat aan' : 'Muziek staat uit';
-  $('h-geheim').textContent = 'Geheimen gevonden: ' + Object.keys(S.eieren).length + ' van ' + EIEREN.length;
+  $('h-geheim').textContent = 'Geheimenboek: ' + gehTel() + ' van ' + GEHEIMEN.length;
   $('h-wolk').textContent = wolkKlaar ? 'Voortgang staat in je Claude-account' : 'Voortgang staat op dit toestel';
 }
 
@@ -203,13 +204,15 @@ function vijTrekjes(d) {      // eigenschappen in gewone woorden
   return uit;
 }
 function tekenBoek() {
-  const lijst = $('bo-lijst'), types = Object.keys(VIJ), n = types.filter(t => S.gezien[t]).length, deel = t => VIJ[t].baas ? 'baas' : VIJ[t].land || 'zwerf'; lijst.textContent = '';
-  const namen = Object.assign({ zwerf: 'De Zwervers' }, VOLKEN, { baas: 'De Veldheren' }); if (!namen[tekenBoek.deel]) tekenBoek.deel = G && G.L && G.L.thema && VOLKEN[G.L.thema] ? G.L.thema : THEMAVOLGORDE[Math.min(7, LEVELS[Math.max(0, S.sterren.findIndex(v => !v))].regio)];
+  const lijst = $('bo-lijst'), types = boekTypes(), n = types.filter(t => S.gezien[t]).length, deel = t => VIJ[t].baas ? 'baas' : VIJ[t].land || 'zwerf'; lijst.textContent = '';
+  const namen = Object.assign({ zwerf: 'De Zwervers' }, Object.fromEntries(REGIOS.map(R => [R.id, R.naam])), { baas: 'De Veldheren' }); if (!namen[tekenBoek.deel]) tekenBoek.deel = G && G.L && G.L.thema && VOLKEN[G.L.thema] ? G.L.thema : THEMAVOLGORDE[Math.min(7, LEVELS[Math.max(0, S.sterren.findIndex(v => !v))].regio)];
   const tabs = $('bo-tabs'); tabs.textContent = ''; for (const [id, naam] of Object.entries(namen)) { const l = types.filter(t => deel(t) === id), z = l.filter(t => S.gezien[t]).length, b = el('button', id === tekenBoek.deel ? 'nu' : ''); b.append(el('b', '', naam), el('span', '', z + ' van ' + l.length)); b.setAttribute('aria-pressed', id === tekenBoek.deel); b.addEventListener('click', () => { tekenBoek.deel = id; tekenBoek(); }); tabs.append(b); }
-  $('bo-volk').textContent = VOLKVERHAAL[tekenBoek.deel];
+  const nu = tekenBoek.deel, kop = (naam, verhaal) => { const h = el('div', 'bo-kop'); h.append(el('h3', '', naam), el('p', '', verhaal)); lijst.append(h); }; let stuk = '';
+  $('bo-volk').textContent = BENDES[nu] ? '' : VOLKVERHAAL[nu]; $('bo-volk').hidden = !!BENDES[nu];
   for (const t of types) {
     if (deel(t) !== tekenBoek.deel) continue;
-    const d = VIJ[t], gezien = !!S.gezien[t];
+    const d = VIJ[t], gezien = !!S.gezien[t], bij = BENDES[nu] ? (d.bende ? 'bende' : 'volk') : '';
+    if (bij !== stuk) { stuk = bij; if (bij === 'bende') kop(...BENDES[nu]); else kop(VOLKEN[nu], VOLKVERHAAL[nu]); }      // eerst de bende van het land, dan zijn wezens
     const k = el('div', 'tegel vijkaart' + (gezien ? '' : ' onbekend')), cv = el('canvas'), tekst = el('div', 'tekst');
     cv.width = 208; cv.height = 208; cv.dataset.vij = t; cv.dataset.gezien = gezien ? '1' : '';
     cv.setAttribute('role', 'img'); cv.setAttribute('aria-label', gezien ? d.naam : 'Schim van een onbekende vijand');

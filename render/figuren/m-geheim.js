@@ -340,10 +340,10 @@ const kabouterAnim = Object.fromEntries(['gras', 'zee', 'bos', 'dorp', 'jungle',
 
 /* ---------- 20 ijsklomp ---------- */
 function bouwIjsklomp() {
-  const f = new Figuur(), rand = stof(0xdff4ff), ijs = doorzichtig(0x7fc4ea, .42, { ruw: .3, spiegel: .35, vlak: true }), wit = stof(0xf8fdff), rood = lichtgevend(0xe0281c, .55), sets = [];
+  const f = new Figuur(), rand = stof(0xdff4ff), ijs = doorzichtig(0x8fd0f0, .52, { ruw: .25, spiegel: .5, vlak: true }), wit = stof(0xf8fdff), rood = lichtgevend(0xe0281c, .55), sets = [];
   const muts = (y, s) => groep({ pos: [0, y, 0], schaal: s }, hoorn([[0, 0, 0], [0, .3, 0], [.05, .55, 0], [.16, .72, 0]], [.32, .2, .1, .02], rood), ring(.32, .06, stof(0xf6ead0), { rot: [PI / 2, 0, 0] })), gez = y => groep({ pos: [0, y, 0] }, bol(.28, stof(0xf6c9a0)), bol(.2, wit, { pos: [0, -.14, .12] }), bol(.07, stof(0xf0a078), { pos: [0, -.02, .28] }), ...[-1, 1].map(s => bol(.045, glans(INKT), { pos: [s * .11, .06, .25] })));
-  const blok = (b, h, z) => rots(1, ijs, { zaad: z, ruis: .13, detail: 1, pos: [0, h * .46, 0], schaal: [b * .62, h * .56, b * .56] });
-  const voet = (n, r) => Array.from({ length: n }, (_, i) => { const a = i / n * TAU + .4; return bol(.1 + .07 * ((i * 3) % 4) / 3, i % 2 ? wit : rand, { pos: [Math.cos(a) * r * (.8 + .2 * ((i * 5) % 3) / 2), .02, Math.sin(a) * r * .8], schaal: [2.1, .5, 1.6] }); }), glim = (x, y, h) => stok([x, y, .5], [x + .06, y + h, .47], .02, lichtgevend(0xffffff, .8));
+  const blok = (b, h, z) => rots(1, ijs, { zaad: z, ruis: .1, detail: 1, pos: [0, h * .46, 0], schaal: [b * .74, h * .6, b * .66] });
+  ijs.depthWrite = true; const voet = (n, r) => Array.from({ length: n - 3 }, (_, i) => { const a = i / (n - 3) * TAU + .9 * ((i * 5) % 3); return bol(.1 + .07 * ((i * 3) % 4) / 3, i % 2 ? wit : rand, { pos: [Math.cos(a) * r * (.8 + .2 * ((i * 5) % 3) / 2), .02, Math.sin(a) * r * .8], schaal: [2.1, .5, 1.6] }); }), glim = (x, y, h) => stok([x, y, .5], [x + .06, y + h, .47], .02, lichtgevend(0xffffff, .8));
   sets.push([muts(.82, .95), gez(.7), bol(.27, stof(0x2f6fd6), { pos: [0, .34, 0] }), blok(1.35, 1.65, 4), ...voet(8, .72), glim(-.35, .7, .4)]);
   sets.push([muts(.8, .95), gez(.7), bol(.27, stof(0x2f6fd6), { pos: [0, .34, 0] }), blok(1.15, 1.2, 6), ...voet(6, .62), glim(-.3, .5, .3), bol(.5, mat(0x8fd0f2, { ruw: .15, spiegel: .9 }), { schaal: [1.4, .06, 1.1] })]);
   sets.push([muts(.8, .95), gez(.7), bol(.27, stof(0x2f6fd6), { pos: [0, .34, 0] }), blok(.95, .62, 8), bol(.6, mat(0x8fd0f2, { ruw: .15, spiegel: .9 }), { schaal: [1.5, .06, 1.15] })]);

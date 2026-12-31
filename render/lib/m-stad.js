@@ -19,7 +19,7 @@ export function def(P, id, o) {
     if (a.weg) a.fps = Math.round(klem(a.beelden * o.sp * .848 * kruin / (a.weg * o.hoogte), a.min ?? 7, a.max ?? 15) * 10) / 10;
     delete a.weg; delete a.min; delete a.max; anim[n] = a;
   }
-  return { id: 'vij-' + id, cel, zoom, anker: [ax, ay], veld: { hoogte: o.hoogte, kruin }, bouw: () => o.bouw().klaar(), anim, toneel: { draai: o.draai ?? 47, ...(o.toneel || {}) }, ...(o.kwaliteit ? { kwaliteit: o.kwaliteit } : {}) };
+  return { id: 'vij-' + id, cel, zoom, anker: [ax, ay], veld: { hoogte: o.hoogte, kruin }, bouw: () => o.bouw().klaar(), anim, toneel: { draai: o.draai ?? 47, ...(o.toneel || {}) }, kwaliteit: o.kwaliteit ?? 68 };
 }
 export const lus = (beelden, pose, o = {}) => ({ beelden, fps: 10, lus: true, pose, ...o });
 export const eens = (beelden, raak, pose, o = {}) => ({ beelden, fps: o.fps ?? 11, raak: raak / beelden, pose, ...o });
@@ -66,6 +66,21 @@ export function lopen(q, o = {}, extra = {}) {
 export const sta = (extra = {}) => ({ heup: { p: [0, -.04, 0], r: [.1, -.32, 0] }, romp: [.06, -.1, 0], hoofd: [-.08, -.18, 0], stapL: [.03, 0, .13, 0, .15], stapR: [-.04, 0, -.1, 0, -.4], ...extra });
 /** grijp(plek, wijs, knik): hand naar een plek in modelruimte, het voorwerp wijst langs wijs. */
 export const grijp = (doel, wijs, knik) => ({ doel, ...(wijs ? { wijs } : {}), knik: knik ?? [-1, -.5, -.5] });
+
+/** extraarm(f, naam, zijde, plek, { boven, onder }): nog een arm aan de romp. Botten arm/elleboog/hand/greep + naam, keten grijp + naam (bijvoorbeeld naam '2R'). */
+export function extraarm(f, naam, s, plek, o = {}) {
+  const a = o.boven ?? .4, b = o.onder ?? .38;
+  f.bot('arm' + naam, 'romp', plek, { soort: 'schouder', zijde: s }); f.bot('elleboog' + naam, 'arm' + naam, [0, -a, 0], { soort: 'scharnier', richting: -1 }); f.bot('hand' + naam, 'elleboog' + naam, [0, -b, 0]); f.bot('greep' + naam, 'hand' + naam, [0, -.03, 0], { rust: [PI / 2, 0, 0] });
+  f.ik('grijp' + naam, { boven: 'arm' + naam, onder: 'elleboog' + naam, eind: 'hand' + naam, knik: [s * .9, -.4, -.3] });
+  const [d1, d2] = o.dik ?? [.14, .13], hr = o.handr ?? .17;
+  f.hang('arm' + naam, bol(d1 * 1.12, o.mouw), capsule(d1, a, o.mouw, { pos: [0, -a / 2, 0] })); f.hang('elleboog' + naam, bol(d2, o.onder_ ?? o.mouw), cilinder(d2 * .95, d2 * (o.wijd ?? 1.1), b - .04, o.onder_ ?? o.mouw, { pos: [0, -(b - .04) / 2, 0] }), o.manchet ? ring(d2 * (o.wijd ?? 1.1), d2 * .28, o.manchet, { pos: [0, -b + .06, 0], rot: [PI / 2, 0, 0] }) : null);
+  f.hang('hand' + naam, bol(hr, o.hand, { pos: [0, -.03, 0], schaal: [.9, 1, 1] }), bol(hr * .42, o.hand, { pos: [-s * hr * .75, -.02, hr * .45] }));
+  return f;
+}
+/** recht(f, bot, ouder): houd een bot altijd rechtop in de wereld, hoe zijn ouder ook draait (kaars, pannetje, domper). */
+export function rechtop(f, bot, ouder, o = {}) {
+  f.dynamisch.push(g => { const q = new THREE.Quaternion(), w = g.wortel.getWorldQuaternion(new THREE.Quaternion()); g.g[ouder].getWorldQuaternion(q); g.g[bot].quaternion.copy(q.invert().multiply(w)); if (o.rot) g.g[bot].rotateX(o.rot); g.g[bot].updateMatrixWorld(true); }); return f;
+}
 
 /* ---------- gezicht ---------- */
 /** kijkers(f, bot, { x, y, z, r, blik, lid, zak, boos, wit, iris, pupil, gloei }): twee ogen met oogleden. zak = hoe ver het lid zakt (0..1), boos > 0 binnenhoek omlaag. */

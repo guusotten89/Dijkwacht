@@ -232,6 +232,11 @@ function vijAnimatie(e, tijd, id, m) {
     if (e.daadT != null && tijd >= e.daadT && tijd - e.daadT < spriteDuur(id, 'extra') - raak) return ['extra', raak + tijd - e.daadT, 0];
     if (teller <= raak && !(e.rust > 0)) return ['extra', raak - teller, 0];
   }
+  if (A.extra && !d.roept && !d.heelt && e.daadT != null) {      // schieten, werpen, betoveren of trekken: eerst richten, dan het schot
+    const raak = spriteRaak(id, 'extra'), na = tijd - e.daadT, voor = d.spuug && na < 4 ? (e.spuugIn || 0) - tijd : 9;
+    if (na >= 0 && na < spriteDuur(id, 'extra') - raak) return ['extra', raak + na, 0];
+    if (voor >= 0 && voor <= raak && e.blok == null) return ['extra', raak - voor, 0];
+  }
   const zweeft = VIJZWEEF[e.t], lus = zweeft ? tijd + wiebel : (e.afst || 0) / d.sp + wiebel;      // lopen: de pas volgt de afgelegde weg, dus traag = langzamer en stilstaan = stil
   if (e.blok && A.aanval && !(e.verlamd > 0)) {
     const raak = spriteRaak(id, 'aanval'), s = e.blok;

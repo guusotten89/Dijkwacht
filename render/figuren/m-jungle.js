@@ -1,7 +1,7 @@
 /* Dijkwacht: Smaragdwildernis, het volk van de Kalenderkikkers (j01 tot j22). Ontwerp: ontwerp/bestiarium.json.
    Geleerde kikkers en hun tempelgenoten: brede monden, grote ogen, trapjesranden, natte huid, jade, goudplaat en orchideeën. Elke figuur heeft een loop; aanval en extra volgens LEESMIJ.md. */
 import { def, met, klap, loop2, hup, kikker, kikkerkop, zwemvoet, kijker, dicht, kijkt, spuit, licht, tong, noten, grondring, nat, wol, steenm, goud, ei, opE, lijnE, PI, NUL, ZIJ, INKT,
-  THREE, Figuur, TAU, bol, capsule, doos, cilinder, kegel, ring, draai, bolkap, buis, pers, groep, gloed, slang, kettingbotten, staaf, zetStaaf, stof, leer, metaal, glans, lichtgevend, mat, mens, sleutels, plus, loopbenen, stap, golf, puls, klem, uit, aan, zacht, recht, stok, langs, tand, pluk, staart, totRust } from '../lib/m-jungle-ijs.js';
+  THREE, Figuur, TAU, NAAR_CAMERA, bol, capsule, doos, cilinder, kegel, ring, draai, bolkap, buis, pers, groep, gloed, slang, kettingbotten, staaf, zetStaaf, stof, leer, metaal, glans, lichtgevend, mat, mens, sleutels, plus, loopbenen, stap, golf, puls, klem, uit, aan, zacht, recht, stok, langs, tand, pluk, staart, totRust } from '../lib/m-jungle-ijs.js';
 import { poot, draf, veelpoot, slag } from '../lib/wezen.js';
 import { vier, galop } from '../lib/leven-delen.js';
 import { mosplak, graspol, bloem, klimop, veervleugel } from '../lib/bond-delen.js';
@@ -148,7 +148,7 @@ function bouwSlang() {
   tong(f, 'tong', 'kop', [0, -.04, .34], [0, -.1, 1], .28, .02, nat(0xf0508a));
   return f.klaar();
 }
-const slangLoop = q => { const w = Math.round(golf(q) * 2) / 2, g = golf(q), h = golf(q, .25); return { s1: [0, 0, -.6 * g], s2: [0, 0, 1.1 * g], s3: [0, 0, -1.15 * g], s4: [0, 0, 1.1 * g], s5: [0, 0, -.45 * g], lijf: { p: [-.14 * g, 0, .1 * golf(q * 2)] }, s6: [.12 * golf(q * 2), 0, 0], s8: [-.1 * golf(q * 2, .1), .0, 0], kop: [.06 * golf(q * 2, .2), .2 * w - .1, .08 * g], tong: q > .5 && q < .8 ? 1 : 0, kaak: NUL }; };
+const slangLoop = q => { const w = Math.round(golf(q) * 2) / 2, g = golf(q), o = .5 + .5 * golf(q, .2); return { s1: [-.3 * o, 0, -.4 * g], s2: [.42 * o, 0, .8 * g], s3: [.16 * o, 0, -.85 * g], s4: [-.28 * o, 0, .8 * g], s5: [0, 0, -.35 * g], lijf: { p: [-.14 * g, 0, .1 * golf(q * 2)] }, s6: [.12 * golf(q * 2), 0, 0], s8: [-.1 * golf(q * 2, .1), .0, 0], kop: [.06 * golf(q * 2, .2), .2 * w - .1, .08 * g], tong: q > .5 && q < .8 ? 1 : 0, kaak: NUL }; };
 const SL = { s6: NUL, s7: NUL, s8: NUL, kop: [0, -.1, 0], kaak: NUL, lijf: { p: NUL } };
 const slangBeet = klap(SL, { s6: [-.35, 0, 0], s7: [-.3, 0, 0], s8: [.1, 0, 0], kop: [-.1, -.1, 0], kaak: [.6, 0, 0], lijf: { p: [0, 0, -.12] } }, { s6: [.55, 0, 0], s7: [.55, 0, 0], s8: [.1, 0, 0], kop: [-.75, -.1, 0], kaak: [.15, 0, 0], lijf: { p: [0, 0, .2] } }, { s6: [.35, 0, 0], s7: [.35, 0, 0], s8: [.05, 0, 0], kop: [-.5, -.1, .15], kaak: [.05, 0, 0], lijf: { p: [0, 0, .1] } });
 
@@ -245,17 +245,18 @@ const jockSlag = klap(JK, { ...JK, lijf: { p: [0, 0, -.08], r: [-.15, 0, 0] }, z
 /* ================= j12 Gordelbol ================= */
 function bouwGordel() {
   const f = new Figuur(), g = goud(), br = leer(0x8a5f3c, { ruw: .5 }), huid = stof(0xc8a888), huidd = stof(0x9a7a5c), sm = nat(SMARAGD);
-  f.bot('dier', 'wortel', [0, 0, 0]); f.bot('lijf', 'dier', [0, .42, 0]); f.bot('kop', 'lijf', [0, .0, .5]); f.bot('bal', 'wortel', [0, .5, 0]);
+  f.bot('dier', 'wortel', [0, 0, 0]); f.bot('lijf', 'dier', [0, .52, 0]); f.bot('kop', 'lijf', [0, .02, .6]); f.bot('bal', 'wortel', [0, .5, 0]);
   f.hang('lijf', ei(.36, .3, .6, huid, { pos: [0, -.06, 0] }));
-  for (let i = 0; i < 9; i++) { const z = -.56 + i * .135, R = .2 + .3 * Math.sqrt(Math.max(0, 1 - (z / .66) ** 2)); f.hang('lijf', ei(R * .98, R * .9 + (i % 2 ? .02 : 0), .085, i % 2 ? g : br, { pos: [0, .02, z], rot: [-.12, 0, 0] })); if (i % 2 === 0 && i > 1 && i < 8) for (const a of [-1.9, -1.35, -.8, -.25, .4]) f.hang('lijf', bol(.032, g, { pos: [Math.sin(a) * R * .99, .02 + Math.cos(a) * R * .92, z + .02], schaduw: false })); }
-  f.hang('kop', ei(.17, .17, .2, huid, { pos: [0, .04, .02] }), langs(kegel(.12, .34, huid, { pos: [0, -.02, .26] }), [0, -.22, 1]), bol(.045, mat(0x5a2a30, { ruw: .4 }), { pos: [0, -.06, .42] }), ei(.15, .08, .16, g, { pos: [0, .16, .0] }), doos(.06, .05, .2, sm, { rond: .02, pos: [0, .235, .02] }));
-  for (const [z, s] of ZIJ) { f.hang('kop', groep({ pos: [s * .13, .24, -.06], rot: [0, 0, -s * .35] }, ei(.07, .17, .045, huidd), ei(.04, .11, .03, stof(0xe8a8a0), { pos: [0, 0, .03] }))); kijker(f, 'kop', [s * .13, .07, .15], .075, [s * .5 - .2, .1, 1], { pupil: .62 }); }
-  vier(f, { x: .24, zv: .28, za: -.3, y: -.18, boven: .13, onder: .15, dik: [.09, .07, .09], mat: huidd, matTeen: huidd });
+  for (let i = 0; i < 9; i++) { const z = -.54 + i * .125, R = .18 + .27 * Math.sqrt(Math.max(0, 1 - (z / .66) ** 2)); f.hang('lijf', ei(R * .98, R * .9 + (i % 2 ? .02 : 0), .085, i % 3 === 1 ? g : i % 3 === 2 ? br : leer(0xb88850, { ruw: .5 }), { pos: [0, .02, z], rot: [-.12, 0, 0] })); if (i % 2 === 0 && i > 1 && i < 8) for (const a of [-1.9, -1.35, -.8, -.25, .4]) f.hang('lijf', bol(.032, g, { pos: [Math.sin(a) * R * .99, .02 + Math.cos(a) * R * .92, z + .02], schaduw: false })); }
+  f.hang('kop', ei(.2, .2, .24, huid, { pos: [0, .05, .02] }), langs(kegel(.12, .34, huid, { pos: [0, -.02, .26] }), [0, -.22, 1]), bol(.045, mat(0x5a2a30, { ruw: .4 }), { pos: [0, -.06, .42] }), ei(.15, .08, .16, g, { pos: [0, .16, .0] }), doos(.06, .05, .2, sm, { rond: .02, pos: [0, .235, .02] }));
+  for (const [z, s] of ZIJ) { f.hang('kop', groep({ pos: [s * .14, .3, .0], rot: [0, 0, -s * .35], schaal: 1.35 }, ei(.07, .17, .045, huidd), ei(.04, .11, .03, stof(0xe8a8a0), { pos: [0, 0, .03] }))); kijker(f, 'kop', [s * .15, .09, .17], .095, [s * .5 - .2, .1, 1], { pupil: .62 }); }
+  vier(f, { x: .24, zv: .28, za: -.3, y: -.2, boven: .16, onder: .18, dik: [.1, .08, .1], mat: huidd, matTeen: huidd });
   for (const n of ['VL', 'VR', 'AL', 'AR']) f.hang('teen' + n, ...[-.045, .045].map(x => tand(.03, .1, { pos: [x, 0, .11], naar: [0, -.2, 1] })));
   const st = staart(f, 'staart', 'lijf', [0, -.05, -.55], { n: 5, lengte: .15, stralen: [.13, .11, .085, .06, .04, .015], mat: huidd, rust: [-1.75, 0, 0], krul: [.12, 0], sleep: .06, wind: .16 }); st.forEach((n, i) => f.hang(n, ring(.125 - .022 * i, .026, i % 2 ? br : g, { rot: [PI / 2, 0, 0], pos: [0, .05, 0] })));
-  const R = .47; f.hang('bal', bol(R * .96, br)); for (let i = 0; i < 8; i++) { const a = i * TAU / 8; f.hang('bal', groep({ rot: [a, 0, 0] }, doos(.62, .1, .19, i % 2 ? g : leer(0xa87848, { ruw: .5 }), { rond: .05, pos: [0, R * .9, 0] }))); }      // opgerold: platen dwars op de rolrichting
-  for (const s of [1, -1]) f.hang('bal', cilinder(.34, .38, .1, huidd, { rot: [0, 0, PI / 2 * s], pos: [s * .3, 0, 0] }).rotateX(0), zonneschijf(.3, g, sm, { pos: [s * .39, 0, 0], rot: [0, s * PI / 2, 0] }));
-  f.regelaar('rol', 0, w => { f.g.bal.visible = w > .5; f.g.dier.visible = w <= .5; });
+  const R = .47; f.hang('bal', bol(R, br), ...[-.3, -.15, 0, .15, .3].map((x, i) => ring(Math.sqrt(R * R - x * x) * .985, .05, i % 2 ? leer(0xb88850, { ruw: .5 }) : g, { rot: [0, PI / 2, 0], pos: [x, 0, 0] })), ...[0, 1, 2, 3].map(i => ring(R * 1.03, .022, leer(0x5a3a22), { rot: [i * PI / 4, PI / 2, PI / 2].map((v, k) => k === 1 ? 0 : k === 0 ? i * PI / 4 : 0) })));      // opgerold: banden rond de rolas
+  for (const s of [1, -1]) f.hang('bal', cilinder(.2, .3, .08, huidd, { rot: [0, 0, -PI / 2 * s], pos: [s * .4, 0, 0] }), zonneschijf(.23, g, sm, { pos: [s * .45, 0, 0], rot: [0, s * PI / 2, 0] }));
+  const slierten = []; f.wortel.children.forEach(x => { if (x.isMesh) slierten.push(x); });
+  f.regelaar('rol', 0, w => { f.g.bal.visible = w > .5; f.g.dier.visible = w <= .5; for (const x of slierten) x.visible = w <= .5; });
   return f.klaar();
 }
 const GB = { lijf: { p: NUL, r: NUL }, kop: [0, -.3, 0], bal: { p: NUL, r: NUL } };
@@ -270,11 +271,11 @@ function bouwKokos() {
   f.hang('lijf', ei(...R, sch, { pos: C }), ei(.5, .26, .42, buik, { pos: [0, -.08, .05] }), ...[[-.9, .35], [-1.4, .1], [-1.9, .3], [-1.2, .65], [.9, .4]].map(([h, v]) => bol(.06, sd, { pos: opE(C, R, h, v, .98) })), lijnE([0, -.03, .02], [.5, .3, .46], [[-.55, -.12], [-.25, -.25], [0, -.2], [.25, -.25], [.55, -.12]], .025, mat(0x3a1420), 1.03));
   f.bot('helm', 'lijf', [0, .3, -.05], { rust: [-.1, 0, .08] });
   f.hang('helm', bolkap(.4, stof(0xa8703a, { dubbel: true }), { hoek: 1.5, schaal: [1.05, 1.0, 1] }), ring(.4, .05, wit, { rot: [PI / 2, 0, 0], pos: [0, .03, 0], schaal: [1.05, 1, 1] }), ...Array.from({ length: 13 }, (_, i) => { const a = i * 2.4, v = .35 + (i % 4) * .28; return pluk(.05, .17, kd, { pos: opE([0, 0, 0], [.42, .4, .4], a, v, 1.0), naar: [Math.sin(a) * .5, -.7, Math.cos(a) * .5], plat: .4 }); }), ...[[-.1, .1], [.1, .1], [0, -.08]].map(([x, z]) => bol(.045, mat(0x3a2414), { pos: [x, .385, z] })), graspol(.2, { pos: [.12, .36, -.12] }));
-  for (const s of [1, -1]) { f.hang('lijf', stok([s * .19, .15, .34], [s * .22, .3, .47], .06, sch)); kijker(f, 'lijf', [s * .22, .34, .48], .125, [s * .25 - .25, .05, 1], { pupil: .5, lid: .4, lidkl: 0x552a3e, frons: -s * .3 }); }
+  for (const s of [1, -1]) { f.hang('lijf', stok([s * .19, .15, .34], [s * .2, .36, .45], .065, sch)); kijker(f, 'lijf', [s * .2, .4, .46], .135, [s * .25 - .25, .05, 1], { pupil: .5, lid: .4, lidkl: 0x552a3e, frons: -s * .3 }); }
   [.22, -.05, -.3].forEach((z, i) => { for (const [n, s] of ZIJ) poot(f, n + (i + 1), 'lijf', [s * .42, -.05, z], [s * (.86 - .05 * i), .04, [.4, -.1, -.6][i]], { boven: .36, onder: .46, knik: [s * .5, 1, 0], richting: 1, dik: [.1, .075, .045], mat: sch, matOnder: sd }); });
   f.hang('knieR1', bolkap(.14, kok, { hoek: 1.7, rot: [-.7, 0, 0], pos: [0, 0, -.0] }), ring(.135, .025, wit, { rot: [PI / 2 - .7, 0, 0] }));
   for (const [z, s] of ZIJ) {
-    f.bot('arm' + z, 'lijf', [s * .4, .02, .28], { rust: [0, s * .35, 0] }); f.bot('schaar' + z, 'arm' + z, [s * .08, .02, .36], { rust: [0, -s * .45, 0] }); f.bot('duim' + z, 'schaar' + z, [-s * .1, .06, .24]);
+    f.bot('arm' + z, 'lijf', [s * .44, -.1, .26], { rust: [0, s * .35, 0] }); f.bot('schaar' + z, 'arm' + z, [s * .08, .02, .36], { rust: [0, -s * .45, 0] }); f.bot('duim' + z, 'schaar' + z, [-s * .1, .06, .24]);
     const b = z === 'R' ? 1.15 : 1; f.hang('arm' + z, stok([0, 0, 0], [s * .08, .02, .34], .11, sch), bol(.13, sd, { pos: [s * .08, .02, .34] }));
     f.hang('schaar' + z, ei(.21 * b, .2 * b, .26 * b, sch, { pos: [0, 0, .16] }), hoorn([[s * .1, -.02, .3], [s * .16, -.02, .5], [s * .02, .0, .68]].map(p => p.map(x => x * b)), [.13 * b, .1 * b, .03], sch), ring(.19 * b, .035, g, { pos: [0, 0, .04] }), cilinder(.06, .06, .09, g, { pos: [0, .2 * b, .16], zijden: 6 }), stok([-.1, .25 * b, .16], [.1, .25 * b, .16], .025, g), ...[.42, .52].map(t => bol(.035, wit, { pos: [s * .08 * b, 0, t * b] })));
     f.hang('duim' + z, hoorn([[0, 0, 0], [-s * .09, .02, .2], [s * .02, .0, .4]].map(p => p.map(x => x * b)), [.11 * b, .085 * b, .025], sd), bol(.035, wit, { pos: [s * .0, 0, .2 * b] }));
@@ -298,7 +299,7 @@ function bouwMasker() {
     const mond = [[-.2, 0], [-.1, -.09], [0, -.12], [.1, -.09], [.2, 0]].map(([x, y]) => [x, (blij ? y : -y - .13) - .24, .165]); k.add(buis(mond, .062, hol), ...[-.12, -.04, .04, .12].map(x => doos(.065, .06, .05, wit, { rond: .012, pos: [x, -.24 + (blij ? -.085 + x * x * 2.2 : -.04 - x * x * 2.2), .215] })));
     f.hang('lijf', k);
   }
-  const a = gloed(0xff7ac8, 2.1, .5, { kern: .01 }); a.position.set(0, 0, -.1); f.hang('lijf', a);
+  const a = gloed(0xff7ac8, 2.1, .5, { kern: .01 }); a.position.set(...NAAR_CAMERA.map((v, i) => -v * 1.3 + (i === 1 ? .86 : 0))); f.hang('wortel', a);
   return f.klaar();
 }
 const maskerLoop = q => { const h = [0, .2, 0, -.5, PI, PI + .2, PI, PI - .5]; return { lijf: { p: [0, .06 * golf(q), 0], r: [.05 * golf(q, .2), h[Math.floor(q * 8 + 1e-6) % 8] - .3, .05 * golf(q)] } }; };
@@ -333,9 +334,9 @@ function bouwLibel() {
   const jw = (r, m, o) => { const x = new THREE.Mesh(new THREE.IcosahedronGeometry(r, 1), m); x.castShadow = x.receiveShadow = true; x.position.set(...o.pos); if (o.schaal) x.scale.set(...o.schaal); return x; };
   f.hang('lijf', jw(.18, J[0], { pos: [0, 0, 0], schaal: [1, 1, 1.25] }), ring(.14, .035, g, { pos: [0, 0, -.2] }), ring(.13, .035, g, { pos: [0, .02, .2] }), jw(.12, J[1], { pos: [0, .14, .02], schaal: [1, .6, 1.2] }));
   f.bot('kop', 'lijf', [0, .02, .3]); f.hang('kop', jw(.12, J[0], { pos: [0, 0, 0] }), ...[1, -1].flatMap(s => [bol(.125, glans(0xe01a3a, { gloei: .25 }), { pos: [s * .11, .05, .05] }), bol(.035, lichtgevend(0xffffff, 1), { pos: [s * .11 - .05, .12, .135], schaduw: false }), stok([s * .04, .1, .1], [s * .08, .22, .2], .016, g)]));
-  const n = []; for (let i = 0; i < 6; i++) { const b = 'a' + i; f.bot(b, i ? n[i - 1] : 'lijf', [0, 0, i ? -.19 : -.28]); n.push(b); f.hang(b, jw(.105 - .006 * i, J[(i + 1) % 7], { pos: [0, 0, 0], schaal: [1, 1, 1.05] }), ring(.07, .025, g, { pos: [0, 0, -.095] })); } f.hang(n[5], tand(.05, .16, { mat: g, pos: [0, 0, -.17], naar: [0, .3, -1] }));
-  const glasin = (L, B, kl) => { const omt = [[0, -.05], [L * .4, -B * .42, L * .2, -B * .1], [L * .92, -B * .4, L * .7, -B * .55], [L, B * .1, L * 1.05, -B * .2], [L * .5, B * .42, L * .85, B * .5], [0, .05, L * .2, B * .35]], v = groep({}, pers(omt, .03, lood, { rand: .01, rot: [PI / 2, 0, 0] })); [[.2, 0, .13, .3], [.42, -.17, .13, .3], [.44, .16, .13, .3], [.67, -.18, .13, .32], [.69, .15, .13, .32], [.88, -.02, .09, .3]].forEach(([x, z, a, b], i) => v.add(ei(L * a, .024, B * b * .62, mat(kl[i % kl.length], { ruw: .08, spiegel: 1.2, gloei: .3 }), { pos: [x * L, .004, z * B] }))); return v; };
-  for (const [z, s] of ZIJ) [[.09, .85, .3, -.28, 0], [-.1, .74, .32, .3, 1]].forEach(([zz, L, B, veeg, i]) => { const b = 'v' + i + z; f.bot(b, 'lijf', [s * .09, .12, zz]); const w = glasin(L, B, i ? [0xffc8e8, 0x8fe8f0, 0xffe08a] : [0x8fe8f0, 0xffb0dc, 0xb8f0c8, 0xffe08a]); w.rotation.y = s > 0 ? veeg : PI - veeg; f.hang(b, w); });
+  const n = []; for (let i = 0; i < 6; i++) { const b = 'a' + i; f.bot(b, i ? n[i - 1] : 'lijf', [0, 0, i ? -.19 : -.28]); n.push(b); f.hang(b, jw(.135 - .009 * i, J[(i + 1) % 7], { pos: [0, 0, 0], schaal: [1, 1, 1.05] }), ring(.07, .025, g, { pos: [0, 0, -.095] })); } f.hang(n[5], tand(.05, .16, { mat: g, pos: [0, 0, -.17], naar: [0, .3, -1] }));
+  const glasin = (L, B, kl) => { const omt = [[0, -.05], [L * .4, -B * .42, L * .2, -B * .1], [L * .92, -B * .4, L * .7, -B * .55], [L, B * .1, L * 1.05, -B * .2], [L * .5, B * .42, L * .85, B * .5], [0, .05, L * .2, B * .35]], v = groep({}, pers(omt, .03, lood, { rand: .01, rot: [PI / 2, 0, 0] })); [[.2, 0, .13, .3], [.42, -.17, .13, .3], [.44, .16, .13, .3], [.67, -.18, .13, .32], [.69, .15, .13, .32], [.88, -.02, .09, .3]].forEach(([x, z, a, b], i) => v.add(ei(L * a, .024, B * b * .66, mat(kl[i % kl.length], { ruw: .35, spiegel: .25, gloei: .12 }), { pos: [x * L, .004, z * B] }))); return v; };
+  for (const [z, s] of ZIJ) [[.1, .92, .46, -.32, 0], [-.1, .8, .48, .34, 1]].forEach(([zz, L, B, veeg, i]) => { const b = 'v' + i + z; f.bot(b, 'lijf', [s * .09, .12, zz]); const w = glasin(L, B, i ? [0xe85aa8, 0x3ac0d8, 0xf0b030] : [0x3ac0d8, 0xe85aa8, 0x3fc87a, 0xf0b030]); w.rotation.y = s > 0 ? veeg : PI - veeg; f.hang(b, w); });
   for (const s of [1, -1]) f.hang('lijf', ...[.1, 0, -.1].map(zz => buis([[s * .1, -.1, zz], [s * .2, -.18, zz], [s * .16, -.3, zz + .04]], .02, lood)));
   licht(f, 'glinster', 'lijf', [0, .15, .1], 0xffffff, .9, .9, { stralen: 4, kern: .2 });
   return f.klaar();
@@ -347,38 +348,39 @@ const minidik = r => { const h = nat(0x2f6a50), g = groep({}, bol(r, h), ei(r * 
 function bouwZweef() {
   const f = new Figuur(), K = { huid: nat(0x4aa838), buik: nat(0xf4f0b0), iris: 0xe02a4a }, vl = mat(0xf07a2a, { ruw: .35, spiegel: .5, dubbel: true }), vd = nat(0xc8541a), roze = nat(ORCHIDEE);
   f.bot('lijf', 'wortel', [0, .62, 0]); f.bot('hoofd', 'lijf', [0, .0, .3], { rust: [-.1, -.25, 0] });
-  f.hang('lijf', ei(.28, .17, .42, K.huid), ei(.25, .13, .38, K.buik, { pos: [0, -.07, .02] }), ...[[-.1, -.1], [.1, -.22], [-.06, .14], [.12, .06]].map(([x, z]) => ei(.05, .02, .06, roze, { pos: [x, .155, z] })));
-  kikkerkop(f, 'hoofd', .27, K, { c: [0, .06, .1], blik: [-.25, -.05, 1], oog: .4 });
+  f.hang('lijf', ei(.34, .21, .46, K.huid), ei(.3, .17, .42, K.buik, { pos: [0, -.07, .02] }), ...[[-.1, -.1], [.1, -.22], [-.06, .14], [.12, .06]].map(([x, z]) => ei(.05, .02, .06, roze, { pos: [x, .195, z] })));
+  kikkerkop(f, 'hoofd', .31, K, { c: [0, .06, .1], blik: [-.25, -.05, 1], oog: .4 });
   for (const [n, x, z, h] of [['VL', .24, .18, .75], ['VR', -.24, .18, -.75], ['AL', .2, -.3, 2.25], ['AR', -.2, -.3, -2.25]]) {
     f.bot('arm' + n, 'lijf', [x, .03, z], { rust: [0, h, 0] }); f.bot('hand' + n, 'arm' + n, [0, .03, .4]);
     f.hang('arm' + n, stok([0, 0, 0], [0, .03, .4], .075, K.huid)); f.hang('hand' + n, bol(.09, K.huid));
-    const pt = [-.95, -.32, .32, .95].map(a => [Math.sin(a) * .5, Math.cos(a) * .5]);
+    const pt = [-.95, -.32, .32, .95].map(a => [Math.sin(a) * .62, Math.cos(a) * .62]);
     f.hang('hand' + n, pers([[0, -.06], [pt[0][0], pt[0][1]], [pt[1][0], pt[1][1], pt[1][0] * .95 - .06, pt[1][1] * .72], [pt[2][0], pt[2][1], 0, .4], [pt[3][0], pt[3][1], pt[2][0] * .95 + .06, pt[2][1] * .72]], .04, vl, { rand: .012, rot: [PI / 2, 0, 0] }), ...pt.flatMap(p => [stok([0, .01, 0], [p[0], .01, p[1]], .032, vd), bol(.062, K.huid, { pos: [p[0], .01, p[1]] })]));
   }
-  f.bot('m1', 'lijf', [-.17, -.13, .1]); f.bot('m2', 'lijf', [-.08, -.13, -.2]); f.hang('m1', groep({ pos: [0, -.12, 0], rot: [0, -.5, 0] }, minidik(.13)), stok([-.05, -.03, .06], [0, .06, .05], .025, nat(GOUDK))); f.hang('m2', groep({ pos: [0, -.12, 0], rot: [0, -.7, 0] }, minidik(.12)));
+  f.bot('m1', 'lijf', [-.36, -.06, .06]); f.bot('m2', 'lijf', [-.28, -.1, -.26]); f.hang('m1', groep({ pos: [0, -.12, 0], rot: [0, -.5, 0] }, minidik(.17)), stok([-.05, -.03, .06], [0, .06, .05], .025, nat(GOUDK))); f.hang('m2', groep({ pos: [0, -.12, 0], rot: [0, -.7, 0] }, minidik(.15)));
   return f.klaar();
 }
 const zweefLoop = q => { const g = golf(q), h = golf(q, .2); return { lijf: { p: [0, .06 * g, 0], r: [.1 * golf(q, .25), 0, .17 * g] }, hoofd: [-.08 * h, 0, -.12 * g], armVL: [-.18 - .28 * h, 0, 0], armVR: [-.18 - .28 * h, 0, 0], armAL: [-.12 + .28 * g, 0, 0], armAR: [-.12 + .28 * g, 0, 0], handVL: [-.35 * g, 0, 0], handVR: [-.35 * g, 0, 0], handAL: [.35 * h, 0, 0], handAR: [.35 * h, 0, 0], m1: [.4 * golf(q, .4), 0, .2 * h], m2: [.4 * golf(q, .55), 0, -.2 * h] }; };
 
 /* ================= j18 Regenfluiter ================= */
+const bliksemp = () => pers([[-.02, 0], [.07, 0], [.03, -.1], [.09, -.1], [-.04, -.28], [0, -.14], [-.06, -.14]], .05, lichtgevend(0xffd84a, .8), { pos: [.3, -.12, .16] });
 function bouwRegen() {
-  const zw = nat(0x1a2a4a), f = kikker({ K: { huid: nat(0x2478b8), buik: nat(0x8fd0e8), iris: 0xf0b820, donker: zw }, kop: .4, tenen: nat(0x1a2a4a), gezicht: { blik: [-.3, .05, 1] } });
+  const zw = nat(0x1a2a4a), f = kikker({ K: { huid: nat(0x2478b8), buik: nat(0x8fd0e8), iris: 0xf0b820, donker: zw }, kop: .4, maat: { arm: .27, pols: .27 }, tenen: nat(0xf0c030), gezicht: { blik: [-.3, .05, 1] } });
   const c = f.kikc, r = f.kikr; f.hang('hoofd', ...[[-.75, .95, .07], [-1.4, .45, .09], [-1.9, .75, .08], [-1.7, .05, .06], [-2.4, .3, .07], [.3, 1.2, .07], [1.0, .8, .06], [-1.0, .15, .05]].map(([h, v, d]) => ei(d, d * .8, .03, zw, { pos: opE(c, r, h, v, .99), rot: [-v * .8, h, 0] })));
   f.hang('romp', ...[[-1.3, .2], [-1.8, .05], [-1.0, .0]].map(([h, y]) => ei(.055, .055, .03, zw, { pos: [Math.sin(h) * .325, .17 + y, Math.cos(h) * .27], rot: [0, h, 0] })), ring(.31, .035, goud(), { pos: [0, .02, 0], rot: [PI / 2, 0, 0], schaal: [1, .88, 1.2] }));
   [[-1.1, 0xf4ead0], [-.5, 0xf0a0c0], [.1, 0xf4ead0], [.7, 0xe0b040], [-1.7, 0xe0b040]].forEach(([h, k], i) => { f.bot('sch' + i, 'romp', [Math.sin(h) * .33, .0, Math.cos(h) * .29]); f.hang('sch' + i, groep({ pos: [0, -.09, 0], rot: [0, h, 0] }, pers([[-.055, -.04], [0, -.08], [.055, -.04], [.02, .07], [-.02, .07]], .05, mat(k, { ruw: .35 })))); });
   const bam = leer(0xd8b858, { ruw: .5 }), bd = leer(0x9a7a2c); f.bot('fluit', 'handR', [0, -.05, .03]);
-  f.hang('fluit', groep({}, cilinder(.055, .055, .95, bam, { rot: [PI / 2, 0, 0], pos: [0, 0, .1], zijden: 14 }), ...[-.33, -.1, .17, .42].map(z => ring(.057, .02, bd, { pos: [0, 0, z] })), ...[.05, .28, .36].map(z => bol(.022, mat(0x3a2a14), { pos: [-.03, .045, z], schaduw: false })), ring(.07, .03, nat(ORCHIDEE), { pos: [0, 0, .56] }), pluk(.05, .2, stof(SMARAGD), { pos: [0, -.08, .5], naar: [0, -1, .1] })));
-  f.bot('wolk', 'wortel', [0, 1.72, 0]); const w1 = wol(0xf0f6ff), w2 = wol(0xb8cce0); f.hang('wolk', ei(.4, .13, .27, w2, { pos: [0, -.04, 0] }), ...[[-.27, .02, .03, .16], [-.05, .1, .02, .22], [.2, .06, -.02, .18], [.36, 0, .02, .11], [-.4, -.02, 0, .1], [.03, .02, .16, .15]].map(([x, y, z, d]) => bol(d, w1, { pos: [x * .9, y, z] })));
-  const dm = mat(0x6ac0f0, { ruw: .1, spiegel: 1, gloei: .15 }), dr = Array.from({ length: 9 }, (_, i) => { const d = groep({}, bol(.035, dm, { schaduw: false }), langs(kegel(.033, .1, dm, { pos: [0, .05, 0], schaduw: false }), [0, 1, 0])); f.hang('wolk', d); return d; });
-  f.regelaar('regen', 0, (w, pose) => dr.forEach((d, i) => { const u = ((w + i * .37) % 1 + 1) % 1, k = pose.bui ?? 1; d.visible = i < 5 * k; d.position.set(Math.cos(i * 2.4) * .3 * (.8 + .35 * k), -.15 - 1.35 * u, Math.sin(i * 2.4) * .26 + .05); d.scale.setScalar(.8 + .3 * k); })); f.regelaar('bui', 1, () => {});
-  noten(f, 'noot', 'wortel', [-.1, .85, .55], goud(), { hoog: .5, uit: .35, maat: 1.25 }); licht(f, 'heil', 'wortel', [0, .6, 0], 0x7af0b0, 2.4, .55); grondring(f, 'kring', 0x7af0c0, 1.2);
+  f.hang('fluit', groep({ pos: [0, 0, .26] }, cilinder(.055, .055, .95, bam, { rot: [PI / 2, 0, 0], pos: [0, 0, .1], zijden: 14 }), ...[-.33, -.1, .17, .42].map(z => ring(.057, .02, bd, { pos: [0, 0, z] })), ...[.05, .28, .36].map(z => bol(.022, mat(0x3a2a14), { pos: [-.03, .045, z], schaduw: false })), ring(.07, .03, nat(ORCHIDEE), { pos: [0, 0, .56] }), pluk(.05, .2, stof(SMARAGD), { pos: [0, -.08, .5], naar: [0, -1, .1] })));
+  f.bot('wolk', 'wortel', [0, 2.28, -.05], { rust: [0, -.5, 0] }); const w1 = wol(0x8a94b4), w2 = wol(0x5c668a); f.hang('wolk', ei(.6, .12, .3, w2, { pos: [0, -.06, 0] }), ...[[-.36, .0, .03, .18], [-.1, .1, .02, .23], [.2, .04, -.02, .2], [.47, -.02, .02, .14], [-.58, -.04, 0, .11], [.03, -.01, .18, .15]].map(([x, y, z, d]) => bol(d, w1, { pos: [x, y, z] })), bliksemp());
+  const dm = mat(0x6ac0f0, { ruw: .1, spiegel: 1, gloei: .15 }), dr = Array.from({ length: 9 }, (_, i) => { const d = groep({}, bol(.05, dm, { schaduw: false }), langs(kegel(.047, .15, dm, { pos: [0, .07, 0], schaduw: false }), [0, 1, 0])); f.hang('wolk', d); return d; });
+  f.regelaar('regen', 0, (w, pose) => dr.forEach((d, i) => { const u = ((w + i * .37) % 1 + 1) % 1, k = pose.bui ?? 1; d.visible = i < 6 * k; d.position.set(Math.cos(i * 2.4) * .5 * (.8 + .2 * k), -.15 - 1.9 * u, .32 + Math.sin(i * 2.4) * .16); d.scale.setScalar(.8 + .3 * k); })); f.regelaar('bui', 1, () => {});
+  noten(f, 'noot', 'wortel', [-.15, .95, .95], goud(), { hoog: .55, uit: .2, maat: 1.4 }); licht(f, 'heil', 'wortel', [0, .6, 0], 0x7af0b0, 2.4, .55); grondring(f, 'kring', 0x7af0c0, 1.2);
   return f.klaar();
 }
 const fluitH = (x, y, z, w = [.12, -.35, 1]) => ({ grijpR: { doel: [x, y, z], wijs: w }, grijpL: { doel: [x + .16, y - .05, z + .2], wijs: [-.3, .2, 1] } });
-const RF = { heup: { p: [0, -.04, 0], r: [.05, -.3, 0] }, romp: NUL, hoofd: [0, -.15, 0], stapL: [.03, 0, .06, 0, .3], stapR: [-.05, 0, -.04, 0, -.4], ...fluitH(-.2, .72, .48), wolk: { p: NUL } };
-const regenLoop = q => { const b = loopbenen(q, { pas: .34, til: .2, wip: .1, leun: .02 }), h = Math.abs(golf(q)); return { ...b, heup: { p: [0, .1 * h, 0], r: [.02, -.2 + .25 * golf(q), .1 * golf(q)] }, romp: [0, 0, -.12 * golf(q)], hoofd: [.05 * golf(q * 2), -.2, .14 * golf(q)], ...fluitH(-.2, .72 + .1 * h, .48, [.12, -.35 + .25 * golf(q * 2), 1]), wolk: { p: [.05 * golf(q, .4), .05 * golf(q, .3), 0] }, regen: q, ...Object.fromEntries([0, 1, 2, 3, 4].map(i => ['sch' + i, [0, 0, .45 * golf(q * 2, i * .2)]])) }; };
-const regenSlag = met(klap(RF, { ...RF, heup: { p: [0, -.05, -.06], r: [-.05, -.4, 0] }, ...fluitH(-.34, .7, .12, [.1, -.1, 1]) }, { ...RF, heup: { p: [0, -.07, .12], r: [.2, 0, 0] }, romp: [.1, .2, 0], ...fluitH(-.2, .62, .62, [.05, -.1, 1]), stapL: [.03, 0, .2, 0, .3] }, { ...RF, ...fluitH(-.17, .78, .47, [.1, -.1, 1]), romp: [-.08, 0, 0] }), q => ({ regen: q, noot: q > .55 && q < .95 ? (q - .5) * 1.6 : -1 }));
-const regenHeel = met(klap(RF, { ...RF, heup: { p: [0, -.09, 0], r: [.2, -.3, 0] }, ...fluitH(-.2, .6, .42), wolk: { p: [0, .02, 0] } }, { ...RF, heup: { p: [0, .02, 0], r: [-.15, -.3, 0] }, romp: [-.15, 0, 0], hoofd: [-.15, -.15, 0], ...fluitH(-.18, .95, .5, [.1, .35, 1]), wolk: { p: [0, .1, 0], s: 1.15 } }), q => ({ regen: q * 2, bui: q > .3 && q < .95 ? 1.8 : 1, noot: q < .3 || q > .95 ? -1 : q, heil: puls(q, .55, .25, .4), kring: klem((q - .4) / .55, 0, 1) }));
+const RF = { heup: { p: [0, -.04, 0], r: [.05, -.3, 0] }, romp: NUL, hoofd: [0, -.15, 0], stapL: [.03, 0, .06, 0, .3], stapR: [-.05, 0, -.04, 0, -.4], ...fluitH(-.12, .86, .5), wolk: { p: NUL, s: [1, 1, 1] } };
+const regenLoop = q => { const b = loopbenen(q, { pas: .34, til: .2, wip: .1, leun: .02 }), h = Math.abs(golf(q)); return { ...b, heup: { p: [0, .1 * h, 0], r: [.02, -.2 + .25 * golf(q), .1 * golf(q)] }, romp: [0, 0, -.12 * golf(q)], hoofd: [.05 * golf(q * 2), -.2, .14 * golf(q)], ...fluitH(-.12, .86 + .1 * h, .5, [.12, -.35 + .25 * golf(q * 2), 1]), wolk: { p: [.05 * golf(q, .4), .05 * golf(q, .3), 0] }, regen: q, ...Object.fromEntries([0, 1, 2, 3, 4].map(i => ['sch' + i, [0, 0, .45 * golf(q * 2, i * .2)]])) }; };
+const regenSlag = met(klap(RF, { ...RF, heup: { p: [0, -.05, -.06], r: [-.05, -.4, 0] }, ...fluitH(-.34, .7, .12, [.1, -.1, 1]) }, { ...RF, heup: { p: [0, -.07, .12], r: [.2, 0, 0] }, romp: [.1, .2, 0], ...fluitH(-.2, .62, .62, [.05, -.1, 1]), stapL: [.03, 0, .2, 0, .3] }, { ...RF, ...fluitH(-.12, .9, .5, [.1, -.1, 1]), romp: [-.08, 0, 0] }), q => ({ regen: q, noot: q > .55 && q < .95 ? (q - .5) * 1.6 : -1 }));
+const regenHeel = met(klap(RF, { ...RF, heup: { p: [0, -.09, 0], r: [.2, -.3, 0] }, ...fluitH(-.14, .74, .48), wolk: { p: [0, .02, 0], s: [.9, .9, .9] } }, { ...RF, heup: { p: [0, .02, 0], r: [-.15, -.3, 0] }, romp: [-.15, 0, 0], hoofd: [-.15, -.15, 0], ...fluitH(-.12, .98, .5, [.1, .35, 1]), wolk: { p: [0, .06, 0], s: [1.15, 1.15, 1.15] } }), q => ({ regen: q * 2, bui: q > .3 && q < .95 ? 1.8 : 1, noot: q < .3 || q > .95 ? -1 : q, heil: puls(q, .55, .25, .4), kring: klem((q - .4) / .55, 0, 1) }));
 
 /* ================= j19 Kameleonkapelaan ================= */
 function bouwKameleon() {
@@ -392,7 +394,7 @@ function bouwKameleon() {
   f.hang('kop', ei(.19, .18, .28, huid, { pos: [0, .02, .08] }), ei(.17, .08, .25, licht2, { pos: [0, -.09, .1] }), langs(kegel(.17, .32, huid, { pos: [0, .16, -.12] }), [0, .75, -.7]), lijnE([0, -.03, .09], [.19, .13, .28], [[-1.3, .05], [-.7, -.2], [0, -.1], [.7, -.2], [1.3, .05]], .017, mat(0x0c3a28), 1.02));
   for (const [z, s] of ZIJ) { f.bot('oog' + z, 'kop', [s * .16, .08, .13]); f.hang('oog' + z, bol(.13, licht2), ring(.085, .02, don, { pos: [s * .07, 0, .06], rot: [0, s * .9, 0] })); const e = groep({ rot: [0, s * .9, 0] }, bol(.075, glans(0xffffff, { ruw: .3 }), { pos: [0, 0, .1], schaduw: false }), bol(.045, glans(INKT), { pos: [0, 0, .15], schaduw: false }), bol(.018, lichtgevend(0xffffff, 1), { pos: [-.02, .03, .185], schaduw: false })); f.hang('oog' + z, e); }
   const blad1 = stof(0x4fb050, { ruw: .7 }), blad2 = stof(0x2f8a3c, { ruw: .7 }); f.bot('mijter', 'kop', [0, .19, -.02], { rust: [-.12, 0, 0] });
-  f.hang('mijter', ...[[0, .1], [PI, .1]].map(([a, d]) => groep({ rot: [0, a, 0] }, pers([[-.21, 0], [-.24, .26], [0, .62, -.17, .5], [.24, .26, .17, .5], [.21, 0]], .07, blad1, { pos: [0, 0, d], rot: [-.1, 0, 0] }), pers([[-.13, .06], [0, .5, -.12, .4], [.13, .06, .12, .4]], .05, blad2, { pos: [0, .02, d + .035], rot: [-.1, 0, 0] }), doos(.05, .34, .04, g, { rond: .015, pos: [0, .28, d + .06], rot: [-.1, 0, 0] }), doos(.2, .05, .04, g, { rond: .015, pos: [0, .33, d + .06], rot: [-.1, 0, 0] }))), ring(.21, .045, g, { rot: [PI / 2, 0, 0], pos: [0, .03, 0], schaal: [1, .75, 1] }), orchidee(.075, { pos: [-.19, .05, .12], rot: [0, -.8, 0] }));
+  f.hang('mijter', ...[[0, .1], [PI, .1]].map(([a, d]) => groep({ rot: [0, a, 0] }, pers([[-.21, 0], [-.24, .26], [0, .62, -.17, .5], [.24, .26, .17, .5], [.21, 0]], .07, blad1, { pos: [0, 0, d], rot: [-.1, 0, 0] }), pers([[-.13, .06], [0, .5, -.12, .4], [.13, .06, .12, .4]], .05, blad2, { pos: [0, .02, d + .035], rot: [-.1, 0, 0] }), zonneschijf(.13, g, roze, { pos: [0, .24, d + .06], rot: [-.1, 0, 0] }))), ring(.21, .045, g, { rot: [PI / 2, 0, 0], pos: [0, .03, 0], schaal: [1, .75, 1] }), orchidee(.075, { pos: [-.19, .05, .12], rot: [0, -.8, 0] }));
   for (const [n, zz] of [['V', .26], ['A', -.26]]) for (const [z, s] of ZIJ) poot(f, n + z, 'lijf', [s * .15, -.18, zz], [s * .3, .05, zz * 1.25], { boven: .28, onder: .32, knik: [s * .9, .5, n === 'V' ? -.4 : .4], richting: 1, dik: [.08, .055, .06], mat: huid, matOnder: licht2, teen: groep({}, ei(.1, .05, .07, don, { pos: [.05, 0, .06], rot: [0, .7, 0] }), ei(.1, .05, .07, don, { pos: [-.05, 0, .06], rot: [0, -.7, 0] })) });
   f.bot('staart', 'lijf', [0, .02, -.44]); f.hang('staart', hoorn([[0, 0, 0], [0, .1, -.22], [0, .34, -.36], [0, .62, -.3], [0, .74, -.08], [0, .64, .1], [0, .48, .06], [0, .48, -.08], [0, .56, -.1]], [.12, .1, .085, .075, .065, .055, .045, .035, .02], huid, { stappen: 40 }), ...[[.1, -.2, .115], [.35, -.36, .1], [.62, -.29, .09]].map(([y, z, r]) => ring(r, .022, roze, { pos: [0, y, z], rot: [y * 2 + .4, 0, 0] })));
   f.bot('vat', 'staart', [0, .36, -.4]); f.hang('vat', ...[-.05, .05].map(x => stok([0, 0, 0], [x * 1.6, -.26, x], .014, g)), ei(.14, .13, .14, kal, { pos: [0, -.36, 0] }), ei(.07, .08, .07, kal, { pos: [0, -.23, 0] }), ring(.13, .02, g, { pos: [0, -.35, 0], rot: [PI / 2, 0, 0] }), ...[-2.4, -1.4, -.4, .6].map(a => bol(.03, lichtgevend(0xffc04a, 1.2), { pos: [Math.sin(a) * .135, -.37, Math.cos(a) * .135], schaduw: false })));
@@ -409,7 +411,7 @@ const kamZegen = met(klap(KM, { ...KM, lijf: { p: [0, -.08, 0], r: [.05, 0, 0] }
 /* ================= j20 Wandeltempel ================= */
 function bouwTempel() {
   const f = new Figuur(), st = steenm(0x9aa290), sd = steenm(0x747e6e), sl = steenm(0xb8c0ac), g = goud(), hol = mat(0x1c2420, { ruw: 1 }), hout = leer(0x9a6a3a, { ruw: .8 });
-  f.bot('lijf', 'wortel', [0, .5, 0]);
+  f.bot('lijf', 'wortel', [0, .5, 0], { rust: [0, -.5, 0] });
   const lagen = [[1.5, .42, 0], [1.2, .32, .42], [.9, .3, .74], [.6, .26, 1.04]];
   lagen.forEach(([b, h, y], i) => { f.hang('lijf', doos(b, h, b, i % 2 ? sl : st, { rond: .04, pos: [0, y + h / 2, 0] }), doos(b + .07, .08, b + .07, sd, { rond: .025, pos: [0, y + h - .03, 0] })); const n = 4 - (i > 1 ? 1 : 0); for (let k = 0; k < n; k++) { const x = (k - (n - 1) / 2) * b / (n + .3); f.hang('lijf', doos(.02, h * .75, .1, sd, { rond: .008, pos: [-b / 2 - .005, y + h * .45, x + b / n / 2] })); } });
   for (const z of [-.45, -.15, .15, .45]) f.hang('lijf', doos(.05, .13, .13, g, { rond: .02, pos: [-.77, .22, z] })); for (const z of [-.33, 0, .33]) f.hang('lijf', doos(.05, .1, .1, nat(SMARAGD), { rond: .02, pos: [-.61, .58, z] }));
@@ -420,7 +422,7 @@ function bouwTempel() {
   f.hang('lijf', cilinder(.24, .14, .16, g, { pos: [0, 1.38, 0], zijden: 16 }), ring(.24, .04, g, { pos: [0, 1.46, 0], rot: [PI / 2, 0, 0] })); const v = vlam(f, 'vuur', { maat: 1.15 }); v.position.set(0, 1.42, 0); f.hang('lijf', v);
   f.hang('lijf', mosplak(.5, .3, { pos: [-.45, .42, .5], zaad: 3 }), mosplak(.4, .3, { pos: [.35, .74, -.3], zaad: 5 }), mosplak(.3, .25, { pos: [-.3, 1.03, .3], zaad: 8, n: 5 }), ...[[-.66, .42, -.5, .36], [-.68, .42, -.1, .28], [-.5, .74, .42, .28], [.55, .74, .4, .3], [-.35, 1.04, -.3, .3], [.66, .42, .6, .34], [.3, 1.04, .3, .24]].map(([x, y, z, h], i) => graspol(h, { pos: [x, y, z], n: 6, draai: i, kleur: 0x4fb050, kleur2: 0x2f8a3c })), klimop([[-.62, .74, .2], [-.78, .4, .3], [-.8, .12, .36], [-.78, -.05, .3]], { n: 9, blad: .09 }), orchidee(.11, { pos: [-.66, .52, .6], rot: [-.3, -.6, 0] }), orchidee(.1, { pos: [-.45, .85, .55], rot: [-.3, -.4, 0] }));
   f.bot('bord', 'lijf', [-.8, .36, -.42]); f.hang('bord', stok([0, 0, -.13], [0, -.1, -.13], .015, hout), stok([0, 0, .13], [0, -.1, .13], .015, hout), doos(.05, .26, .4, hout, { rond: .02, pos: [0, -.22, 0] }), doos(.055, .2, .33, stof(CREME), { rond: .015, pos: [-.006, -.22, 0] }), ...[-.16, -.21, -.26].map((y, i) => doos(.06, .025, [.2, .24, .15][i], stof(INKT), { rond: .004, pos: [-.01, y, 0] })), stok([-.04, -.15, -.11], [-.04, -.29, .11], .017, stof(0xd8402a)));
-  for (const [n, x, z] of [['VL', .52, .5], ['VR', -.52, .5], ['AL', .52, -.52], ['AR', -.52, -.52]]) { f.bot('stap' + n + 'b', 'wortel', [x, 0, z]); f.hang('stap' + n + 'b', doos(.36, .5, .36, st, { rond: .06, pos: [0, .36, 0] }), doos(.46, .2, .5, sd, { rond: .05, pos: [0, .1, .04] }), doos(.4, .07, .4, g, { rond: .02, pos: [0, .25, 0] }), ...[-.13, 0, .13].map(d => doos(.11, .1, .1, sl, { rond: .03, pos: [d, .07, .3] }))); }
+  for (const [n, x, z] of [['VL', .52, .5], ['VR', -.52, .5], ['AL', .52, -.52], ['AR', -.52, -.52]]) { f.bot('stap' + n + 'b', 'wortel', [x * Math.cos(.5) - z * Math.sin(.5), 0, x * Math.sin(.5) + z * Math.cos(.5)]); f.bot('zuil' + n, 'stap' + n + 'b', NUL, { rust: [0, -.5, 0] }); f.hang('zuil' + n, doos(.36, .5, .36, st, { rond: .06, pos: [0, .36, 0] }), doos(.46, .2, .5, sd, { rond: .05, pos: [0, .1, .04] }), doos(.4, .07, .4, g, { rond: .02, pos: [0, .25, 0] }), ...[-.13, 0, .13].map(d => doos(.11, .1, .1, sl, { rond: .03, pos: [d, .07, .3] }))); }
   spuit(f, 'gruis', 'lijf', [-.5, .3, .8], [-.7, -.4, .95], [st, sd, sl], { n: 6, r: .07, boog: .1, spreid: .2, rij: .5, draai: true });
   const m = Array.from({ length: 7 }, () => { const w = gloed(0xd8d0b8, .8, 0, { kern: 0 }); f.hang('wortel', w); return w; }); f.regelaar('stofw', 0, w => m.forEach((x, i) => { const a = i * TAU / 7; x.position.set(Math.cos(a) * (.7 + .5 * w), .12 + .2 * w, Math.sin(a) * (.7 + .5 * w)); x.material.uniforms.sterkte.value = w > 0 && w < 1 ? .9 * (1 - w) : 0; x.scale.setScalar(.6 + .6 * w); }));
   return f.klaar();
@@ -434,12 +436,12 @@ const tempelSlag = met(klap(TT, { ...TT, lijf: { p: [0, .3, -.05], r: [-.12, 0, 
 /** vlecht: gedraaide bundel wortels langs -Y (lengte L), straal van boven naar onder */
 const vlecht = (L, r0, r1, dik, mats, o = {}) => groep({}, ...Array.from({ length: o.n ?? 4 }, (_, i) => { const p = []; for (let k = 0; k <= 7; k++) { const u = k / 7, a = i * TAU / (o.n ?? 4) + u * (o.draai ?? 3.2) * (i % 2 && o.kruis ? -1 : 1), r = r0 + (r1 - r0) * u + (o.bol ?? 0) * Math.sin(PI * u); p.push([Math.cos(a) * r, -L * u, Math.sin(a) * r * (o.plat ?? 1)]); } return buis(p, dik * (i % 2 ? .85 : 1), mats[i % mats.length], { stappen: 26 }); }));
 function bouwWurgvijg() {
-  const W = [0xa08a68, 0x7e6a4c, 0xb8a27c].map(k => leer(k, { ruw: .85 })), bl = [stof(0x2fae62), stof(0x1f8a4e), stof(0x5cc86a)], vijg = lichtgevend(0xc8408a, .9), kern = lichtgevend(0xffd0f0, 1.4);
+  const W = [0xa08a68, 0x7e6a4c, 0xb8a27c].map(k => leer(k, { ruw: .85 })), bl = [stof(0x2fae62), stof(0x1f8a4e), stof(0x5cc86a)], vijg = lichtgevend(0xa01a78, .8), kern = lichtgevend(0xffd0f0, 1.4);
   const f = mens({ maat: { heup: .72, spoor: .32, boven: .38, onder: .36, enkel: .06, romp: .84, schouder: .52, schouderH: .72, arm: .5, pols: .52, kop: .34 }, zonder: ['romp', 'bekken', 'armen', 'handen', 'benen', 'voeten', 'hoofd'] });
   f.hang('romp', groep({ pos: [0, .86, 0] }, vlecht(.98, .34, .24, .075, W, { n: 9, draai: 1.6, kruis: true, bol: .2, plat: .8 })), ring(.42, .08, W[0], { pos: [0, .8, 0], rot: [PI / 2, 0, 0], schaal: [1.15, .8, 1] }), ring(.3, .07, W[1], { pos: [0, -.08, 0], rot: [PI / 2, 0, 0], schaal: [1.1, .85, 1] }));
   const gl = gloed(0xff7ac0, 1.2, .4, { kern: .02 }); gl.position.set(0, .4, 0); f.hang('romp', gl);
   f.hang('hoofd', groep({ pos: [0, .5, 0] }, vlecht(.52, .12, .3, .065, W, { n: 8, draai: 1.3, kruis: true, bol: .16 })), ring(.33, .07, W[2], { pos: [0, .06, .0], rot: [PI / 2, 0, 0] }), buis([[-.3, .34, .2], [-.12, .29, .35], [0, .24, .37], [.12, .29, .35], [.3, .34, .2]], .06, W[1]));
-  for (const s of [1, -1]) { f.hang('hoofd', bol(.105, vijg, { pos: [s * .15, .18, .3] }), kegel(.045, .09, bl[0], { pos: [s * .15, .3, .3] }), bol(.045, kern, { pos: [s * .15 - .03, .19, .385], schaduw: false })); const a = gloed(0xff7ac0, .55, .6, { kern: .05 }); a.position.set(s * .15, .18, .38); f.hang('hoofd', a); }
+  for (const s of [1, -1]) { f.hang('hoofd', bol(.145, vijg, { pos: [s * .17, .17, .32] }), kegel(.06, .1, bl[0], { pos: [s * .17, .33, .32] }), bol(.06, kern, { pos: [s * .17 - .04, .2, .435], schaduw: false })); const a = gloed(0xff7ac0, .55, .6, { kern: .05 }); a.position.set(s * .15, .18, .38); f.hang('hoofd', a); }
   f.hang('hoofd', buis([[-.17, .02, .33], [0, -.05, .38], [.17, .02, .33]], .04, W[1]));
   for (let i = 0; i < 16; i++) { const a = i * 2.4, r = .1 + .27 * Math.sqrt((i + 1) / 16); f.hang('hoofd', ei(.15, .06, .11, bl[i % 3], { pos: [Math.cos(a) * r, .62 - r * .35 + (i % 3) * .05, Math.sin(a) * r - .05], rot: [Math.sin(a) * .5, -a, -Math.cos(a) * .4] })); }
   for (const [z, s] of ZIJ) {
@@ -452,8 +454,8 @@ function bouwWurgvijg() {
   for (const [x, z, L] of [[-.4, .1, .4], [-.3, -.2, .55], [.35, .15, .45], [-.15, .33, .3]]) f.hang('romp', stok([x, .78, z], [x * 1.05, .78 - L, z], .025, W[2]), ei(.05, .07, .03, bl[1], { pos: [x * 1.05, .76 - L, z] }));
   return f.klaar();
 }
-const WV = { heup: { p: [0, -.05, 0], r: [.06, -.25, 0] }, romp: [.08, 0, 0], hoofd: [0, -.15, 0], stapL: [.04, 0, .12, 0, .2], stapR: [-.06, 0, -.12, 0, -.35], armL: [.35, .3, 0], armR: [.25, .35, 0], elleboogL: .5, elleboogR: .5 };
-const vijgLoop = q => { const b = loopbenen(q, { pas: .5, til: .22, wip: .06, leun: .12, draai: .2, heupzwaai: .07, spoor: .03 }); return { ...b, heup: plus(b.heup, { r: [0, -.15, 0] }), armL: [.7 * Math.cos(TAU * q) + .15, .25, 0], armR: [-.7 * Math.cos(TAU * q) + .15, .3, 0], elleboogL: .55 + .3 * golf(q), elleboogR: .55 - .3 * golf(q), hoofd: plus(b.hoofd, [0, -.2, .08 * golf(q)]) }; };
+const WV = { heup: { p: [0, -.05, 0], r: [.06, -.25, 0] }, romp: [.08, 0, 0], hoofd: [0, -.35, 0], stapL: [.04, 0, .12, 0, .2], stapR: [-.06, 0, -.12, 0, -.35], armL: [.35, .3, 0], armR: [.25, .35, 0], elleboogL: .5, elleboogR: .5 };
+const vijgLoop = q => { const b = loopbenen(q, { pas: .5, til: .22, wip: .06, leun: .12, draai: .2, heupzwaai: .07, spoor: .03 }); return { ...b, heup: plus(b.heup, { r: [0, -.15, 0] }), armL: [.7 * Math.cos(TAU * q) + .15, .25, 0], armR: [-.7 * Math.cos(TAU * q) + .15, .3, 0], elleboogL: .55 + .3 * golf(q), elleboogR: .55 - .3 * golf(q), hoofd: plus(b.hoofd, [0, -.4, .08 * golf(q)]) }; };
 const vijgSlag = klap(WV, { ...WV, heup: { p: [0, -.02, -.08], r: [-.1, -.25, 0] }, romp: [-.2, 0, 0], armL: [1.35, 1.35, 0], armR: [1.35, 1.35, 0], elleboogL: .2, elleboogR: .2 }, { ...WV, heup: { p: [0, -.1, .14], r: [.22, -.2, 0] }, romp: [.28, 0, 0], armL: [1.35, .0, .65], armR: [1.35, .0, .65], elleboogL: .75, elleboogR: .75, hoofd: [-.15, -.1, 0], stapL: [.04, 0, .3, 0, .2] }, { ...WV, heup: { p: [0, -.06, .06], r: [.12, -.2, .06] }, romp: [.18, 0, 0], armL: [1.2, .0, .75], armR: [1.2, .0, .75], elleboogL: 1.05, elleboogR: 1.05 });
 const vijgTrek = klap(WV, { ...WV, romp: [-.15, -.4, 0], armR: [-.5, .5, 0], elleboogR: 1.2 }, { ...WV, heup: { p: [0, -.12, .16], r: [.25, 0, 0] }, romp: [.3, .4, 0], armR: [1.45, -.1, 0], elleboogR: 0, armL: [-.4, .5, 0], hoofd: [-.3, -.4, 0], stapL: [.04, 0, .3, 0, .2] }, { ...WV, heup: { p: [0, -.02, -.12], r: [-.1, -.3, 0] }, romp: [-.2, -.35, 0], armR: [.9, .1, .3], elleboogR: 1.8, armL: [.6, .6, 0] });
 
@@ -489,26 +491,26 @@ const padSlag = met(klap(PD, { ...PD, lijf: { p: [0, .5, -.05], r: [-.45, 0, 0],
 const padRoep = met(klap(PD, { ...PD, lijf: { p: [0, -.06, -.04], r: [.12, 0, 0], s: [1.08, .92, 1.06] }, kop: [.2, 0, 0], kin: { s: [1.35, 1.7, 1.5] } }, { ...PD, lijf: { p: [0, .06, 0], r: [-.22, 0, 0], s: [.97, 1.05, .98] }, kop: [-.35, 0, 0], kin: { s: [.9, .8, .9] }, armL: [2.0, .9, 0], armR: [2.0, .9, 0], elleboogL: .3, elleboogR: .3 }), q => ({ mond: puls(q, .55, .2, .35) * 1.5, dag: puls(q, .55, .3, .4), kring: klem((q - .4) / .58, 0, 1), steen: [0, 0, -TAU / 8 * zacht(q < .875 ? q / .875 : 1)] }));
 
 export default [
-  def('j01', 17, 48, bouwDikkop, { loop: [8, dikLoop, .72], aanval: [8, dikSlag, 11, 4] }),
-  def('j02', 18, 58, bouwBonen, { loop: [8, bonenLoop, { fps: 12 }], aanval: [8, bonenSlag, 11, 4] }),
-  def('j03', 22, 42, bouwHapbloem, { loop: [8, hapLoop, .68], aanval: [8, hapSlag, 10, 4] }),
-  def('j04', 18, 44, bouwGoudtor, { loop: [8, torLoop, .8], aanval: [8, torSlag, 12, 4] }),
-  def('j05', 32, 30, bouwKlerk, { loop: [8, klerkLoop, .65], aanval: [8, klerkSlag, 11, 4], extra: [8, klerkSpuug, 11, 4] }),
-  def('j06', 38, 27, bouwMiereneter, { loop: [8, mierLoop, .76], aanval: [8, mierSlag, 11, 4], extra: [8, mierTong, 11, 4] }),
-  def('j07', 34, 33, bouwSlang, { loop: [8, slangLoop, .9], aanval: [8, slangBeet, 11, 4] }),
-  def('j08', 38, 23, bouwSlokkelk, { loop: [8, slokLoop, .48], aanval: [8, slokSlag, 10, 4] }),
-  def('j09', 34, 22, bouwTempelpop, { loop: [8, popLoop, .5], aanval: [8, popSlag, 10, 4] }),
-  def('j10', 34, 78, bouwKat, { loop: [8, katLoop, 1.9], aanval: [8, katSlag, 12, 4] }),
-  def('j11', 42, 76, bouwJockey, { loop: [8, jockLoop, 1.4], aanval: [8, jockSlag, 12, 4] }),
-  def('j12', 42, 30, bouwGordel, { loop: [8, gordelLoop, .8], aanval: [8, gordelSlag, 11, 4] }),
-  def('j13', 46, 19, bouwKokos, { loop: [8, kokosLoop, .6], aanval: [8, kokosSlag, 10, 4] }),
-  def('j14', 42, 30, bouwMasker, { loop: [8, maskerLoop, { fps: 6 }] }),
-  def('j15', 36, 44, bouwToekan, { loop: [8, toekanLoop, { fps: 14 }], aanval: [8, toekanPik, 11, 4], extra: [8, toekanSpuug, 11, 4] }),
-  def('j16', 34, 66, bouwLibel, { loop: [8, libelLoop, { fps: 11 }] }),
-  def('j17', 36, 38, bouwZweef, { loop: [8, zweefLoop, { fps: 9 }] }),
-  def('j18', 32, 27, bouwRegen, { loop: [8, regenLoop, .68], aanval: [8, regenSlag, 11, 4], extra: [8, regenHeel, 9, 4] }),
-  def('j19', 42, 20, bouwKameleon, { loop: [8, kamLoop, .64], aanval: [8, kamSlag, 10, 4], extra: [8, kamZegen, 9, 4] }),
-  def('j20', 76, 14, bouwTempel, { loop: [8, tempelLoop, .4], aanval: [8, tempelSlag, 9, 4] }),
-  def('j21', 72, 17, bouwWurgvijg, { loop: [8, vijgLoop, 1], aanval: [8, vijgSlag, 9, 4], extra: [8, vijgTrek, 9, 4] }),
-  def('j22', 80, 15, bouwPad, { loop: [8, padLoop, .4], aanval: [8, padSlag, 9, 4], extra: [8, padRoep, 8, 4] })
+  def('j01', 17, 48, bouwDikkop, { loop: [8, dikLoop, .72], aanval: [8, dikSlag, 11, 4] }, { r: 8 }),
+  def('j02', 18, 58, bouwBonen, { loop: [8, bonenLoop, { fps: 12 }], aanval: [8, bonenSlag, 11, 4] }, { r: 8 }),
+  def('j03', 22, 42, bouwHapbloem, { loop: [8, hapLoop, .68], aanval: [8, hapSlag, 10, 4] }, { r: 8 }),
+  def('j04', 18, 44, bouwGoudtor, { loop: [8, torLoop, .8], aanval: [8, torSlag, 12, 4] }, { r: 8 }),
+  def('j05', 32, 30, bouwKlerk, { loop: [8, klerkLoop, .65], aanval: [8, klerkSlag, 11, 4], extra: [8, klerkSpuug, 11, 4] }, { r: 11 }),
+  def('j06', 38, 27, bouwMiereneter, { loop: [8, mierLoop, .76], aanval: [8, mierSlag, 11, 4], extra: [8, mierTong, 11, 4] }, { r: 13 }),
+  def('j07', 34, 33, bouwSlang, { loop: [8, slangLoop, .9], aanval: [8, slangBeet, 11, 4] }, { r: 11 }),
+  def('j08', 38, 23, bouwSlokkelk, { loop: [8, slokLoop, .48], aanval: [8, slokSlag, 10, 4] }, { r: 13 }),
+  def('j09', 34, 22, bouwTempelpop, { loop: [8, popLoop, .5], aanval: [8, popSlag, 10, 4] }, { r: 13 }),
+  def('j10', 34, 78, bouwKat, { loop: [8, katLoop, 1.9], aanval: [8, katSlag, 12, 4] }, { r: 13 }),
+  def('j11', 42, 76, bouwJockey, { loop: [8, jockLoop, 1.4], aanval: [8, jockSlag, 12, 4] }, { r: 12 }),
+  def('j12', 42, 30, bouwGordel, { loop: [8, gordelLoop, .8], aanval: [8, gordelSlag, 11, 4] }, { r: 14 }),
+  def('j13', 46, 19, bouwKokos, { loop: [8, kokosLoop, .6], aanval: [8, kokosSlag, 10, 4] }, { r: 15 }),
+  def('j14', 42, 30, bouwMasker, { loop: [8, maskerLoop, { fps: 6 }] }, { r: 12 }),
+  def('j15', 36, 44, bouwToekan, { loop: [8, toekanLoop, { fps: 14 }], aanval: [8, toekanPik, 11, 4], extra: [8, toekanSpuug, 11, 4] }, { r: 11 }),
+  def('j16', 34, 66, bouwLibel, { loop: [8, libelLoop, { fps: 11 }] }, { r: 10 }),
+  def('j17', 36, 38, bouwZweef, { loop: [8, zweefLoop, { fps: 9 }] }, { r: 12 }),
+  def('j18', 32, 27, bouwRegen, { loop: [8, regenLoop, .68], aanval: [8, regenSlag, 11, 4], extra: [8, regenHeel, 9, 4] }, { r: 11, H: 1.75 }),
+  def('j19', 42, 20, bouwKameleon, { loop: [8, kamLoop, .64], aanval: [8, kamSlag, 10, 4], extra: [8, kamZegen, 9, 4] }, { r: 13 }),
+  def('j20', 76, 14, bouwTempel, { loop: [8, tempelLoop, .4], aanval: [8, tempelSlag, 9, 4] }, { r: 20 }),
+  def('j21', 72, 17, bouwWurgvijg, { loop: [8, vijgLoop, 1], aanval: [8, vijgSlag, 9, 4], extra: [8, vijgTrek, 9, 4] }, { r: 20 }),
+  def('j22', 80, 15, bouwPad, { loop: [8, padLoop, .4], aanval: [8, padSlag, 9, 4], extra: [8, padRoep, 8, 4] }, { r: 24 })
 ];

@@ -9,18 +9,20 @@ const EIGEN = { bos: ['sp', 4], dorp: ['ru', 3], jungle: ['sp', 2], ijs: ['wo', 
 const zwaarte = i => i * 23 / (PADEN.length - 1);
 /* Wie er in een level meedoet: wie hier voor het eerst verschijnt, een paar bekenden van het eigen volk en twee of drie zwervers uit de rest van de wereld. Geeft [type, eerste wave, minibaas?]. */
 function heeftBeeld(t) { const d = VIJ[t]; return typeof SPRITES === 'undefined' || !!SPRITES['vij-' + t] && [d.kroost, d.roept].every(q => !q || !VIJ[q.t].land || SPRITES['vij-' + q.t]); }      // een monster doet pas mee als zijn beeld (en dat van zijn kroost) er is
+const boekTypes = () => Object.keys(VIJ).filter(t => !VIJ[t].land || heeftBeeld(t));      // wie je kunt tegenkomen en dus in het Vijandenboek staat
 function levelTypes(z, thema, i, waves, zaad) {
   const T = [], nr = i + 1, r = zaadRng(zaad * 7 + 3), schud = l => l.map(v => [r(), v]).sort((a, b) => a[0] - b[0]).map(v => v[1]);
   if (z < 10) T.push('k'); T.push('v', 'r'); if (z >= 1) T.push('kev'); if (z >= 3) T.push('vl'); if (z >= 2) T.push('sj'); if (z >= 5) T.push('dw'); if (z >= 8) T.push('tr');
   if (EIGEN[thema]) T.push(EIGEN[thema][0]); if (thema === 'stad' || thema === 'vuur') T.push('sk');
-  const volk = Object.keys(VIJ).filter(t => VIJ[t].land === thema && VIJ[t].vanaf <= nr && heeftBeeld(t)), nieuw = volk.filter(t => VIJ[t].vanaf === nr), baas = volk.filter(t => VIJ[t].rol === 'minibaas'), oud = schud(volk.filter(t => !nieuw.includes(t) && !baas.includes(t)));
-  const kies = nieuw.filter(t => !baas.includes(t)).concat(oud.slice(0, Math.max(3, 9 - nieuw.length))), zwerf = schud(T).slice(0, i < 2 ? 1 : 2);
-  if (i < 3 && !zwerf.includes('k')) zwerf[0] = 'k'; const alle = [...new Set(kies.concat(zwerf))].sort((a, b) => VIJ[a].kost - VIJ[b].kost), laatst = Math.max(3, waves - 2);
-  if (VIJ[alle[0]].vlieg || VIJ[alle[0]].ijl) { const g = alle.findIndex(t => !VIJ[t].vlieg && !VIJ[t].ijl); if (g > 0) alle.unshift(alle.splice(g, 1)[0]); }      // de eerste wave loopt gewoon over de grond
-  const uit = alle.map((t, k) => [t, k < 2 ? 1 : Math.min(laatst, 1 + Math.ceil((k - 1) / Math.max(1, alle.length - 2) * (laatst - 1)))]); for (const b of baas) uit.push([b, Math.max(4, waves - 1), true]);
+  const volk = Object.keys(VIJ).filter(t => VIJ[t].land === thema && VIJ[t].vanaf <= nr && heeftBeeld(t)), baas = volk.filter(t => VIJ[t].rol === 'minibaas' && VIJ[t].vanaf === nr), rest = volk.filter(t => VIJ[t].rol !== 'minibaas');
+  const deel = (l, n) => { const nieuw = l.filter(t => VIJ[t].vanaf === nr); return nieuw.concat(schud(l.filter(t => !nieuw.includes(t))).slice(0, Math.max(1, n - nieuw.length))); };      // wat nieuw is komt zeker, de rest wisselt per kaart
+  const kies = deel(rest.filter(t => VIJ[t].bende), 8), wezens = deel(rest.filter(t => !VIJ[t].bende), 4), zwerf = schud(T).slice(0, 1);      // de bende van het land is de hoofdmacht, de wezens zijn de verrassing
+  if (i < 3) zwerf[0] = 'k'; const alle = [...new Set(kies.concat(wezens, zwerf))].sort((a, b) => VIJ[a].kost - VIJ[b].kost), laatst = Math.max(3, waves - 2);
+  const eerst = alle.findIndex(t => VIJ[t].bende); if (eerst > 0) alle.unshift(alle.splice(eerst, 1)[0]);      // de eerste wave is altijd van de bende
+  const uit = alle.map((t, k) => [t, k < 2 ? k + 1 : Math.min(laatst, 1 + Math.ceil((k - 1) / Math.max(1, alle.length - 2) * (laatst - 1)))]); baas.forEach((b, k) => uit.push([b, Math.max(4, waves - 1 - k * 2), true]));
   return uit;
 }
-const LICHT = { 34: .9, 36: .9, 39: .92, 42: .92, 50: .88 };      // levelnummer: minder of meer vijanden waar de simulaties een kaart te zwaar of te licht vonden
+const LICHT = { 6: .84, 12: .92, 18: .94, 34: .9, 36: .9, 39: .92, 42: .92, 48: .9, 50: .88 };      // levelnummer: minder of meer vijanden waar de simulaties een kaart te zwaar of te licht vonden
 function maakReis() {
   const laatste = PADEN.length - 1;
   return PADEN.map((P, i) => {
@@ -35,7 +37,7 @@ function maakReis() {
 const LEVELS = maakReis();
 EINDELOOS.thema = 'stad'; EINDELOOS.blikvangers = ['kasteel', 'stadspoort'];
 metPaden(EINDELOOS, KONINGSBRUG);
-{ const l = Object.keys(VIJ).filter(t => VIJ[t].land && VIJ[t].rol !== 'minibaas' && heeftBeeld(t)).sort((a, b) => VIJ[a].kost - VIJ[b].kost), n = l.length; l.forEach((t, i) => { const w = 2 + Math.floor(Math.pow(i / n, 1.15) * 40); if (i % 3 === 0 || w > 6) EINDELOOS.types.push([t, w + (i % 3)]); }); }      // de Koningsbrug ziet alle volken langskomen
+{ const l = Object.keys(VIJ).filter(t => VIJ[t].land && VIJ[t].rol !== 'minibaas' && heeftBeeld(t)).sort((a, b) => VIJ[a].kost - VIJ[b].kost), n = l.length; l.forEach((t, i) => { const w = 2 + Math.floor(Math.pow(i / n, 1.15) * 40); if (VIJ[t].bende || i % 3 === 0 || w > 6) EINDELOOS.types.push([t, w + (i % 3)]); }); }      // de Koningsbrug ziet alle volken langskomen
 
 /* ---------- de reiskaart: acht platen naast elkaar die in elkaar overlopen, met een doorlopende weg ---------- */
 const REGIOBREED = 960;
@@ -78,9 +80,11 @@ function tekenKaart() {
     b.setAttribute('aria-label', 'Level ' + (i + 1) + ': ' + L.naam + (open ? '' : ' (nog dicht)'));
     const st = el('span', 'mini'); for (let s = 1; s <= 3; s++) st.append(el('i', S.sterren[i] >= s ? 'aan' : '')); b.append(st);
     if (S.uitd[i]) b.append(el('i', 'vaan'));      // uitdaging gehaald
+    if (S.sterren[i] > 0 && typeof geheimOog === 'function') b.append(geheimOog(i));      // een dicht of open oog: is het geheim van dit level gevonden?
     b.addEventListener('click', () => { kaartKeuze = i; tekenKaart(); });
     vak.append(b);
   });
+  if (typeof geheimKaart === 'function') geheimKaart(vak);
   const L = LEVELS[kaartKeuze], open = kaartKeuze <= verste, totaal = S.sterren.reduce((a, b) => a + b, 0), nr = String(kaartKeuze + 1).padStart(2, '0');
   $('k-tel').textContent = totaal + ' van ' + LEVELS.length * 3 + ' sterren';
   $('k-naam').textContent = L.naam;

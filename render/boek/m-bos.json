@@ -312,13 +312,13 @@
    64,
    112
   ],
-  "schaal": 0.6748,
-  "hoog": 68,
+  "schaal": 0.6302,
+  "hoog": 73,
   "anim": {
    "loop": [
     0,
     8,
-    10
+    11
    ],
    "aanval": [
     1,
@@ -378,5 +378,191 @@
    ]
   },
   "eens": {}
+ },
+ "vij-b16": {
+  "src": "sprites/vij-b16.webp",
+  "cel": 128,
+  "anker": [
+   64,
+   109
+  ],
+  "schaal": 0.575,
+  "hoog": 80,
+  "anim": {
+   "loop": [
+    0,
+    8,
+    9
+   ],
+   "extra": [
+    1,
+    8,
+    9
+   ]
+  },
+  "eens": {
+   "extra": 4
+  }
+ },
+ "vij-b17": {
+  "src": "sprites/vij-b17.webp",
+  "cel": 128,
+  "anker": [
+   64,
+   109
+  ],
+  "schaal": 0.3317,
+  "hoog": 95,
+  "anim": {
+   "loop": [
+    0,
+    8,
+    16
+   ]
+  },
+  "eens": {}
+ },
+ "vij-b18": {
+  "src": "sprites/vij-b18.webp",
+  "cel": 128,
+  "anker": [
+   72,
+   109
+  ],
+  "schaal": 0.3778,
+  "hoog": 90,
+  "anim": {
+   "loop": [
+    0,
+    8,
+    22
+   ],
+   "aanval": [
+    1,
+    8,
+    10
+   ],
+   "extra": [
+    2,
+    8,
+    9
+   ]
+  },
+  "eens": {
+   "aanval": 4,
+   "extra": 4
+  }
+ },
+ "vij-b19": {
+  "src": "sprites/vij-b19.webp",
+  "cel": 128,
+  "anker": [
+   64,
+   112
+  ],
+  "schaal": 0.3639,
+  "hoog": 93,
+  "anim": {
+   "loop": [
+    0,
+    8,
+    21
+   ],
+   "aanval": [
+    1,
+    8,
+    10
+   ],
+   "extra": [
+    2,
+    8,
+    9
+   ]
+  },
+  "eens": {
+   "aanval": 4,
+   "extra": 4
+  }
+ },
+ "vij-b20": {
+  "src": "sprites/vij-b20.webp",
+  "cel": 192,
+  "anker": [
+   96,
+   157
+  ],
+  "schaal": 0.567,
+  "hoog": 127,
+  "anim": {
+   "loop": [
+    0,
+    8,
+    9
+   ],
+   "aanval": [
+    1,
+    8,
+    10
+   ]
+  },
+  "eens": {
+   "aanval": 4
+  }
+ },
+ "vij-b21": {
+  "src": "sprites/vij-b21.webp",
+  "cel": 192,
+  "anker": [
+   88,
+   142
+  ],
+  "schaal": 0.7459,
+  "hoog": 88,
+  "anim": {
+   "loop": [
+    0,
+    8,
+    6
+   ],
+   "aanval": [
+    1,
+    8,
+    10
+   ]
+  },
+  "eens": {
+   "aanval": 4
+  }
+ },
+ "vij-b22": {
+  "src": "sprites/vij-b22.webp",
+  "cel": 192,
+  "anker": [
+   86,
+   161
+  ],
+  "schaal": 0.641,
+  "hoog": 137,
+  "anim": {
+   "loop": [
+    0,
+    8,
+    6
+   ],
+   "aanval": [
+    1,
+    8,
+    10
+   ],
+   "extra": [
+    2,
+    8,
+    9
+   ]
+  },
+  "eens": {
+   "aanval": 4,
+   "extra": 4
+  }
  }
 }

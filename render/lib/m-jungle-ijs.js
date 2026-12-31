@@ -18,7 +18,8 @@ export function def(id, hoogte, sp, bouw, anim, o = {}) {
   const cel = o.cel ?? (hoogte >= 60 ? 192 : 128), k = 36 * cel / 128, m = MAAT[id], rand = 3; let zoom = 1, anker = [.5, .7], schaal = .5, H = 2;
   if (METEN) zoom = o.meet ?? .5;
   else if (m) {
-    const [l, r, b, d, h] = m, vrij = cel - 2 * rand; H = o.H ?? h;
+    const [l, r, b, d, h, w] = m, vrij = cel - 2 * rand; H = o.H ?? h;
+    if (w && o.r) hoogte = Math.min(hoogte, +((o.breed ?? 3.4 * o.r + 16) * H / w).toFixed(1));      // lage, brede dieren: de breedte begrenst de maat (r = straal in het spel), anders vullen ze het hele pad
     zoom = Math.min(vrij / (k * (l + r)), vrij / (k * (b + d)));
     anker = [Math.round(rand + (vrij - (l + r) * zoom * k) / 2 + l * zoom * k) / cel, Math.round(cel - rand - (vrij - (b + d) * zoom * k) / 2 - d * zoom * k) / cel]; zoom *= .985;
     schaal = +(hoogte / (H * k * zoom)).toFixed(4);
@@ -30,7 +31,7 @@ export function def(id, hoogte, sp, bouw, anim, o = {}) {
     else if (raak === undefined && n === 'rust') A[n] = { beelden, fps: a, lus: true, pose };
     else A[n] = { beelden, fps: a, raak: raak / beelden, pose };
   }
-  return { id: 'vij-' + id, cel, zoom, anker, schaal, kwaliteit: o.k, bouw, anim: A };
+  return { id: 'vij-' + id, cel, zoom, anker, schaal, kwaliteit: o.k ?? (cel > 128 ? 62 : 72), bouw, anim: A };
 }
 
 /* ---------- materiaal en vorm ---------- */
@@ -73,7 +74,7 @@ export function kikkerkop(f, bot, R, K, o = {}) {
   if (o.blos != null) for (const s of [1, -1]) f.hang(bot, ei(R * .17, R * .11, R * .08, stof(o.blos), { pos: opE(c, r, s * 1.0, .1, .98), rot: [0, s * 1.0, 0] }));
   for (const [z, s] of ZIJ) {
     f.hang(bot, bol(R * .4, K.huid, { pos: [c[0] + s * R * .62, c[1] + R * .56, c[2] + R * .2] }));
-    kijker(f, bot, [c[0] + s * R * .64, c[1] + R * .66, c[2] + R * .36], R * (o.oog ?? .35), [blik[0] + s * .22, blik[1], blik[2]], { iris: K.iris ?? 0xe0a020, pupil: .46, lid: o.lid, lidkl: K.lidkl, frons: (o.frons ?? 0) * s });
+    kijker(f, bot, [c[0] + s * R * .64, c[1] + R * .66, c[2] + R * .36], R * (o.oog ?? .35), [blik[0] + s * .22, blik[1], blik[2]], { iris: K.iris ?? 0xe0a020, pupil: .46, lid: o.lid, lidkl: o.lidkl ?? K.lidkl ?? 0x10603f, frons: (o.frons ?? 0) * s });
   }
   const bek = ei(R * .5, R * .34, R * .3, mat(0x5a1430, { ruw: .7 }), { pos: [c[0], c[1] - R * .24, c[2] + R * .78], schaduw: false }); f.hang(bot, bek);
   f.regelaar('mond', 0, w => { bek.visible = w > .04; bek.scale.set(R * (.3 + .3 * w), R * .4 * Math.max(.05, w), R * .3); });
@@ -101,12 +102,12 @@ export function kikker(o = {}) {
 export function marmotkop(f, bot, R, K, o = {}) {
   const c = o.c ?? [0, R * .8, .02], r = [R * 1.06, R * .94, R], slaap = o.slaap ?? '', blik = o.blik ?? [-.3, .05, 1];
   f.hang(bot, ei(...r, K.vacht, { pos: c }), ei(R * .62, R * .42, R * .4, K.licht, { pos: [c[0], c[1] - R * .3, c[2] + R * .78] }), ei(R * .2, R * .14, R * .14, mat(0x3a2430, { ruw: .35 }), { pos: [c[0], c[1] - R * .12, c[2] + R * 1.14], schaduw: false }),
-    doos(R * .3, R * .3, R * .1, mat(0xfff8e0, { ruw: .4 }), { rond: R * .04, pos: [c[0], c[1] - R * .62, c[2] + R * 1.0], schaduw: false }),
+    doos(R * .36, R * .36, R * .12, mat(0xfff8e0, { ruw: .4 }), { rond: R * .04, pos: [c[0], c[1] - R * .6, c[2] + R * 1.1], schaduw: false }),
     ...[1, -1].map(s => ei(R * .3, R * .26, R * .2, K.licht, { pos: opE(c, r, s * .95, -.3, .9) })));
   for (const [z, s] of ZIJ) {
     f.hang(bot, groep({ pos: [c[0] + s * R * .78, c[1] + R * .7, c[2] - R * .12], rot: [0, s * .4 - .2, 0] }, bol(R * .3, K.donker ?? K.vacht, { schaal: [1, 1, .5] }), bol(R * .2, K.licht, { pos: [0, 0, R * .09], schaal: [1, 1, .4] })));
     const p = opE(c, r, s * .5, .22, .86), bl = [blik[0] + s * .3, blik[1], blik[2]];
-    if (slaap === 'beide' || slaap === z) dicht(f, bot, p, R * .25, bl, K.vacht); else kijker(f, bot, p, R * .27, bl, { pupil: .55, lid: o.lid, lidkl: K.lidkl ?? 0x8a6240, frons: s * (o.frons ?? 0) });
+    if (slaap === 'beide' || slaap === z) dicht(f, bot, p, R * .25, bl, K.vacht); else kijker(f, bot, p, R * .31, bl, { pupil: .55, lid: o.lid, lidkl: K.lidkl ?? 0x8a6240, frons: s * (o.frons ?? 0) });
   }
   const bek = ei(1, 1, 1, mat(0x5a1c2c, { ruw: .7 }), { pos: [c[0], c[1] - R * .55, c[2] + R * .95], schaduw: false }); f.hang(bot, bek);
   const nm = o.mond ?? 'mond'; f.regelaar(nm, o.open ?? 0, w => { bek.visible = w > .04; bek.scale.set(R * (.18 + .2 * w), R * Math.max(.02, .36 * w), R * .22); });
