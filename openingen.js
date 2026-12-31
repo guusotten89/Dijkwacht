@@ -40,7 +40,7 @@ function stapOpeningen(w) {
         for (let i = 0; i < 4; i++) stof(o.x + rnd(-24, 24), o.y - rnd(4, 34), '#b9a88a', 1);
       }
     } else if (!o.gebroken) {
-      o.gebroken = true; o.tik = 0; G.schud = Math.max(G.schud, o.soort === 'boot' ? .2 : .5);
+      o.gebroken = true; o.tik = 0; if (typeof grondStoot === 'function') grondStoot(o.x, o.y, 1); G.schud = Math.max(G.schud, o.soort === 'boot' ? .2 : .5);
       if (o.soort === 'boot') { stof(o.x, o.y + 6, '#dff4ff', 14); piep(140, .3, 'triangle', .08, 70); }
       else {
         const hout = o.soort !== 'grot', kl = hout ? ['#8a5a33', '#b9804a', '#6b4526'] : ['#8d8f94', '#5f5a66', '#b9bcc2'];
@@ -214,7 +214,7 @@ function tekenOpeningenOnder(g, w, t) {
     const nr = plaatNr(w.L), K = KAARTLAP[+nr] || {};
     (w.openingen || []).forEach((o, i) => {
       const lap = (K.lap || {})[i], beeld = lap && haalPlaat('k' + nr + '-o' + i); if (!beeld || !o.open) return;      // het beeld wordt al bij het begin van het level opgehaald
-      const u = t - o.sinds - OPENSOORT[o.soort].breek; if (u <= 0) return; g.globalAlpha = klem(u / .35, 0, 1); g.drawImage(beeld, lap[0], lap[1], lap[2], lap[3]); g.globalAlpha = 1;
+      const u = t - o.sinds - OPENSOORT[o.soort].breek; if (u <= 0 || G.levend && u > .75) return; g.globalAlpha = klem(u / .35, 0, 1); g.drawImage(beeld, lap[0], lap[1], lap[2], lap[3]); g.globalAlpha = 1;
     });
     return;
   }

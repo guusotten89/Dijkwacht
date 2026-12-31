@@ -366,7 +366,7 @@ function tikBlikvanger(w, x, y) {
   return false;
 }
 function windvlaag(m) {      // tik op de molen: een windvlaag met blaadjes trekt langs de wieken
-  m.wind = 1.6; for (let i = 0; i < 16; i++) G.deeltjes.push({ x: m.x - m.r * 1.1 + rnd(-16, 16), y: m.y - m.r * rnd(.1, 1.7), vx: rnd(120, 210), vy: rnd(-16, 40), r: rnd(1.8, 3), kleur: ['#b7dc6a', '#f3e08a', '#ffffff', '#ffb0c8'][i % 4], leven: rnd(.5, 1), max: 1 });
+  m.wind = 1.6; if (typeof grondStoot === 'function') grondStoot(m.x, m.y, 1); for (let i = 0; i < 16; i++) G.deeltjes.push({ x: m.x - m.r * 1.1 + rnd(-16, 16), y: m.y - m.r * rnd(.1, 1.7), vx: rnd(120, 210), vy: rnd(-16, 40), r: rnd(1.8, 3), kleur: ['#b7dc6a', '#f3e08a', '#ffffff', '#ffb0c8'][i % 4], leven: rnd(.5, 1), max: 1 });
   if (m.water) for (let i = 0; i < 9; i++) G.deeltjes.push({ soort: 'plons', x: m.x + rnd(-24, 24), y: m.y, vx: rnd(-40, 40), vy: rnd(-110, -50), r: 1.9, kleur: '#d6f0ff', leven: rnd(.4, .7), max: .7 });
 }
 
@@ -395,6 +395,6 @@ function tekenLandschapBoven(g, w, t) {
     for (let i = 0; i < 7; i++) { const f = (t * .13 + i / 7) % 1, R = 7 + f * 19; g.globalAlpha = Math.sin(Math.min(1, f * 5) * Math.PI / 2) * (1 - f) * (v.gloed > 0 ? .55 : .22); g.fillStyle = v.gloed > 0 && f < .5 ? '#ff9a4a' : i % 2 ? '#6d626c' : '#85787f'; const x = v.x + Math.sin(i * 5 + t * .3) * 7 + f * 34, y = v.top - 2 - f * 84; ell(g, x, y, R, R * .84); g.fill(); g.globalAlpha *= .4; g.fillStyle = '#ffffff'; ell(g, x - R * .3, y - R * .3, R * .5, R * .4); g.fill(); } g.globalAlpha = 1;
     if (v.gloed > 0) for (let i = 0; i < 9; i++) { const f = (t * 1.1 + i / 9) % 1, a = -1.57 + Math.sin(i * 7.3) * .75, l = v.r * (.4 + .5 * ((i * 37) % 10) / 10); const x = v.x + Math.cos(a) * l * f * 1.3, y = v.top + Math.sin(a) * l * 1.5 * f + 95 * f * f; g.globalAlpha = Math.min(1, v.gloed) * (1 - f * .6); gloedOp(g, '#ff8a2a', x, y, 9, .7); g.fillStyle = '#ffe27a'; ell(g, x, y, 3.2 - f * 1.6, 3.2 - f * 1.6); g.fill(); } g.globalAlpha = 1;
   }
-  if (w.mistbank && typeof document !== 'undefined') { const c = wolkBeeld('mist'); for (let i = 0; i < 5; i++) { const B = 460 + (i % 3) * 90, x = ((i * 310 + t * (7 + i * 2)) % (KADER.b + B * 2)) + KADER.x0 - B, y = 40 + i * 112; g.globalAlpha = w.mistbank * .36; g.drawImage(c, x, y - 70, B, 150); } g.globalAlpha = 1; }
+  if (w.mistbank && typeof document !== 'undefined') { const c = wolkBeeld('mist'); for (let i = 0; i < 5; i++) { const B = 460 + (i % 3) * 90, x = ((i * 310 + t * (7 + i * 2)) % (KADER.b + B * 2)) + KADER.x0 - B, y = 40 + i * 112; g.globalAlpha = w.mistbank * .18; g.drawImage(c, x, y - 70, B, 150); } g.globalAlpha = 1; }
   tekenSfeer(g, w, t); tekenTrek(g, w, t, false);
 }

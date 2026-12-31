@@ -9,7 +9,7 @@ const alsApp = () => navigator.standalone === true || matchMedia('(display-mode:
   setInterval(() => { if (scherm === 'backup') { const q = randen(), a = appMaat(); maten.textContent = 'Scherm ' + screen.width + ' x ' + screen.height + ', beeld ' + innerWidth + ' x ' + innerHeight + ', randen ' + [q.t, q.r, q.b, q.l].join(' ') + (alsApp() ? ', app' : ', browser') + (a ? ' volledig' : ''); } }, 1000);
   if (!('serviceWorker' in navigator) || location.protocol === 'file:') return;
   const knop = document.createElement('button'); knop.id = 'b-los'; voet.append(knop); const klaarTekst = 'Werkt ook zonder internet';
-  const zet = t => { knop.textContent = t; }; let los = false; try { los = localStorage.getItem('dijkwacht-los') === '1'; } catch (e) { /* geen opslag */ } zet(los ? klaarTekst : 'Download voor zonder internet (45 MB)');
+  const zet = t => { knop.textContent = t; }; let los = false; try { los = localStorage.getItem('dijkwacht-los') === '1'; } catch (e) { /* geen opslag */ } zet(los ? klaarTekst : 'Download voor zonder internet (64 MB)');
   const vraag = () => navigator.serviceWorker.ready.then(r => r.active && r.active.postMessage('alles'));
   knop.addEventListener('click', () => { zet('Bezig met downloaden...'); vraag(); });
   navigator.serviceWorker.addEventListener('message', e => { const d = e.data; if (!d || !d.totaal) return; if (d.klaar < d.totaal) { if (!los) zet('Downloaden: ' + Math.round(d.klaar / d.totaal * 100) + '%'); return; } if (d.mis) { zet('Niet alles is gelukt, tik om verder te gaan'); return; } zet(klaarTekst); los = true; try { localStorage.setItem('dijkwacht-los', '1'); } catch (x) { /* niet erg */ } });

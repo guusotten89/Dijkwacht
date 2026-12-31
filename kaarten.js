@@ -48,6 +48,6 @@ function kaartGegevens() { const uit = []; LEVELS.concat([EINDELOOS]).forEach((L
 const PLATEN = {};
 const plaatNr = L => { const i = LEVELS.indexOf(L); return String((i < 0 ? LEVELS.length : i) + 1).padStart(2, '0'); };
 function haalPlaat(naam) {      // geeft het beeld als het er is; laadt het anders (en onthoudt wat ontbreekt)
-  let p = PLATEN[naam]; if (!p && typeof Image !== 'undefined') { p = PLATEN[naam] = new Image(); p.decoding = 'async'; p.onerror = () => { p.weg = true; }; p.src = 'kaarten/' + naam + '.webp'; const open = Object.keys(PLATEN).filter(n => n[0] === 'k'); if (open.length > 9) for (const n of open.slice(0, open.length - 9)) if (!(G && n.startsWith('k' + plaatNr(G.L)))) delete PLATEN[n]; }
+  let p = PLATEN[naam]; if (!p && typeof Image !== 'undefined') { p = PLATEN[naam] = new Image(); p.decoding = 'async'; p.onerror = () => { p.weg = true; }; p.src = 'kaarten/' + naam + '.webp'; const open = Object.keys(PLATEN).filter(n => n[0] === 'k'); if (open.length > 5) for (const n of open.slice(0, open.length - 5)) if (!(G && n.startsWith('k' + plaatNr(G.L)))) delete PLATEN[n]; }
   return p && p.complete && p.naturalWidth ? p : null;
 }

@@ -122,6 +122,7 @@ function gloedOp(g, kleur, x, y, s, alfa) { if (alfa <= 0 || s <= 0) return; g.g
 function tekenProjectiel(g, p, tijd) {
   if (p.soort === 'bom' && p.t < 0) return;
   if (p.soort === 'raket') { tekenRaket(g, p, tijd); return; }
+  if (p.soort === 'spuug') { g.save(); g.globalAlpha = .9; ell(g, p.x, p.y, 4.2, 4.2); vul(g, p.kleur || '#9fe04a', LIJN, 1.4); g.globalAlpha = .5; ell(g, p.x - Math.cos(p.hoek || 0) * 6, p.y - Math.sin(p.hoek || 0) * 6, 2.6, 2.6); g.fillStyle = p.kleur || '#9fe04a'; g.fill(); g.restore(); return; }
   if (p.pegel) { tekenPegel(g, p); return; }
   if (p.soort === 'pijl' && p.bijl) { g.save(); g.translate(p.x, p.y); g.rotate(tijd * 18); lijn(g, -6, 0, 6, 0, LIJN, 3.4); lijn(g, -6, 0, 6, 0, '#8a5a33', 1.8); poly(g, [2, -1, 4, -7, 9, -5, 8, 1]); vul(g, '#dfe6ee', LIJN, 1.1); g.restore(); return; }
   if (p.soort === 'pijl') {

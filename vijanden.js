@@ -260,7 +260,7 @@ function tekenVijandSprite(g, e, tijd, x, y, kijk) {      // false = geen beeld 
   const id = vijSprite(e), m = spriteInfo(id); if (!m || !spriteBeeld(id)) return false;
   const [anim, t, stil] = vijAnimatie(e, tijd, id, m), sy = stil ? 1 + .012 * Math.sin(tijd * 4 + (e.wiebel || 0)) : 1;      // een vastgehouden beeld ademt licht
   g.save(); g.translate(x, y); g.scale(1, sy);
-  const ok = tekenSprite(g, id, anim, t, 0, 0, kijk, 1);
+  const ok = tekenSprite(g, id, anim, t, 0, 0, kijk, e.maat || 1);
   g.restore();
   if (ok && e.wit > 0) vijFlits(g, id, m, anim, t, x, y, kijk, sy, .6);
   return ok;
@@ -270,6 +270,14 @@ function tekenVijand(g, e, tijd) {
   const d = e.d, bob = Math.sin(tijd * 9 + e.wiebel), kijk = e.dx >= 0 ? 1 : -1;
   let x = e.x, y = e.y;
   if (tijd - vijLaadKlok > 1 || tijd < vijLaadKlok) { vijLaadKlok = tijd; laadVijandBeelden(); }
+  if (e.graaft) { ell(g, x, y + 2, d.r * 1.15, d.r * .5); g.fillStyle = 'rgba(60,40,24,.55)'; g.fill(); for (let i = 0; i < 5; i++) { const a = i / 5 * TAU + tijd * 5; ell(g, x + Math.cos(a) * d.r * .7, y - 2 + Math.sin(a) * d.r * .26 - Math.abs(Math.sin(tijd * 11 + i)) * 4, d.r * .32, d.r * .26); g.fillStyle = i % 2 ? '#8a6a45' : '#a5835a'; g.fill(); } return; }
+  const vaag = e.weggedoken; if (vaag) { g.save(); g.globalAlpha = .13 + .07 * Math.sin(tijd * 5 + e.wiebel); }
+  tekenVijandHeel(g, e, tijd, d, bob, kijk, x, y); if (vaag) g.restore();
+}
+function tekenVijandHeel(g, e, tijd, d, bob, kijk, x, y) {
+  if (e.lucht) y -= e.lucht;
+  if (e.a_snel && e.a_snel > G.tijd) { g.save(); g.globalAlpha = .5; ell(g, x, e.y + 1, d.r * 1.1, d.r * .45); g.strokeStyle = '#ffd76a'; g.lineWidth = 1.6; g.stroke(); g.restore(); }
+  if (e.a_pantser && e.a_pantser > G.tijd) { g.save(); g.globalAlpha = .55; ell(g, x, e.y + 1, d.r * 1.2, d.r * .5); g.strokeStyle = '#9fc4ff'; g.lineWidth = 2; g.stroke(); g.restore(); }
   if (d.vlieg) { grondschaduw(g, x, y + 2, 9, 3.4); y -= 26 + bob * 3; }
   else grondschaduw(g, x, y + 2, d.r * .95, d.r * .36);
   let hoog = (d.hoog || d.r * 2 + 16) - 4, vlam = d.r;      // bovenkant van de figuur en de plek van het vlammetje, boven de voeten
@@ -277,7 +285,8 @@ function tekenVijand(g, e, tijd) {
   else {
     const alias = VIJMAAT[e.t], maat = alias ? alias[1] : 1, stil = e.blok ? Math.sin(tijd * 10 + e.wiebel) * 1.5 : 0;
     g.save(); g.translate(x + stil * kijk, y); g.scale(kijk * maat, maat);
-    VIJKUNST[alias ? alias[0] : e.t](g, e, tijd, e.blok ? 0 : bob);
+    const kunst = VIJKUNST[alias ? alias[0] : e.t]; if (kunst) kunst(g, e, tijd, e.blok ? 0 : bob);
+    else { const h = (d.hoog || 30) * (e.maat || 1), k = d.kleuren || ['#5a6a7a']; ell(g, 0, -h * .45, d.r * .8, h * .45); vul(g, k[0], LIJN, 2); for (const z of [-1, 1]) { ell(g, d.r * .25 + z * 3, -h * .6, 1.7, 2); g.fillStyle = '#fff'; g.fill(); } }      // het beeld van dit monster is nog onderweg
     if (alias) {      // veldheren op basis van een gewone vijand krijgen een kroon
       const ky = { sp: -22, ru: -46, sj: -34, sk: -40 }[alias[0]], kx = alias[0] === 'sp' ? -7 : 0;
       for (let i = 0; i < 3; i++) { const cx = kx - 4 + i * 4; poly(g, [cx - 2, ky, cx, ky - 5 - (i === 1 ? 2 : 0), cx + 2, ky]); vul(g, '#e6c230', LIJN, 1); }
@@ -285,6 +294,7 @@ function tekenVijand(g, e, tijd) {
     g.restore();
     if (e.wit > 0) { g.save(); g.globalAlpha = .42; g.globalCompositeOperation = 'lighter'; ell(g, x, y - d.r * .7, d.r * .95 * maat, d.r * 1.15 * maat); g.fillStyle = '#fff'; g.fill(); g.restore(); }
   }
+  if (e.schild > 0) { g.save(); g.globalAlpha = .28 + .2 * e.schild / e.schildMax; ell(g, x, y - hoog * .5, d.r * 1.35, hoog * .62); g.fillStyle = '#9fd0ff'; g.fill(); g.globalAlpha = .8; g.strokeStyle = '#dff0ff'; g.lineWidth = 1.5; g.stroke(); g.restore(); }
   if (e.traag > 0) { g.strokeStyle = 'rgba(150,220,255,.9)'; g.lineWidth = 2; ell(g, x, e.y + 1, d.r, d.r * .4); g.stroke(); }
   if (e.brand > 0) { const f = Math.sin(tijd * 20 + e.wiebel) * 2; poly(g, [x - 4, y - vlam, x, y - vlam - 11 - f, x + 4, y - vlam]); vul(g, '#ff9a2a', '#c9401a', 1.2); }
   if (e.hp < e.max && !(e.rust > 0)) balk(g, x, y - hoog - 4, d.baas ? 54 : Math.max(18, d.r * 2), e.hp / e.max, d.baas ? '#e2473d' : '#e2643d');
