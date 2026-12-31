@@ -1,6 +1,6 @@
 'use strict';
 /* Dijkwacht: schermen, werkplaats, kisten, back-up, opslag in het account en de spellus. */
-let scherm = 'home', laatsteModus = 'snel', laatsteLevel = 0;
+let scherm = 'home', laatsteModus = 'snel', laatsteLevel = 0, laatsteProef = 0;
 const SCHERMEN = ['home', 'kaart', 'klaar', 'werkplaats', 'kisten', 'boek', 'geheimen', 'prestaties', 'backup', 'spel'];
 const getal = v => String(Number(v.toFixed(2))).replace('.', ',');
 function el(tag, klas, tekst) { const e = document.createElement(tag); if (klas) e.className = klas; if (tekst != null) e.textContent = tekst; return e; }
@@ -31,13 +31,13 @@ function naar(naam) {
 /* ---------- beginscherm ---------- */
 function tekenHome() {
   $('h-kronen').textContent = S.kronen;
-  const sterren = S.sterren.reduce((a, b) => a + b, 0), kisten = S.kisten.hout + S.kisten.zilver + S.kisten.goud;
-  $('h-veld').textContent = sterren ? sterren + ' van ' + LEVELS.length * 3 + ' sterren' : 'Een reis van ' + LEVELS.length + ' levels door acht landen';
+  const sterren = sterrenTotaal(), kisten = S.kisten.hout + S.kisten.zilver + S.kisten.goud;
+  $('h-veld').textContent = sterren ? sterren + ' van ' + LEVELS.length * 5 + ' sterren' : 'Een reis van ' + LEVELS.length + ' levels door acht landen';
   $('h-snel').textContent = S.bestSnel ? 'Record: ' + S.bestSnel + ' waves' : 'Eindeloze waves, steeds meer kronen';
   $('h-coop').textContent = S.bestCoop ? 'Twee spelers, record: ' + S.bestCoop + ' waves' : 'Twee spelers op één scherm';
   let gekocht = 0; for (const s of alleSporen()) gekocht += U(s.id);
   for (const id of HELDVOLGORDE) for (const s of HELDSPOREN) gekocht += HU(id, s.id);
-  $('h-werk').textContent = gekocht ? gekocht + ' upgrades gekocht' : 'Upgrades voor torens, poppetjes en helden';
+  $('h-ster').textContent = sterVrij(); $('h-werk').textContent = sterVrij() > 0 ? sterVrij() + (sterVrij() === 1 ? ' ster' : ' sterren') + ' om uit te geven' : gekocht ? gekocht + ' upgrades gekocht' : 'Upgrades voor torens, poppetjes en helden';
   const gezien = Object.keys(S.gezien).length;
   $('h-boek').textContent = gezien ? gezien + ' van ' + boekTypes().length + ' vijanden gezien' : 'Wie je al bent tegengekomen';
   const nieuw = wolkGeweest ? controleerPrestaties() : [], behaald = Object.keys(S.prestaties).length;      // pas boeken als de opslag in het account gelezen is
@@ -53,12 +53,14 @@ function tekenHome() {
 
 /* ---------- werkplaats ---------- */
 let werkTab = 'boog';
-const WERKTABS = () => TORENVOLGORDE.map(t => [t, TORENS[t].naam]).concat([['helden', 'Helden'], ['algemeen', 'Dijk en spreuken']]);
+const WERKTABS = () => TORENVOLGORDE.map(t => [t, TORENS[t].naam]).concat([['algemeen', 'De dijk'], ['helden', 'Helden'], ['spreuken', 'Boeren en spreuken']]);      // de laatste twee kosten sterren
 function tekenWerkplaats() {
-  $('w-kronen').textContent = S.kronen;
+  $('w-kronen').textContent = S.kronen; $('w-sterren').textContent = sterVrij();
+  const metSter = werkTab === 'helden' || werkTab === 'spreuken'; $('w-terug').hidden = !metSter || !sterUitgegeven();
+  $('w-uitleg').textContent = metSter ? 'Hier betaal je met sterren uit de veldtocht. Je kunt ze altijd gratis terugnemen en anders verdelen.' : 'Hier betaal je met kronen. De snelle ronde levert de meeste op.' + (SPOREN[werkTab] ? ' Op stap 5, 15 en 25 van een spoor krijgt de toren er een nieuwe eigenschap bij.' : '');
   const tabs = $('w-tabs'); tabs.textContent = '';
-  const kanIets = t => { if (SPOREN[t] && vrijLijst(t).some(q => q.mag && q.prijs <= S.kronen)) return true; const l = t === 'algemeen' ? ALGEMEEN.map(s => [s.id, s.max, kostAlg]) : t === 'helden' ? [].concat(...HELDVOLGORDE.filter(heldOpen).map(h => HELDSPOREN.map(s => [heldSpoorId(h, s.id), HELDSTAPPEN, kostHeld]))) : SPOREN[t].map(s => [s.id, STAPPEN, kostSpoor]); return l.some(([id, max, k]) => U(id) < max && k(U(id)) <= S.kronen); };
-  for (const [t, naam] of WERKTABS()) { const b = el('button', 'tab' + (t === werkTab ? ' aan' : '') + (kanIets(t) ? ' kan' : ''), naam); b.setAttribute('aria-pressed', t === werkTab ? 'true' : 'false'); b.addEventListener('click', () => { werkTab = t; tekenWerkplaats(); }); tabs.append(b); }
+  const kanIets = t => { if (t === 'spreuken') return STERSPOREN.some(s => ST(s.id) < 5 && STERPRIJS[ST(s.id)] <= sterVrij() && (!SPREUKEN[s.id] || spreukOpen(s.id))); if (t === 'helden') return HELDVOLGORDE.filter(heldOpen).some(h => HELDSPOREN.some(s => HU(h, s.id) < 5 && STERPRIJS[HU(h, s.id)] <= sterVrij())); if (SPOREN[t] && vrijLijst(t).some(q => q.mag && q.prijs <= S.kronen)) return true; const l = t === 'algemeen' ? ALGEMEEN.map(s => [s.id, s.max, kostAlg]) : SPOREN[t].map(s => [s.id, STAPPEN, kostSpoor]); return l.some(([id, max, k]) => U(id) < max && k(U(id)) <= S.kronen); };
+  for (const [t, naam] of WERKTABS()) { const b = el('button', 'tab' + (t === 'helden' || t === 'spreuken' ? ' ster' + 'tab' : '') + (t === werkTab ? ' aan' : '') + (kanIets(t) ? ' kan' : ''), naam); b.setAttribute('aria-pressed', t === werkTab ? 'true' : 'false'); b.addEventListener('click', () => { werkTab = t; tekenWerkplaats(); }); tabs.append(b); }
   const lijst = $('w-lijst'); lijst.textContent = '';
   const kaart = (titel, teller, sporen, kostFn, max, soort, held) => {      // held: { id, onder, dicht } voor een heldkaart
     const k = el('div', 'tegel kaartje' + (held && held.dicht ? ' dicht' : '')), h = el('h3', '', titel);
@@ -68,14 +70,14 @@ function tekenWerkplaats() {
     if (soort) { const cv = el('canvas', 'voorbeeld'); cv.width = 300; cv.height = 330; cv.dataset.soort = soort; cv.setAttribute('aria-label', 'Zo ziet de ' + titel.toLowerCase() + ' er nu uit'); rijvak.append(cv); }
     if (held) { const cv = el('canvas', 'voorbeeld held'); cv.width = 300; cv.height = 330; cv.dataset.held = held.id; cv.setAttribute('aria-label', 'Zo ziet ' + titel + ' er nu uit'); rijvak.append(cv); }
     for (const s of sporen) {
-      const l = U(s.id), sp = el('div', 'spoor'), rij = el('div', 'rij'), links = el('span');
+      const l = held ? ST(s.id) : U(s.id), sp = el('div', 'spoor'), rij = el('div', 'rij'), links = el('span');
       links.append(el('b', '', s.naam)); if (s.wie) links.append(el('span', 'wie' + (s.wie === 'toren' ? '' : ' pop'), s.wie));
       rij.append(links, el('span', 'niv', l + '/' + max)); sp.append(rij);
-      const m = el('div', 'meter' + (soort ? ' vijf' : '')), balkje = el('i'); balkje.style.width = (l / max * 100) + '%'; m.append(balkje); sp.append(m);
+      const m = el('div', 'meter' + (soort || held ? ' vijf' : '')), balkje = el('i'); balkje.style.width = (l / max * 100) + '%'; m.append(balkje); sp.append(m);
       const voet = el('div', 'rij'), nu = '+' + getal(l * s.per) + s.eenh;
       voet.append(el('span', 'eff', l >= max ? nu : nu + ' → +' + getal((l + 1) * s.per)));
-      const kn = el('button', 'koop');
-      if (l >= max) { kn.className = 'koop vol'; kn.textContent = 'Vol'; kn.disabled = true; }
+      const kn = held ? sterKnop(s.id, s.naam, held.dicht) : el('button', 'koop');
+      if (held) { /* sterKnop doet alles */ } else if (l >= max) { kn.className = 'koop vol'; kn.textContent = 'Vol'; kn.disabled = true; }
       else {
         const prijs = kostFn(l); kn.append(el('span', 'kroon'), document.createTextNode(prijs));
         kn.setAttribute('aria-label', s.naam + ' kopen voor ' + prijs + ' kronen');
@@ -124,9 +126,10 @@ function tekenWerkplaats() {
     k.append(vak); lijst.append(k);
   } else if (werkTab === 'helden') for (const id of HELDVOLGORDE) {
     const d = HELDEN[id], open = heldOpen(id), niv = heldNiveau(S.helden[id] || 0), som = HELDSPOREN.reduce((n, s) => n + HU(id, s.id), 0);
-    kaart(d.naam, som + '/' + HELDSPOREN.length * HELDSTAPPEN, HELDSPOREN.map(s => Object.assign({}, s, { id: heldSpoorId(id, s.id) })), kostHeld, HELDSTAPPEN, null,
+    kaart(d.naam, som + '/' + HELDSPOREN.length * HELDSTAPPEN, HELDSPOREN.map(s => Object.assign({}, s, { id: heldSpoorId(id, s.id) })), null, HELDSTAPPEN, null,
       { id, dicht: !open, onder: open ? d.titel + ' · niveau ' + niv + ' · ' + d.kracht.naam + ': ' + d.kracht.wat.toLowerCase() : d.titel + ' · win eerst level ' + (d.eis + 1) + ' om met ' + d.naam + ' te spelen' });
-  } else kaart('Dijk en spreuken', '', ALGEMEEN, kostAlg, 10);
+  } else if (werkTab === 'spreuken') tekenSterwinkel(lijst);
+  else kaart('De dijk', '', ALGEMEEN, kostAlg, 10);
   tekenVoorbeelden(performance.now() / 1000);
 }
 
@@ -274,7 +277,7 @@ function openKist(soort) {
   const inh = KISTINHOUD[soort], kr = ri(inh.kr[0], inh.kr[1]), regels = [kr + ' kronen'];
   S.kronen += kr;
   for (let i = 0; i < inh.gratis; i++) {
-    const open = alleSporen().filter(s => U(s.id) < s.max);
+    const open = gratisSporen();
     if (!open.length) { S.kronen += 50; regels.push('50 kronen extra'); continue; }
     const s = open[ri(0, open.length - 1)]; S.up[s.id] = U(s.id) + 1;
     regels.push('Gratis upgrade: ' + s.naam + ' naar niveau ' + U(s.id));
@@ -308,6 +311,10 @@ function koppelBackup() {
     zeker = false; S = schoonSave(d); bewaar(); $('bk-in').value = ''; tekenBackup(); $('bk-laad-uit').textContent = 'Voortgang teruggezet.';
   });
   $('bk-in').addEventListener('input', () => { zeker = false; });
+  let wis = 0; $('bk-nul').addEventListener('click', () => {      // twee keer tikken binnen zes seconden
+    if (Date.now() - wis > 6000) { wis = Date.now(); $('bk-nul-uit').textContent = 'Zeker weten? Tik nog een keer.'; return; }
+    wis = 0; const g = S.geluid, m = S.muziek; S = nieuwSave(); S.geluid = g; S.muziek = m; tekenKaart.gekozen = false; kaartProef = 0; bewaar(); tekenBackup(); $('bk-nul-uit').textContent = 'Je begint weer bij level 1.';
+  });
 }
 
 /* ---------- opslag in het account (db), met het toestel als reserve ---------- */
@@ -351,10 +358,10 @@ function wolkBewaar() {
 }
 
 /* ---------- spelen ---------- */
-function begin(modus, level) {
-  laatsteModus = modus; laatsteLevel = level || 0;
+function begin(modus, level, proef) {
+  laatsteModus = modus; laatsteLevel = level || 0; laatsteProef = proef || 0;
   geluidKlaar();
-  startSpel(modus, laatsteLevel);
+  startSpel(modus, laatsteLevel, laatsteProef);
   if (modus === 'coop') meld('Blauw en oranje bouwen elk op hun eigen plekken, met eigen goud.', 5);
   $('pauze').hidden = true; $('uitslag').hidden = true;
   naar('spel'); pasAan(); meetScherm('level');
@@ -364,22 +371,22 @@ function pauzeer(aan) {
   G.pauze = aan; $('pauze').hidden = !aan;
   if (aan) {
     const eind = G.L.eindeloos;
-    const ud = !eind && !S.uitd[G.levelIdx] ? ' Uitdaging: ' + uitdagingVan(G.levelIdx).tekst(G.L).toLowerCase() + '.' : '';
-    $('p-tekst').textContent = eind ? 'Tot nu toe verdiend: ' + G.gebankt + ' kronen' + (G.kisten.length ? ' en ' + G.kisten.length + (G.kisten.length === 1 ? ' kist' : ' kisten') : '') + '. Stoppen is innen.' : G.L.naam + ', wave ' + Math.max(1, G.wave) + ' van ' + G.waves.length + '.' + ud + ' Stop je nu, dan houdt je held zijn ervaring.';
+    const ud = G.proef === 4 ? ' ' + proefRegel(G.levelIdx).naam + '.' : '';
+    $('p-tekst').textContent = eind ? 'Tot nu toe verdiend: ' + G.gebankt + ' kronen' + (G.kisten.length ? ' en ' + G.kisten.length + (G.kisten.length === 1 ? ' kist' : ' kisten') : '') + '. Stoppen is innen.' : G.L.naam + (G.proef === 5 ? ', de lange wave: ' + Math.round(100 * (G.wave ? proefVoortgang() : 0)) + '%.' : ', wave ' + Math.max(1, G.wave) + ' van ' + G.waves.length + '.') + ud + ' Stop je nu, dan houdt je held zijn ervaring.';
     $('p-stop').textContent = eind ? 'Stoppen en beloning innen' : 'Stoppen zonder beloning';
   }
 }
 function toonUitslag(r) {
   $('u-titel').textContent = r.titel;
   const st = $('u-sterren'); st.textContent = ''; st.hidden = !(G.modus === 'veldtocht' && r.gewonnen);
-  for (let s = 1; s <= 3; s++) st.append(el('span', 'ster' + (r.sterren >= s ? ' aan' : '')));
+  if (!st.hidden) sterrenRij(st, G.levelIdx);
   const buit = $('u-buit'); buit.textContent = '';
   const kr = el('span', 'beurs'); kr.append(el('span', 'kroon'), document.createTextNode('+' + r.kronen + ' kronen')); buit.append(kr);
   const tel = {}; for (const k of r.kisten) tel[k] = (tel[k] || 0) + 1;
   for (const k of Object.keys(tel)) buit.append(el('span', '', tel[k] + ' × ' + KISTNAAM[k].toLowerCase()));
   $('u-regels').textContent = r.regels.join(' ');
   const volgende = G.modus === 'veldtocht' && r.gewonnen && G.levelIdx < LEVELS.length - 1;
-  $('u-volgende').hidden = !volgende;
+  $('u-volgende').hidden = !volgende; $('u-proef').hidden = !(G.modus === 'veldtocht' && r.gewonnen && proefOpen(G.levelIdx) && !(S.proef[4][G.levelIdx] && S.proef[5][G.levelIdx]));
   $('u-kisten').hidden = !(S.kisten.hout + S.kisten.zilver + S.kisten.goud);
   $('u-kaart').hidden = G.modus !== 'veldtocht';
   $('pauze').hidden = true;
@@ -465,17 +472,19 @@ function start(data) {
   $('b-muziek').addEventListener('click', wisselMuziek); $('p-muziek').addEventListener('click', wisselMuziek);
   $('b-geluid').addEventListener('click', wisselGeluid); $('p-geluid').addEventListener('click', wisselGeluid);
   $('p-verder').addEventListener('click', () => pauzeer(false));
-  $('p-opnieuw').addEventListener('click', () => { bewaarTussenstand(); begin(laatsteModus, laatsteLevel); });
+  $('p-opnieuw').addEventListener('click', () => { bewaarTussenstand(); begin(laatsteModus, laatsteLevel, laatsteProef); });
   $('p-stop').addEventListener('click', () => { if (G.L.eindeloos && G.gebankt + G.kisten.length > 0) { G.pauze = false; einde(false); } else { bewaarTussenstand(); G = null; naar('home'); } });      // ook zonder beloning houdt de held zijn ervaring
-  $('u-volgende').addEventListener('click', () => { kaartKeuze = laatsteLevel + 1; begin('veldtocht', laatsteLevel + 1); });
-  $('u-kaart').addEventListener('click', () => { kaartKeuze = Math.min(LEVELS.length - 1, laatsteLevel + (G && G.resultaat && G.resultaat.gewonnen ? 1 : 0)); tekenKaart.gerold = false; G = null; naar('kaart'); });
-  $('u-opnieuw').addEventListener('click', () => begin(laatsteModus, laatsteLevel));
+  $('u-volgende').addEventListener('click', () => { kaartKeuze = laatsteLevel + 1; kaartProef = 0; begin('veldtocht', laatsteLevel + 1); });
+  $('u-kaart').addEventListener('click', () => { kaartKeuze = Math.min(LEVELS.length - 1, laatsteLevel + (G && G.resultaat && G.resultaat.gewonnen && !laatsteProef ? 1 : 0)); kaartProef = 0; tekenKaart.gerold = false; G = null; naar('kaart'); });
+  $('u-opnieuw').addEventListener('click', () => begin(laatsteModus, laatsteLevel, laatsteProef));
+  $('u-proef').addEventListener('click', () => { kaartKeuze = laatsteLevel; kaartProef = S.proef[4][laatsteLevel] ? 5 : 4; tekenKaart.gerold = false; G = null; naar('kaart'); });
+  $('w-terug').addEventListener('click', sterTerug);
   $('u-kisten').addEventListener('click', () => { G = null; naar('kisten'); });
   $('u-werk').addEventListener('click', () => { G = null; naar('werkplaats'); });
   $('u-home').addEventListener('click', () => { G = null; naar('home'); });
   koppelBackup();
   for (const id of ['b-vol', 'p-vol']) $(id).addEventListener('click', wisselVol); for (const e of ['fullscreenchange', 'webkitfullscreenchange']) document.addEventListener(e, () => { volKnoppen(); setTimeout(pasAan, 120); }); volKnoppen(); randen();
-  for (const id of ['k-speel', 'k-speel2']) $(id).addEventListener('click', () => begin('veldtocht', kaartKeuze));
+  for (const id of ['k-speel', 'k-speel2']) $(id).addEventListener('click', () => begin('veldtocht', kaartKeuze, kaartProef));
   let vorig = ''; const waak = () => { const q = randen(), a = appMaat(), k = [q.t, q.r, q.b, q.l, innerWidth, innerHeight, a ? a.h : 0].join(); if (vorig && k !== vorig) maat(); vorig = k; };      // iOS meldt een verandering van de randen niet altijd
   setInterval(waak, 1000); for (const t of [100, 400]) setTimeout(waak, t); document.addEventListener('visibilitychange', () => { if (!document.hidden) setTimeout(waak, 100); });
   document.addEventListener('focusout', () => setTimeout(() => { if (!/^(INPUT|TEXTAREA)$/.test((document.activeElement || {}).tagName) && window.scrollY) window.scrollTo(0, 0); waak(); }, 150));

@@ -106,7 +106,7 @@ function stapPlassen(dt) {
 
 /* ---------- bondgenoten te voet ---------- */
 function roepBond(type, x, y, o) {      // o: { m kracht, hp, ttl, toren, thuis: {x,y}, mars: {pad, afst, eind}, groot }
-  const b = BOND[type], alg = 1 + V('algBond') / 100, hp = Math.round(b.hp * (o.hp || 1) * alg * (o.groot ? 2 : 1));
+  const b = BOND[type], alg = 1 + .1 * ST('wild'), hp = Math.round(b.hp * (o.hp || 1) * alg * (o.groot ? 2 : 1));
   const s = { tijdelijk: true, bond: type, b, x, y, hx: o.thuis ? o.thuis.x : x, hy: o.thuis ? o.thuis.y : y, hp, max: hp, schade: b.schade, m: (o.m || 1) * alg * (o.groot ? 2 : 1), pantser: b.pantser, dood: false, doel: null, cd: .2, ttl: o.ttl || 25, slag: b.slag,
     sp: b.sp, zoek: b.zoek, fase: Math.random() * 6, kijk: 1, rang: 0, mars: o.mars || null, groot: !!o.groot, heer: o.toren || null, bron: o.bron || null };
   G.soldaten.push(s); stof(x, y - 6, '#cfe8ff', 9); ring(x, y, 20 + b.maat, '#9fd8ff', .4);
@@ -142,7 +142,7 @@ function stapVlieger(v, dt) {
   }
   const a = G.tijd * .7 + v.fase, tx = v.doel ? v.doel.x - v.kijk * (draak ? 38 : 4) : t.plek.x + Math.cos(a) * 58, ty = v.doel ? v.doel.y + 2 : t.plek.y + Math.sin(a) * 26, dx = tx - v.x, dy = ty - v.y, d = Math.hypot(dx, dy), sp = (draak ? 120 : 210) * dt;
   if (d > 2) { const q = Math.min(1, sp / d); v.x += dx * q; v.y += dy * q; } if (!v.doel) v.kijk = -Math.sin(a) >= 0 ? 1 : -1; else if (Math.abs(v.doel.x - v.x) > 6) v.kijk = v.doel.x >= v.x ? 1 : -1;
-  const alg = 1 + V('algBond') / 100;
+  const alg = 1 + .1 * ST('wild');
   if (v.doel && d < (draak ? 30 : 12) && v.cd <= 0) {
     v.slagT = G.tijd;
     if (draak) {

@@ -1,0 +1,18 @@
+const { chromium } = require('/opt/npm-tools/node_modules/playwright');
+(async()=>{const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',headless:true,args:['--no-sandbox','--allow-file-access-from-files','--use-gl=swiftshader','--enable-unsafe-swiftshader']});
+const F=[];for(const [w,h] of [[1180,820],[393,852],[852,393]]){const p=await(await b.newContext({viewport:{width:w,height:h},deviceScaleFactor:1,hasTouch:true})).newPage();
+p.on('pageerror',e=>F.push(e.message+(e.stack||'').split('\n')[1]));await p.route(/^https?:/,r=>r.abort());await p.goto('file:///home/claude/dijkwacht/index.html');await p.waitForTimeout(400);
+const s=n=>p.screenshot({path:`/home/claude/test/st-${w}-${n}.png`});
+if(w===1180)console.log('oude save',await p.evaluate(()=>{const o={v:1,kronen:100,up:{algVuur:2,'held-wolter-hp':3,boogSchade:5},sterren:[3,3,2,1]};const n=schoonSave(o);return JSON.stringify([n.kronen,n.up,n.sterren.slice(0,5),n.st])}));
+await p.evaluate(()=>{S.kronen=640;for(let i=0;i<12;i++)S.sterren[i]=i%4===3?2:3;S.proef[4][0]=S.proef[5][0]=S.proef[4][1]=1;S.st={boeren:3,vuur:1,'held-wolter-hp':2,kalm:1};naar('kaart');kaartKeuze=1;tekenKaart()});await p.waitForTimeout(700);
+await p.evaluate(()=>document.querySelectorAll('.proefknop')[2].click());await p.waitForTimeout(200);await s('kaart');
+await p.evaluate(()=>{werkTab='spreuken';naar('werkplaats')});await p.waitForTimeout(400);await s('winkel');
+await p.evaluate(()=>{werkTab='helden';tekenWerkplaats()});await p.waitForTimeout(500);await s('held');
+await p.evaluate(()=>{const a=sterVrij();document.querySelector('#w-lijst .koop:not(.arm)').click();if(!(sterVrij()<a))throw Error('koop werkt niet');sterTerug();if(sterUitgegeven())throw Error('terug werkt niet')});
+await p.evaluate(()=>{S.st={boeren:5,vuur:5,vloed:5,reus:5,tijd:5};begin('veldtocht',7,5);G.goud[0]=3000;const ss=['boog','magie','mortier','kazerne'];G.plekken.forEach((q,k)=>{if(k%2===0)bouw(q,ss[k/2%4])});roepWave();for(let k=0;k<25/.05;k++)stap(.05);G.levens=10});await p.waitForTimeout(1500);
+await p.evaluate(()=>{const e=G.vijanden[0];if(e)spreekUit('versterking',e.x+30,e.y)});await p.waitForTimeout(700);await s('lang');
+await p.evaluate(()=>{for(const k of ['vuur','vloed','reus','tijd']){G.spreuk={versterking:0,[k]:0};const e=G.vijanden[0];if(e)spreekUit(k,e.x,e.y);for(let i=0;i<60;i++)stap(.05)}});
+await p.evaluate(()=>{G.wave=G.waves.length;G.volgendeIn=null;G.wachtrij=[];G.vijanden=[];G.levens=9;stap(.05)});await p.waitForTimeout(1300);await s('uitslag');
+await p.evaluate(()=>{begin('veldtocht',1,4);openMenu(G.plekken[3])});await p.waitForTimeout(900);await s('proef');
+await p.evaluate(()=>{G.menu=null;G=null;naar('home')});await p.waitForTimeout(400);await s('home');
+}console.log(F.length?F.join('\n'):'geen fouten');await b.close()})();

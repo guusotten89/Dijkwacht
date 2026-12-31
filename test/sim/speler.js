@@ -36,7 +36,7 @@
   }
   if (typeof bouwPrijs === 'undefined') window.bouwPrijs = s => TORENS[s].kost[0];
   window.speelPotje = function (modus, lvl, stijl, opties) {
-    const o = opties || {}, st = STIJL[stijl]; startSpel(modus, lvl); let verdiend = G.goud[0]; const gg = window.geefGoud0 || (window.geefGoud0 = geefGoud); geefGoud = n => { verdiend += n; gg(n); }; G.uitleg = null; const g = G; if (typeof stapUitleg === 'function') {}
+    const o = opties || {}, st = STIJL[stijl]; startSpel(modus, lvl, o.proef); let verdiend = G.goud[0]; const gg = window.geefGoud0 || (window.geefGoud0 = geefGoud); geefGoud = n => { verdiend += n; gg(n); }; G.uitleg = null; const g = G; if (typeof stapUitleg === 'function') {}
     let tijd = 0, vast = 0; const lim = o.maxTijd || 2400;
     for (let b = 0; b < 8; b++) for (const sp of (G.coop ? [0, 1] : [0])) beslis(st, sp);
     roepWave();
@@ -61,12 +61,27 @@
       rest: g.vijanden.slice(0, 4).map(e => e.t + ':' + Math.round(e.hp) + '/' + Math.round(e.max) + '@' + Math.round(e.afst / e.pad.len * 100)).join(' ') };
   };
   window.winkel = function () {      // kisten open, dan kronen uitgeven
-    for (const s of ['hout', 'zilver', 'goud']) while (S.kisten[s] > 0) { S.kisten[s]--; const inh = KISTINHOUD[s]; S.kronen += ri(inh.kr[0], inh.kr[1]); for (let i = 0; i < inh.gratis; i++) { const op = alleSporen().filter(x => U(x.id) < x.max); if (op.length) { const x = kies(op); S.up[x.id] = U(x.id) + 1; } } }
+    for (const s of ['hout', 'zilver', 'goud']) while (S.kisten[s] > 0) { S.kisten[s]--; const inh = KISTINHOUD[s]; S.kronen += ri(inh.kr[0], inh.kr[1]); for (let i = 0; i < inh.gratis; i++) { const op = gratisSporen(); if (op.length) { const x = kies(op); S.up[x.id] = U(x.id) + 1; } } }
+    for (let i = 0; i < 40; i++) { const k = sterIds().filter(id => ST(id) < 5 && STERPRIJS[ST(id)] <= sterVrij() && (!/^held/.test(id) || id.startsWith('held-' + S.held))); if (!k.length) break; koopSter(kies(k)); }
     for (let i = 0; i < 400; i++) {
       if (kans(.35)) { const v = [].concat(...TORENVOLGORDE.map(vrijLijst)).filter(q => q.mag && q.prijs <= S.kronen); if (v.length) { ontgrendel(kies(v)); continue; } }
       const op = alleSporen().filter(x => U(x.id) < x.max && x.kost(U(x.id)) <= S.kronen); if (!op.length) break;
       op.sort((a, b) => a.kost(U(a.id)) - b.kost(U(b.id))); const x = kans(.5) ? op[0] : kies(op); S.kronen -= x.kost(U(x.id)); S.up[x.id] = U(x.id) + 1;
     }
+  };
+  window.reis = function (stijl, tot, graad, opSterren) {      // speelt zoals bedoeld: verlies je, dan eerst kronen sparen in de snelle ronde
+    S = nieuwSave(); S.graad = graad; const uit = []; let snel = 0, tijd = 0, stijd = 0, klaar = 0;
+    for (let l = 0; l < tot; l++) {
+      let pog = 0, sn = 0, r;
+      for (;;) { pog++; r = speelPotje('veldtocht', l, stijl); tijd += r.tijd; winkel(); if (r.gewonnen || pog >= 14) break; const q = speelPotje('snel', 0, stijl, { maxTijd: 2400 }); if (!G.klaar) einde(false); stijd += q.tijd; winkel(); snel++; sn++; }
+      if (opSterren && r.gewonnen && S.sterren[l] < 3) { r = speelPotje('veldtocht', l, stijl); tijd += r.tijd; winkel(); }
+      let som = 0; for (const s of alleSporen()) som += U(s.id);
+      uit.push([l + 1, pog, sn, som, S.sterren[l], sterrenTotaal(), S.bestSnel]); if (S.sterren[l] === 0) break; klaar = l + 1;
+    }
+    return { stijl, graad, klaar, snel, uren: +(tijd / 3600).toFixed(1), suren: +(stijd / 3600).toFixed(1), uit };
+  };
+  window.proeven = function (stijl, levels, up, sters) {      // kans op ster 4 en 5 bij een gegeven aantal upgrades
+    const u = []; for (const l of levels) for (const p of [4, 5]) { let w = 0, lv = 0, t = 0; const n = 3; for (let k = 0; k < n; k++) { S = nieuwSave(); S.sterren.fill(3, 0, l + 1); let nog = up(l), a = alleSporen(); while (nog-- > 0) { const s = gratisSporen(); if (!s.length) break; const x = kies(s); S.up[x.id] = U(x.id) + 1; } S.kronen = up(l) * 12; const v = () => [].concat(...TORENVOLGORDE.map(vrijLijst)).filter(q => q.mag && q.prijs <= S.kronen); let q; while ((q = v()).length) ontgrendel(kies(q)); S.kronen = 0; winkel(); const r = speelPotje('veldtocht', l, stijl, { proef: p }); w += r.gewonnen; lv += r.levens; t += r.tijd; } u.push((l + 1) + '*' + p + ':' + w + '/' + n + (w ? ' lv' + Math.round(lv / n) : ' w' + G.wave + '/' + G.waves.length) + ' ' + Math.round(t / n) + 's'); } return u.join(' | ');
   };
   window.carriere = function (stijl, tot, graad, maxPog) {
     S = nieuwSave(); if (graad != null && 'graad' in S) S.graad = graad;

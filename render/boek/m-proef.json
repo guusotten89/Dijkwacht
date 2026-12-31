@@ -1,0 +1,20 @@
+{
+ "leven-versperring": {
+  "src": "sprites/leven-versperring.webp",
+  "cel": 128,
+  "anker": [
+   64,
+   95
+  ],
+  "schaal": 0.9594,
+  "hoog": 45,
+  "anim": {
+   "rust": [
+    0,
+    1,
+    1
+   ]
+  },
+  "eens": {}
+ }
+}

@@ -127,6 +127,7 @@ const SPRITES = {
   'leven-struik-sneeuw': {src:'sprites/leven-struik-sneeuw.webp',cel:96,anker:[45,64],schaal:0.2524,hoog:62,anim:{rust:[0,1,1],schud:[1,5,14]},eens:{schud:1}},
   'leven-trol': {src:'sprites/leven-trol.webp',cel:160,anker:[80,119],schaal:0.4377,hoog:107,anim:{slaap:[0,8,5],stamp:[1,8,9],moe:[2,4,4]},eens:{stamp:4}},
   'leven-uil': {src:'sprites/leven-uil.webp',cel:128,anker:[67,89],schaal:0.3369,hoog:45,anim:{rust:[0,8,5],vlieg:[1,6,9]},eens:{}},
+  'leven-versperring': {src:'sprites/leven-versperring.webp',cel:128,anker:[64,95],schaal:0.9594,hoog:45,anim:{rust:[0,1,1]},eens:{}},
   'leven-vis': {src:'sprites/leven-vis.webp',cel:96,anker:[56,78],schaal:0.2898,hoog:34,anim:{rust:[0,7,7.5]},eens:{rust:3}},
   'leven-vleermuis': {src:'sprites/leven-vleermuis.webp',cel:96,anker:[50,74],schaal:0.2575,hoog:66,anim:{vlieg:[0,6,13]},eens:{}},
   'leven-vlinder': {src:'sprites/leven-vlinder.webp',cel:64,anker:[29,62],schaal:0.25,hoog:30,anim:{wit:[0,4,11],oranje:[1,4,11],blauw:[2,4,11]},eens:{}},

@@ -43,7 +43,7 @@ function poppetje(g, x, y, o) {
    of een van de zes trappen: bouwniveau van de kazerne (0 tot 2) plus 0 tot 3 voor de gekochte sporen harnas, taaiheid en zwaardkunst samen. */
 function soldaatSprite(s) {
   if (s.bond) return 'bond-' + (s.b.beeld || s.bond);
-  if (s.tijdelijk) return 'soldaat-boer';
+  if (s.tijdelijk) return s.ridder ? 'soldaat-3' : 'soldaat-boer';      // op de hoogste rang komen de boeren in harnas
   const som = trap('kazHarnas') + trap('kazHp') + trap('kazSchade'), extra = som >= 13 ? 3 : som >= 7 ? 2 : som >= 2 ? 1 : 0;
   if (s.spec) return 'soldaat-' + (s.spec === 'a' ? 'paladijn-' : 'berserker-') + (extra >= 2 ? 1 : 0);
   return 'soldaat-' + Math.min(5, (s.rang || 0) + extra);
