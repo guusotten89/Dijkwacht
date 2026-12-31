@@ -42,6 +42,7 @@ function poppetje(g, x, y, o) {
 /* Soldaten als gerenderde figuur (sprites.js). Welk sheet: de boer van de versterking, een van de twee specialisaties (gewoon of rijk),
    of een van de zes trappen: bouwniveau van de kazerne (0 tot 2) plus 0 tot 3 voor de gekochte sporen harnas, taaiheid en zwaardkunst samen. */
 function soldaatSprite(s) {
+  if (s.beeld) return SPRITES[s.beeld] ? s.beeld : 'soldaat-5';
   if (s.bond) return 'bond-' + (s.b.beeld || s.bond);
   if (s.tijdelijk) return s.ridder ? 'soldaat-3' : 'soldaat-boer';      // op de hoogste rang komen de boeren in harnas
   const som = trap('kazHarnas') + trap('kazHp') + trap('kazSchade'), extra = som >= 13 ? 3 : som >= 7 ? 2 : som >= 2 ? 1 : 0;
@@ -66,7 +67,8 @@ function tekenSoldaatSprite(g, s, tijd) {      // false = beeld nog niet geladen
   let anim = 'rust', t = tijd + (s.fase || 0) * .31, sinds = 9;
   if (s.slagT != null) sinds = tijd - s.slagT;
   else if (s.vecht) sinds = (tijd + (s.fase || 0)) % Math.max(duur + .15, s.slag || 1);      // voorbeeld in het bouwmenu: daar loopt geen gevecht
-  if (sinds >= 0 && sinds < duur) { anim = 'aanval'; t = sinds; }
+  const mk = spriteInfo(id); if (s.schietT != null && mk.anim.schiet && tijd - s.schietT < spriteDuur(id, 'schiet')) { anim = 'schiet'; t = tijd - s.schietT; }
+  else if (sinds >= 0 && sinds < duur) { anim = 'aanval'; t = sinds; }
   else if (s.loopt) { const inf = spriteInfo(id); anim = 'loop'; t = inf.pas && s.gelopen ? s.gelopen / (inf.pas * m) * spriteDuur(id, 'loop') + (s.fase || 0) * .05 : tijd + (s.fase || 0) * .13; }      // de pasjes volgen de afgelegde weg, zodat de voeten niet glijden
   grondschaduw(g, s.x, s.y + 1, (s.bond ? s.b.maat : 7) * m, (s.bond ? s.b.maat * .37 : 2.6) * m);
   if (!tekenSprite(g, id, anim, t, s.x, s.y, s.kijk || 1, m)) return false;
@@ -140,7 +142,7 @@ function tekenProjectiel(g, p, tijd) {
   if (p.soort === 'pijl') {
     g.save(); g.translate(p.x, p.y); g.rotate(p.hoek || 0);
     const ps = trap('boogSchade'), veer = p.crit ? '#ff9a7a' : '#ffffff'; if (p.groot) g.scale(1.5, 1.5);
-    lijn(g, -25, 0, -12, 0, 'rgba(255,255,255,' + (p.groot ? .55 : .3) + ')', p.groot ? 1.8 : 1.2);
+    lijn(g, -38, 0, -10, 0, 'rgba(255,255,255,' + (p.groot ? .2 : .12) + ')', p.groot ? 3.4 : 2.6); lijn(g, -25, 0, -12, 0, 'rgba(255,255,255,' + (p.groot ? .55 : .3) + ')', p.groot ? 1.8 : 1.2);
     lijn(g, -9, 0, 5, 0, LIJN, 3.2); lijn(g, -9, 0, 5, 0, '#8a5a33', 1.6);
     poly(g, [5, -2.6 - ps * .25, 10 + ps * .5, 0, 5, 2.6 + ps * .25]); vul(g, ps >= 4 ? '#ffd24a' : ps >= 2 ? '#ffb07a' : '#dfe6ee', LIJN, 1);
     poly(g, [-6.5, 0, -10, -3.4, -13, -3.4, -9.5, 0]); vul(g, veer, LIJN, .8); poly(g, [-6.5, 0, -10, 3.4, -13, 3.4, -9.5, 0]); vul(g, veer, LIJN, .8);
@@ -158,6 +160,8 @@ function tekenProjectiel(g, p, tijd) {
     for (let i = 4; i >= 1; i--) { const q = f - i * .045; if (q < 0) continue; const [rx, ry, rh] = plek(q); g.globalAlpha = .36 - i * .07; ell(g, rx, ry - rh - 8, 2.6 + i * 1.2, 2.6 + i * 1.2); g.fillStyle = '#e2dcd2'; g.fill(); }
     g.globalAlpha = 1;
     const by = gy - hoog - 8;
+    if (p.beeldje) for (let i = 3; i >= 1; i--) { const q = f - i * .022; if (q < 0) continue; const [rx, ry, rh] = plek(q); g.globalAlpha = .3 - i * .07; tekenBijzBom(g, p, rx, ry - rh - 8, p.t + (p.lo % 7) - i * .02); } g.globalAlpha = 1;      // bewegingsonscherpte
+    if (p.beeldje) { tekenBijzBom(g, p, gx, by, p.t + (p.lo % 7)); g.globalAlpha = 1; return; }
     ell(g, gx, by, 6.2, 6.2); vul(g, '#2f3138'); g.strokeStyle = '#4a4f58'; g.lineWidth = 1.4; g.beginPath(); g.arc(gx, by, 4, .5, 2.2); g.stroke();
     ell(g, gx - 2.2, by - 2.4, 1.9, 1.4); g.fillStyle = 'rgba(255,255,255,.45)'; g.fill();
     rr(g, gx + 1.6, by - 8, 3.4, 3, 1); vul(g, '#5a5048', LIJN, 1); lijn(g, gx + 3.3, by - 8, gx + 5, by - 11, '#c9a878', 1.2);

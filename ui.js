@@ -363,6 +363,7 @@ function begin(modus, level, proef) {
   geluidKlaar();
   startSpel(modus, laatsteLevel, laatsteProef);
   if (modus === 'coop') meld('Blauw en oranje bouwen elk op hun eigen plekken, met eigen goud.', 5);
+  else if (G.bijz) meld('In dit level staat een oud bouwwerk. Tik erop om het met goud te herstellen.', 6);
   $('pauze').hidden = true; $('uitslag').hidden = true;
   naar('spel'); pasAan(); meetScherm('level');
 }

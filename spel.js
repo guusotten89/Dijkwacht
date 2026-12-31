@@ -100,7 +100,7 @@ function startSpel(modus, levelIdx, proef) {      // proef: 4 (alleen bepaalde t
     cam: { z: 1, x: 0, y: 0 }, buit: L.buit || 1, gebankt: 0, gehaald: 0, kisten: [], gezien: {}, toast: null, schud: 0, rood: 0, resultaat: null
   };
   if (modus === 'veldtocht') { G.waves = []; const LP = regel && regel.grond ? opDeGrond(L) : proef === 5 ? Object.assign(Object.create(L), { waves: proefWaves(L) }) : L; for (let n = 1; n <= LP.waves; n++) G.waves.push(maakWave(n, LP, rng, paden.length, 1)); }
-  G.held = maakHeld();
+  G.held = maakHeld(); G.bijz = maakBijzonder(L);
   if (modus === 'veldtocht' && levelIdx === 0 && !S.uitleg && !proef) G.uitleg = { stap: 0, t: 0, sla: null };
   if (typeof laadVijandBeelden === 'function') laadVijandBeelden();      // gerenderde vijanden van de eerste golf alvast laden
   achtergrond = typeof document !== 'undefined' && !wereld.plaat ? maakAchtergrond(L, paden, plekken, wereld) : null;
@@ -455,7 +455,7 @@ function stapProjectiel(p, dt) {
       }
     } else { p.x += dx / d * v; p.y += dy / d * v; }
   } else if (p.soort === 'bom') {
-    p.t += dt; if (p.t >= p.duur) { p.weg = true; ontplof(p.tx, p.ty, p.straal, p.lo, p.hi, p.m, p.brand, p); bomNa(p); }
+    p.t += dt; if (p.t >= p.duur) { p.weg = true; ontplof(p.tx, p.ty, p.straal, p.lo, p.hi, p.m, p.brand, p); bomNa(p); if (p.na) bijzNa(p); }
   } else if (p.soort === 'meteoor') {
     p.t += dt; if (p.t >= p.duur) { p.weg = true; ontplof(p.tx, p.ty, p.straal, p.lo, p.hi, p.m, 0); if (p.smeul) plas('lava', p.tx, p.ty, 34, 4, 14); }
   }
@@ -586,7 +586,7 @@ function stap(dt) {
   for (const e of G.vijanden) if (!e.dood) stapVijand(e, dt);
   for (const s of G.soldaten) if (!s.weg) stapSoldaat(s, dt);
   if (G.held) stapHeld(G.held, dt);
-  for (const t of G.torens) stapToren(t, dt);
+  for (const t of G.torens) stapToren(t, dt); stapBijzonder(G.bijz, dt);
   for (const v of G.vliegers) stapVlieger(v, dt);
   if (G.plassen.length) stapPlassen(dt);
   stapWereld(G.wereld, dt);
@@ -680,12 +680,14 @@ function teken() {
   if (G.coop) for (const p of G.plekken) { g.strokeStyle = SPELER[p.eig]; g.lineWidth = 3; ell(g, p.x, p.y, 28, 15); g.stroke(); }
   const sel = G.menu && G.menu.plek;
   if (sel) {
-    const R = sel.toren ? torenStat(sel.toren).bereik : 0;
+    const R = sel.bijz ? (sel.bijz.niv ? bijzStat(sel.bijz).R : 0) : sel.toren ? torenStat(sel.toren).bereik : 0;
     if (R) { g.fillStyle = 'rgba(255,255,255,.12)'; g.strokeStyle = 'rgba(255,255,255,.7)'; g.lineWidth = 2; g.setLineDash([8, 7]); ell(g, sel.x, sel.y, R, R * .92); g.fill(); g.stroke(); g.setLineDash([]); }
   }
+  if (G.bijz && G.bijz.troep.length && (sel && sel.bijz || G.rally === G.bijz)) icoon(g, 'vlag', G.bijz.rally.x + 6, G.bijz.rally.y - 12, .8);
   for (const t of G.torens) if (t.soort === 'kazerne' && (sel === t.plek || G.rally === t)) { icoon(g, 'vlag', t.rally.x + 6, t.rally.y - 12, .8); }
   const lijst = [];
   for (const t of G.torens) lijst.push({ y: t.plek.y + 5, f: () => { tekenToren(g, t, G.tijd); tekenTorenStil(g, t, G.tijd); } });
+  if (G.bijz) lijst.push({ y: G.bijz.plek.y + 5, f: () => tekenBijzonder(g, G.bijz, G.tijd) });
   for (const s of G.soldaten) if (!s.dood) lijst.push({ y: s.y, f: () => tekenSoldaat(g, s, G.tijd) });
   if (G.held) lijst.push({ y: G.held.y, f: () => tekenHeld(g, G.held, G.tijd) });
   for (const r of G.resten) lijst.push({ y: r.y - 6, f: () => tekenRest(g, r, G.tijd) });
@@ -839,6 +841,7 @@ function tik(x, y) {
   if (G.richt) { spreekUit(G.richt, x, y); return; }
   if (G.rally) {
     const t = G.rally, q = dichtstOpPad(x, y);
+    if (t.bijz) { if (q.afstand < 60 && Math.hypot(q.x - t.plek.x, q.y - t.plek.y) <= 190) bijzVerplaats(t, q.x, q.y); else meld('Te ver weg. Kies een punt dichterbij op het pad.', 2.5); G.rally = null; return; }
     if (q.afstand < 60 && Math.hypot(q.x - t.plek.x, q.y - t.plek.y) <= TORENS.kazerne.bereik[0] + 30) { t.rally = { x: q.x, y: q.y }; werkSoldatenBij(t, false); }
     else meld('Te ver van de kazerne. Kies een punt dichterbij op het pad.', 2.5);
     G.rally = null; return;
@@ -852,6 +855,7 @@ function tik(x, y) {
       if (k.dicht) { meld('Koop eerst alle drie de krachten van dit pad.', 2.5); return; }
       if (k.uitleg && G.goud[plek.eig] < k.kost) { meld('Daar heb je nog niet genoeg goud voor.', 2); return; }
       k.actie(); G.menu = null;
+      if (plek.bijz) { openBijzMenu(plek.bijz); return; }
       if ((k.soort === 'op' || k.uitleg) && plek.toren) openMenu(plek);
       return;
     }
@@ -861,6 +865,7 @@ function tik(x, y) {
   if (typeof geheimTik === 'function' && geheimTik(x, y)) return;
   let raak = null, ver = 34;      // de dichtstbijzijnde bouwplek; een toren kun je ook op zijn lijf aantikken
   for (const p of G.plekken) { let d = Math.hypot(p.x - x, p.y - y); if (p.toren) for (const h of [18, 36]) d = Math.min(d, Math.hypot(p.x - x, p.y - h - y) + 6); if (d < ver) { ver = d; raak = p; } }
+  if (G.bijz && (ver > 20 || raak && !raak.toren && y < G.bijz.plek.y - 30) && bijzRaak(G.bijz, x, y)) { openBijzMenu(G.bijz); return; }
   if (raak) { openMenu(raak); return; }
   tikWereld(G.wereld, x, y);
 }

@@ -42,7 +42,8 @@ function gehWater(w, x0, y0) {      // het waterpunt dat het dichtst bij ligt, m
   }
   return { x: x0, y: y0, m: 1 };
 }
-function gehIsVrij(w, x, y, o = {}) {      // de harde regels voor iets dat op de grond staat
+function gehIsVrij(w, x, y, o = {}) {
+  const bz = w.L && w.L.bijzonder; if (bz && Math.abs(x - bz.x) < 62 && y < bz.y + 40 && y > bz.y - 120) return false;      // de harde regels voor iets dat op de grond staat
   if (x < 26 || x > W - 26 || y < 84 || y > H - 22 || KNOPZONE(x, y) || w.nat(x, y, 9)) return false;
   if (gehDichtbij(G.plekken, x, y) < (o.plek || 40) || gehDichtbij(gehPaden(w), x, y) < (o.pad || 32)) return false;
   for (const b of w.blikvangers) if (Math.abs(b.x - x) < b.r * .74 && y < b.y + b.r * .3 && y > b.y - b.r * (GEHHOOG[b.soort] || 1.2)) return false;      // niet in het gebouw zelf
