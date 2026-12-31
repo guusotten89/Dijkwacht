@@ -13,9 +13,9 @@ const PROEFREGELS = [
   { t: ['boog', 'kazerne'], naam: 'Alleen Elfentorens en Kazernes' },
   { t: ['magie', 'kazerne'], naam: 'Alleen Tovenaars en Kazernes' }
 ];
-const PROEF = { 4: { levens: 10, goud: 1.25, hp: [1.45, .92] }, 5: { levens: 10, goud: 1.7, hp: [1.1, .72], plekken: .6 } };      // hp: levenspunten van de vijanden bij level 1 en vanaf level 30, daartussen glijdt het
-const proefHp = (p, i) => PROEF[p].hp[0] + (PROEF[p].hp[1] - PROEF[p].hp[0]) * klem(i / 29, 0, 1) - (i === 49 && p === 5 ? .2 : 0);      // level 50 heeft de Schaduwvorst er ook nog bij
-const proefWaves = L => Math.max(15, L.waves + 2);      // de lange wave telt meer groepen dan het gewone level
+const PROEF = { 4: { levens: 10, goud: 1.25, hp: [1.75, 1.12] }, 5: { levens: 10, goud: 1.7, hp: [1.7, 1.02], plekken: .6 } };      // hp: levenspunten van de vijanden bij level 1 en vanaf level 30, daartussen glijdt het
+const proefHp = (p, i) => PROEF[p].hp[0] + (PROEF[p].hp[1] - PROEF[p].hp[0]) * klem(i / 29, 0, 1) - (LEVELS[i].baas ? .36 : 0) - (i > 44 ? .08 : 0);      // met een veldheer erbij mag het gewone volk iets lichter
+const proefWaves = L => Math.max(9, L.waves);      // zoveel golven rollen er zonder pauze over elkaar heen
 const PROEFNAAM = { 4: 'De proef', 5: 'De lange wave' };
 const proefRegel = i => PROEFREGELS[(i + Math.floor(i / 6)) % PROEFREGELS.length];
 const sterrenVan = i => S.sterren[i] + (S.proef[4][i] ? 1 : 0) + (S.proef[5][i] ? 1 : 0);
