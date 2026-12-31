@@ -62,3 +62,7 @@ Let op:
 - Een blikvanger mag de grond eronder zelf vormen (eigen rots, plein, akker, vijver als mesh vlak boven y = 0). Hij bepaalt ook wat er direct omheen staat; `k.bezetten` houdt strooigoed weg.
 - Geen `Math.random()`: gebruik `k.r()` of `rng(zaad)`, zodat een kaart en zijn openingslap precies gelijk zijn.
 - Houd een kaart onder ongeveer 6 miljoen driehoeken en 15 seconden.
+
+## Afwerking (afwerking.js, geldt vanzelf voor elke kaart)
+HDR hemel als omgevingslicht, vlakke spiegeling in water en ijs, licht door blad heen, zonnebundels langs echte schaduwen, omgevingsschaduw in twee maten, filmische kleur met koele schaduwen en warme lichten.
+Per thema of sfeer bij te stellen met `fijn: { spiegel, doorschijn, bundel, film, ver }` (0 tot 1.5, standaard 1). Wit wast niet meer uit, dus laat mist, zon en stralen eerder iets zachter dan harder.

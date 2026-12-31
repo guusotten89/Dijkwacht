@@ -6,6 +6,7 @@ import { bol, doos, cilinder, kegel, ring, draai, buis, pers, groep, stof, leer,
 import { tinten, stam, stok, kegeldak, zadeldak, deur, raam, lamp, ton, kist, banier, blok, plankvloer, leuning, zwaard, schild, goud, zilver, ijzerD, houtD, houtL, hout } from '../../lib/gebouw.js';
 import { basis, balk } from '../basis.js';
 import * as D from './bos-delen.js';
+import * as G_ from './bos-groot.js';
 const { varianten, samen, kei, plant, eik, berk, spar, wilg, varen, breedblad, riet, lelie, klokjes, bloemen, kaarsen, zwam, zwamgroep, stronk, boomlijk, kroon, toefen, veld, dichtheid } = D;
 
 export const struik = (z, kleuren, R = .55) => { const r = rng(z * 31), g = new THREE.Group(), l = []; for (let i = 0; i < 4; i++) { const a = i * 1.7 + r(), q = i ? R * .55 : 0, s = R * (i ? .62 : .85) * (.85 + .3 * r()); l.push([Math.cos(a) * q, s * .62, Math.sin(a) * q, s, s * .78, s]); } g.add(kroon(l, { zaad: z, kleuren, blad: .17, n: 24, spreid: .28 })); return g; };
@@ -26,18 +27,18 @@ export const SFEREN = {
   herfst: {
     steen: [0x8c8276, 0xe8dcc6], rots: [0x6d6460, 0xc4b6a4], klif: [0x514548, 0x8c7a70, 0xcdb69a], mos: 0xa09a38, mosK: [0x6a6a2a, 0xa89038, 0xdcb850],
     licht: { zon: 0xffdf9c, sterkte: 3.2, richting: [-.74, .66, .4], vul: 0xb0b8ff, vulSterkte: .5, lucht: 0xffe9d0, bodem: 0x9a6a3a, hemel: .95, rand: 0xffd8b0, randSterkte: .9 },
-    nabewerking: { zon: [1, .8, .45, .42], mist: [1, .86, .66, .22], verzadiging: 1.1, contrast: 1.06, aoKleur: [.3, .17, .3], ao: .7, lijn: .5 },
+    fijn: { film: .7 }, nabewerking: { zon: [1, .84, .55, .24], mist: [1, .9, .74, .16], verzadiging: .98, contrast: 1.06, aoKleur: [.3, .17, .3], ao: .7, lijn: .5 },
     water: { ondiep: 0x8ed2c0, kleur: 0x3d8fa6, donker: 0x285f80, schuimSterkte: .6 }, val: [0x4a9ab4, 0x9ad4de],
-    verf: { gras: [0x7d8a34, 0xa9a23c, 0xcdb54a, 0xf0d468], strooisel: 0xc9702a, strooi: .75, pad: [0xa07848, 0xdcb880, 0xfae2b2], aarde: 0x94602e, rots: 0x8a7468, zand: 0xd8bf8c, bosdonker: 0x8a4a24 }, blad: [0xe8902a, 0xd0481e, 0xf4c23a, 0xa8381c], bladKans: .95, bladPad: .55, halm: [0x8a6a24, 0xf0d870],
+    verf: { gras: [0x5c7c38, 0x8c9a40, 0xc0b250, 0xead46e], strooisel: 0xc9702a, strooi: .5, pad: [0xa07848, 0xdcb880, 0xfae2b2], aarde: 0x94602e, rots: 0x8a7468, zand: 0xd8bf8c, bosdonker: 0x8a4a24 }, blad: [0xe8902a, 0xd0481e, 0xf4c23a, 0xa8381c], bladKans: .95, bladPad: .55, halm: [0x8a6a24, 0xf0d870],
     kruin: [[0x7a2a1c, 0xb8421c, 0xe06a24, 0xf89c3a, 0xffd070], [0x8a4a14, 0xc87a1c, 0xeeaa2c, 0xfcd04c, 0xfff09a], [0x6a1c24, 0xa02a24, 0xd04a30, 0xf07a4c, 0xffb888], [0x5a5a20, 0x8a8428, 0xbcac34, 0xe4cc4c, 0xfaec8a]], varen: [0x8a5a20, 0xc88a30, 0xecc45c], breed: [0x6a7a2a, 0xa8a03a, 0xdcc860], riet: [0x8a7a34, 0xc0a448, 0xeed688], bloem: [0xc86ae0, 0xffffff, 0xff8a4a], rankbloem: 0xffe08a, elf: [0x8a5a20, 0xd8942c, 0xf8c84a, 0xffe894, 0xffffe0], reus: [0x8a3a18, 0xd06a1c, 0xf49c2c, 0xffc84c, 0xfff09a], hutdak: 0x8a5a34,
     relief: { trap: [[.5, 30], [.65, 44]], noord: .16, zijkant: .07 }, dichtp: { van: .46, rand: .26 },
   },
   sprookje: {
     steen: [0x7c8a8e, 0xdce8e2], rots: [0x566670, 0xa8b8b4], klif: [0x35444e, 0x61767a, 0xa4b8a8], mos: 0x58b07a, mosK: [0x246a56, 0x4aa474, 0x9ce09a],
-    licht: { zon: 0xd8f4e4, sterkte: 2.3, richting: [-.5, .95, .35], vul: 0x7cc0ff, vulSterkte: .8, lucht: 0xc4e8f4, bodem: 0x3a6a6a, hemel: 1.0, rand: 0x9ce4ff, randSterkte: 1.0 },
-    nabewerking: { zon: [.78, 1, .86, .3], mist: [.7, .92, .92, .34], verzadiging: 1.16, contrast: 1.07, aoKleur: [.08, .22, .36], ao: .85, lijn: .5 },
+    licht: { zon: 0xfff2dc, sterkte: 2.7, richting: [-.5, .95, .35], vul: 0x8cb8ff, vulSterkte: .7, lucht: 0xd8ecf0, bodem: 0x3a6a6a, hemel: 1.0, rand: 0x9ce4ff, randSterkte: 1.0 },
+    fijn: { film: .7 }, nabewerking: { zon: [1, .97, .82, .24], mist: [.66, .86, .94, .16], verzadiging: 1.02, contrast: 1.07, aoKleur: [.08, .22, .36], ao: .85, lijn: .5 },
     water: { ondiep: 0x86ecd4, kleur: 0x2f9cae, donker: 0x1c5f86, schuimSterkte: .5 }, val: [0x3aa8b8, 0x94e8e0],
-    verf: { gras: [0x23665a, 0x3c8c62, 0x62b06c, 0xa8dc8c], strooisel: 0x3a5a50, strooi: .35, pad: [0x9a8860, 0xe0cc98, 0xfff0c8], aarde: 0x4a6a4c, rots: 0x5a7074, zand: 0xb0c49c, bosdonker: 0x164a50, lampen: null }, blad: [0x9ae8c0, 0x4a7a60], halm: [0x1c5a4c, 0xa0e8a0],
+    verf: { gras: [0x2a6a50, 0x468f58, 0x78b464, 0xc0e08a], strooisel: 0x3a5a50, strooi: .35, pad: [0x9a8860, 0xe0cc98, 0xfff0c8], aarde: 0x4a6a4c, rots: 0x5a7074, zand: 0xb0c49c, bosdonker: 0x164a50, lampen: null }, blad: [0x9ae8c0, 0x4a7a60], halm: [0x1c5a4c, 0xa0e8a0],
     kruin: [[0x0f3f44, 0x1f6a5a, 0x3c9a6c, 0x7ccc84, 0xc8f4ac], [0x143a50, 0x23627a, 0x3f949a, 0x84ccb8, 0xd0f8dc], [0x1f4a3a, 0x387848, 0x68aa54, 0xa8d870, 0xe4faa4]], varen: [0x1c6a58, 0x3fa878, 0xa4eca4], breed: [0x1f6a5a, 0x3f9a7a, 0x94dca0], bloem: [0xd8f8ff, 0xb8a0ff, 0xffffff], rankbloem: 0xc8fff4, schors: 0x5a5450, zwamK: [0x46d8f0, 0xd8fdff, 0x46d8f0], elf: [0x1f5a6a, 0x3f9a9a, 0x8ae0cc, 0xd0fff0, 0xffffff],
     relief: { trap: [[.51, 32], [.67, 46]], noord: .16, zijkant: .07, golf: 16 }, dichtp: { van: .48, rand: .24 },
   },
@@ -117,7 +118,7 @@ const blikvangers = {
   },
 
   waterval(k, x, y, r) {
-    const s = k.thema.s; D.waterval(k, x, y, r, { steen: s.klif, mos: s.mosK, water: { ...s.water, val: s.val }, regenboog: s.nacht ? false : .32, planten({ zet, g, R, mag, trap, zf, rn, x0, wv, pz, prx, prz }) {
+    const s = k.thema.s; if (r >= 110) return G_.grootval(k, x, y, r); D.waterval(k, x, y, r, { steen: s.klif, mos: s.mosK, water: { ...s.water, val: s.val }, regenboog: s.nacht ? false : .32, planten({ zet, g, R, mag, trap, zf, rn, x0, wv, pz, prx, prz }) {
       const va = varianten(3, z => varen({ zaad: z, kleuren: s.varen, l: .62 })), bl = varianten(3, z => bloemen({ zaad: z, kleuren: s.bloem ?? [0xffffff, 0xfff0a0] })), br = varianten(2, z => breedblad({ zaad: z, kleuren: s.breed })), rt = varianten(3, z => D.riet({ zaad: z, l: .9, kleuren: s.riet })), bs = varianten(3, z => { const c = new THREE.Group(); c.add(kroon([[0, .3, 0, .42, .34, .4], [.3, .22, .1, .3, .24, .3], [-.26, .2, .14, .28, .22, .28]], { kleuren: s.kruin[z % s.kruin.length], blad: .16, n: 26, zaad: z })); return samen(c); }), bo = varianten(2, z => s.naald || z === 2 && s.naaldmix ? spar({ zaad: z, h: 2.6, r: .75, kleuren: s.kruin[0] }) : eik({ zaad: z + 3, r: .85, h: .7, kleuren: s.kruin[z % s.kruin.length], bollen: 6 })), hang = [];
       let nb = 0; for (const [X, h, Z] of trap) { if (Math.abs(X - x0) < wv * 1.5) continue; const q = rn(); if (q < .16) zet(bs[nb % 3], X, h - .06, Z, .8 + rn() * .5, rn() * 6); else if (q < .34) zet(va[nb % 3], X, h, Z, .7 + rn() * .4, rn() * 6); else if (q < .44) zet(bl[nb % 3], X, h, Z, 1.1, rn() * 6); if (nb < 7 && q > .5 && Math.abs(X) > R * .32 && mag(X, Z, h + 3)) { zet(bo[nb % 2], X, h - .1, Z, .8 + rn() * .45, rn() * 6); nb++; } if (zf(X) - Z < .7 && h > .9 && rn() < .75) hang.push([X + (rn() - .5) * .3, h, Z + .5, Math.min(h * .8, .5 + rn() * 1.3)]); }
       g.add(ranken(hang, { kleuren: s.kruin[0].slice(1), bloem: s.rankbloem })); for (let i = 0; i < 26; i++) { const a = PI * (.02 + .96 * i / 25), q = 1.1 + rn() * .2, X = Math.cos(a) * prx * q, Z = pz + Math.sin(a) * prz * q; if (Math.abs(Math.cos(a)) < .22 && rn() < .6) continue; zet([...va, ...br, ...bl][Math.floor(rn() * 8)], X, 0, Z, .8 + rn() * .5, rn() * 6); } for (let i = 0; i < 7; i++) { const a = i < 4 ? .25 + i * .16 : PI - .2 - (i - 4) * .18; zet(rt[i % 3], Math.cos(a) * prx * .94, 0, pz + Math.sin(a) * prz * .94, .8 + rn() * .3, i); } const le = varianten(2, z => D.lelie({ zaad: z, bloem: z % 2 ? [0xf08ab8, 0xfff0f6] : null, n: 4 })); zet(le[0], prx * .55, .06, pz + prz * .3, 1); zet(le[1], -prx * .5, .06, pz + prz * .45, .9);
@@ -208,17 +209,17 @@ const blikvangers = {
 
 const thema = {
   id: 'bos', korrel: 7, hout: 0x8a6238, dak: 0x3f6fd0, muur: 0xb8b4a4,
-  sfeer(d) { const n = kiesSfeer(d), s = SFEREN[n]; s.grondF ??= D.grondverf(s.verf); return { s, sfeernaam: n, steen: s.steen, rots: s.rots, mos: s.mos, licht: s.licht, nabewerking: s.nabewerking, water: { rand: 1, ...s.water }, dichtp: s.dichtp, grond: s.grondF }; },
-  hoogte(x, y, k) { return D.relief(k, k.thema.s.relief)(x, y); },
+  sfeer(d) { const n = kiesSfeer(d), s = SFEREN[n], gg = G_.GROOT[d.nr]; s.grondF ??= D.grondverf(s.verf); return { s, sfeernaam: n, ...(s.fijn ? { fijn: s.fijn } : {}), steen: s.steen, rots: s.rots, mos: s.mos, licht: s.licht, nabewerking: s.nabewerking, water: { rand: 1, ...s.water, ...(gg ? { schilder: G_.waterschilder, diep: gg.diep ?? 16, peil: gg.peil ?? 5 } : {}) }, brug: gg ? G_.brug : null, plekken: gg ? G_.plekken : null, dichtp: s.dichtp, grond: s.grondF }; },
+  hoogte(x, y, k) { if (G_.van(k) && !k._rond) G_.rond(k); return D.relief(k, k.thema.s.relief)(x, y); },
   grond() {},
-  schilder(g, k) { const s = k.thema.s; D.schilderen(g, k, { blad: s.blad, bladKans: s.bladKans, bladPad: s.bladPad, halmDonker: s.halm?.[0], halmLicht: s.halm?.[1] }); },
+  schilder(g, k) { const s = k.thema.s; G_.bloemgrond(g, k); D.schilderen(g, k, { blad: s.blad, bladKans: s.bladKans, bladPad: s.bladPad, halmDonker: s.halm?.[0], halmLicht: s.halm?.[1] }); },
   bouw(k) {
     const s = k.thema.s, n = k.thema.sfeernaam, d = dichtheid(k), v = veld(k), r = k.r;
-    D.klifrand(k, { kleuren: s.klif, mos: s.mosK });
+    if (G_.van(k)) G_.waterrand(k); D.klifrand(k, { kleuren: s.klif, mos: s.mosK, nat: G_.van(k)?.kloof ? -16 : 5, ...(G_.van(k)?.kloof ? { stap: 5, steil: 1.1 } : {}) }); G_.bloemzee(k);
     verhaal(k, s); AANKLEDING[n](k, { s, d, v, r });
   },
   uitgang, opening, padrand: D.padrand,
-  blikvangers
+  blikvangers: { ...blikvangers, wereldboom: G_.wereldboom, reuzenzwammen: G_.reuzenzwammen }
 };
 export default thema;
 
@@ -238,10 +239,11 @@ export function oever(k, s, o = {}) {
   const st = varianten(5, z => kei({ r: .34, zaad: z + 11, plat: .7, kleuren: [s.klif[0], s.klif[2]], mos: s.mos, fijn: 2 })), rand = (a, b) => (x, y) => { const w = k.nat(x, y); return w > a && w < b ? 1 : 0; }, vr = { water: true, dicht: .45 };
   plant(k, { maak: st, n: 5200, straal: 6, hoog: 5, schaal: [.45, 1.6], waar: (x, y) => rand(-5, 9)(x, y) * .55, vrij: vr, steil: 3 }); plant(k, { maak: st, n: 1500, straal: 7, hoog: 0, schaal: [.6, 1.3], waar: (x, y) => rand(-17, -6)(x, y) * .3, vrij: { ...vr, pad: 8 }, steil: 3, dy: 9 });
   plant(k, { maak: varianten(4, z => riet({ zaad: z, l: 1.05, kleuren: s.riet })), n: 2600, straal: 6, hoog: 20, schaal: [.7, 1.2], waar: (x, y) => rand(-3, 10)(x, y) * zacht(.5, .6, k.ruis(x / 40 + 9, y / 30)) * .9, vrij: vr, steil: 3 });
+  if (G_.van(k)?.kloof) return;
   const lz = varianten(4, z => lelie({ zaad: z, bloem: z % 2 ? (o.lelie ?? [0xf08ab8, 0xffe6f0]) : null })), l = []; for (let i = 0; i < 1500 && l.length < 60; i++) { const r = rng(k.d.zaad * 5 + i * 3), x = mix(KADER.x0, KADER.x0 + KADER.b, r()), y = mix(KADER.y0, KADER.y0 + KADER.h, r()), w = k.nat(x, y); if (w > -9 || w < -40 || D.padAlle(k, x, y) < 38 || k.blikvangers.some(b => Math.hypot(x - b.x, (y - b.y) * 1.5) < b.r)) continue; if (l.some(q => Math.hypot(q[0] - x, q[1] - y) < 17)) continue; l.push([x, y, .7 + r() * .5]); }
   D.zetAlle(k, lz, l.map(([x, y, q], i) => [i, new THREE.Vector3(x / E, -5 / E / D.COS_ + .02, y / E / SIN_), i, [q, q, q]]));
 }
-export const bomenin = (k, maak, o = {}) => { const d = dichtheid(k); if (o.reus !== false && !o.waar) plant(k, { maak, n: 260, straal: o.straal ?? 25, hoog: o.hoog ?? 74, schaal: [1.45, 1.9], waar: (x, y) => zacht(.55, .95, d(x, y)) * .8, vrij: { dicht: .7, oever: 4 }, soort: o.soort, steil: 1.1 }); return plant(k, { maak, n: o.n ?? 2600, straal: o.straal ?? 25, hoog: o.hoog ?? 74, schaal: o.schaal ?? [.75, 1.25], waar: o.waar ?? ((x, y) => d(x, y) * (o.kans ?? 1)), vrij: { dicht: o.dicht ?? .68, oever: 4 }, soort: o.soort, steil: 1.1 }); };
+export const bomenin = (k, maak, o = {}) => { const d0 = dichtheid(k), bo = G_.van(k)?.bomen ?? 1, d = (x, y) => d0(x, y) * bo; if (o.reus !== false && !o.waar) plant(k, { maak, n: 260, straal: o.straal ?? 25, hoog: o.hoog ?? 74, schaal: [1.45, 1.9], waar: (x, y) => zacht(.55, .95, d(x, y)) * .8, vrij: { dicht: .7, oever: 4 }, soort: o.soort, steil: 1.1 }); return plant(k, { maak, n: o.n ?? 2600, straal: o.straal ?? 25, hoog: o.hoog ?? 74, schaal: o.schaal ?? [.75, 1.25], waar: o.waar ?? ((x, y) => d(x, y) * (o.kans ?? 1)), vrij: { dicht: o.dicht ?? .68, oever: 4 }, soort: o.soort, steil: 1.1 }); };
 export const strepen = (k, n, zaad = 1) => { const r = rng(k.d.zaad * 5 + zaad), l = []; for (let i = 0; i < 400 && l.length < n; i++) { const x = -60 + r() * 1080, y = 90 + r() * 470; if (dichtheid(k)(x, y) > .5 || l.some(q => Math.abs(q[0] - x) < 60)) continue; const b = 34 + r() * 40; l.push([x, y, b, 330 + r() * 120, .7 + r() * .5], [x + b * .8, y + 12, b * .35, 300, .8]); } return l; };
 export const plekjes = (k, a, b, m = 46, z = 70) => (x, y) => zacht(a, b, k.ruis.fbm(x / m + z, y / (m * .72) + z, 3));
 
@@ -269,7 +271,7 @@ const AANKLEDING = {
     zw.filter((_, i) => i % 2 === 0).slice(0, 70).forEach(([x, y, q, m]) => k.licht(x, y, 8, gl[(m + 1) % 3][0], 2.6 * q, .42));
     plant(k, { maak: varianten(4, z => bloemen({ zaad: z, kleuren: [[0xd8f8ff], [0xb8a0ff, 0xe0d0ff], [0xffffff], [0x8af0e0]][z - 1], hart: 0xfff8c0 })), n: 1500, straal: 5, hoog: 4, schaal: [.7, 1.15], waar: plekjes(k, .52, .64), bezet: false, groep: [4, 14] });
     pakG(k, s, { struik: [P[0], P[2]], bast: 0x4e4640, varens: 900 });
-    D.nevel(k, { kleur: 0xd0f4f0, sterkte: .3, lagen: [.35, .9, 1.6] }); D.bundels(k, strepen(k, 5), 0xc8ffe4, .15); D.vliegjes(k, 120, [0xa0fff0, 0xe0d0ff, 0xfff8c0], { maat: .45, sterkte: .85 });
+    D.nevel(k, { kleur: 0xd0f4f0, sterkte: G_.van(k) ? .13 : .3, lagen: [.35, .9, 1.6] }); D.bundels(k, strepen(k, 5), 0xc8ffe4, .15); D.vliegjes(k, 120, [0xa0fff0, 0xe0d0ff, 0xfff8c0], { maat: .45, sterkte: .85 });
   },
   naald(k, { s, d }) {
     const P = s.kruin;

@@ -6,6 +6,8 @@ import { Bouw, palet, maal, meng, K, huis, steenvlak, steenbak, hoekstenen, rond
 import { stadshuizen, trapgevelhuis, luifel, muurtoren, stadsmuur, kades, bootje, kraan, stenenbrug, straatset, ingang } from './stad-delen.js';
 import { basis } from '../basis.js';
 import dorp, { rondPlaveisel, poel } from './dorp.js';
+import { groot } from './groot.js';
+import { STEDEN } from './stad-land.js';
 const PI = Math.PI, M4 = THREE.Matrix4, m3 = (o, a, b, t) => { for (let i = 0; i < 3; i++) o[i] = a[i] + (b[i] - a[i]) * t; }, KL = l => l.map(kleur);
 
 /* ---------- sferen ---------- */
@@ -58,7 +60,7 @@ const maat = (k, x, y, r, nom, hoog, laag, top = 1.06) => { const s = Math.min(r
 export default {
   id: 'stad', steen: [0xa49c90, 0xe8e0d0], mos: 0x86ae4a, rots: [0x7d7a7a, 0xc4c0ba], muur: 0xc4bcac, dak: 0x2f62c4, hout: 0x9a6a3c, korrel: 6,
   water: { ondiep: 0x4a9aa8, kleur: 0x2c7a9c, donker: 0x205f86, schuimSterkte: .35, helder: .8, diep: 17 },
-  sfeer(d) { const s = SFEREN[sfeerVan(d)], S = s.sf, h = c => '#' + new THREE.Color(c).getHexString(); return { ...s, muur: S.steen, steen: [new THREE.Color(S.steen).multiplyScalar(.6).getHex(), new THREE.Color(S.steen).lerp(new THREE.Color(0xffffff), .4).getHex()] }; },
+  sfeer(d) { const s = SFEREN[sfeerVan(d)], S = s.sf; if (STEDEN[d.nr]) return groot(d, this, S, STEDEN[d.nr]); const h = c => '#' + new THREE.Color(c).getHexString(); return { ...s, muur: S.steen, steen: [new THREE.Color(S.steen).multiplyScalar(.6).getHex(), new THREE.Color(S.steen).lerp(new THREE.Color(0xffffff), .4).getHex()] }; },
   hoogte(x, y, k) { const P = plan(k); return terrashoogte(k, x, y, { lijsten: [[P.huizen, 1.7, 14], [P.dingen.filter(d => 0), 1, 1]], relief: k.thema.sf.relief, trede: 21, helling: 250, golf: 2 }); },
   grond(x, y, k, o) {
     const S = k.thema.sf, T = k._gk ??= { g: KL(S.gras), pl: S.plavei.map(kleur), w0: kleur(S.weg[0]), w1: kleur(S.weg[1]), voeg: kleur(S.plavei[0]), nat: kleur(S.avond ? 0x3a4a70 : 0x6a7a70) }, n = k.ruis.fbm(x / 74, y / 48, 3), f = k.ruis.fbm(x / 9, y / 7, 2), p = k.pad(x, y), w = k.nat(x, y);

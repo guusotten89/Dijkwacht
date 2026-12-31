@@ -2,10 +2,13 @@
 import * as THREE from 'three';
 import { rng, klem, mix, zacht, KADER, W, H, E, TAU, SIN_ } from '../kern.js';
 import { graspol } from '../hulp.js';
+import { basis } from '../basis.js';
+import * as G from './gras-delen.js';
 import { bol, doos, cilinder, kegel, ring, draai, buis, pers, groep, stof, leer, mat, metaal, glans, lichtgevend, gloed, capsule } from '../../lib/figuur.js';
 import { tinten, stam, stok, blok, blokkenhuis, kegeldak, lamp, ton, kist, zak, banier, goud, goudD, zilver, ijzerD, houtD, houtL, hout, deur, plankvloer } from '../../lib/gebouw.js';
 import * as D from './bos-delen.js';
 import * as J from './jungle-delen.js';
+import * as Gr from './jungle-groots.js';
 import { oever, bomenin, strepen, plekjes, lantaarns, opening, plaats, krans } from './bos.js';
 const PI = Math.PI, V3 = THREE.Vector3, { varianten, samen, kei, plant, veld, dichtheid, varen, breedblad, bloemen, ranken, vlek, poel, vuur, kroon, stort, zwamgroep, boomlijk, ruimte } = D;
 
@@ -77,13 +80,14 @@ function extraPoelen(d, n) {
 
 const thema = {
   id: 'jungle', korrel: 7, hout: 0x9a7040, dak: 0x3f6fd0, muur: 0xb8ac8c,
-  sfeer(d) { const n = kiesSfeer(d), s = SFEREN[n]; s.grondF ??= D.grondverf(s.verf); if (s.poelen && d.nr < 800) extraPoelen(d, s.poelen); return { s, sfeernaam: n, steen: s.steen, rots: [s.klif[0], s.klif[2]], mos: s.mos, muur: s.ruine, licht: s.licht, nabewerking: s.nabewerking, water: s.water, dichtp: s.dichtp, grond: s.grondF }; },
-  hoogte(x, y, k) { return D.relief(k, k.thema.s.relief)(x, y); },
+  sfeer(d) { const n = kiesSfeer(d), gr = Gr.GROOT[d.nr], s = gr ? { ...SFEREN[n], ...(gr.over ?? {}), verf: { ...SFEREN[n].verf, zandbreed: 1.9, ...(gr.over?.verf ?? {}) }, grondF: null } : SFEREN[n]; s.grondF ??= D.grondverf(s.verf); if (gr) { s.water = { ...s.water, gloei: gr.gloei, peil: gr.peil ?? 5, diep: gr.diep ?? 16, schilder: Gr.schilderWater }; s.dichtp = gr.dicht ?? s.dichtp; if (gr.vrij && !d._vr) { d._vr = true; d.vrij = [...(d.vrij || []), ...gr.vrij]; } } else if (s.poelen && d.nr < 800) extraPoelen(d, s.poelen); return { s, groot: gr, ...(gr?.fijn ? { fijn: gr.fijn } : {}), sfeernaam: n, steen: s.steen, rots: [s.klif[0], s.klif[2]], mos: s.mos, muur: s.ruine, licht: s.licht, nabewerking: s.nabewerking, water: s.water, dichtp: s.dichtp, grond: s.grondF }; },
+  hoogte(x, y, k) { if (!k._gevormd) Gr.vormWater(k); return D.relief(k, k.thema.s.relief)(x, y); },
   grond() {},
   schilder(g, k) { const s = k.thema.s; D.schilderen(g, k, { blad: s.blad, bladKans: s.bladKans ?? .2, bladPad: s.bladPad, halmDonker: s.halm[0], halmLicht: s.halm[1] }); },
-  bouw(k) { const s = k.thema.s; D.klifrand(k, { kleuren: s.klif, mos: s.mosK }); verhaal(k, s); AANKLEDING[k.thema.sfeernaam](k, s, dichtheid(k)); },
+  brug(k, b) { if (k.thema.groot) Gr.brug(k, b); else basis.brug(k, b); },
+  bouw(k) { const s = k.thema.s; if (k.thema.groot) { G.waterrand(k); Gr.opWater(k); } D.klifrand(k, { kleuren: s.klif, mos: s.mosK }); verhaal(k, s); AANKLEDING[k.thema.sfeernaam](k, s, dichtheid(k)); },
   opening, uitgang, padrand: D.padrand,
-  blikvangers: { tempel, waterval, totemkring, kampement, reuzenbloem, standbeeld }
+  blikvangers: { orchideeen: Gr.orchideeen, tempelstad: Gr.tempelstad, paaldorp: Gr.paaldorp, tempel, waterval: (k, x, y, r) => r > 120 ? Gr.watervalmuur(k, x, y, r) : waterval(k, x, y, r), totemkring, kampement, reuzenbloem, standbeeld }
 };
 export default thema;
 
@@ -108,7 +112,7 @@ const oeverPalm = (k, s) => plant(k, { maak: palmen(s, 4, { buig: .42 }), n: 320
 const AANKLEDING = {
   kreek(k, s, d) { oeverPalm(k, s); bomenin(k, [...woudreuzen(s, 4), ...palmen(s, 4), ...varianten(1, z => J.bloesemboom({ zaad: 4, r: 1.2, kleuren: [0xa83a1c, 0xe0602a, 0xff9040, 0xffc070, 0xffe8b0] }))], { soort: (x, y, r) => r() < .05 ? 8 : r() < .52 ? 4 + Math.floor(r() * 4) : Math.floor(r() * 4), straal: 25, hoog: 70 }); onderlaag(k, s); D.bundels(k, strepen(k, 5), 0xfff4c0, .16); D.vliegjes(k, 60, 0xffffd8, { maat: .28, sterkte: .7 }); },
   bloemen(k, s, d) { const B = [[0x8a2050, 0xc83a7c, 0xf068a4, 0xffa0c8, 0xffe0ee], [0x9a3a18, 0xdc6420, 0xff9434, 0xffc464, 0xfff0b4], [0x4a2a8a, 0x7a48c0, 0xa878e4, 0xd4b0fa, 0xf4e8ff]]; oeverPalm(k, s); bomenin(k, [...woudreuzen(s, 3), ...palmen(s, 3), ...varianten(5, z => J.bloesemboom({ zaad: z, r: 1.3 + .1 * (z % 2), kleuren: B[[0, 0, 1, 2, 0][z - 1]] }))], { soort: (x, y, r) => { const q = r(); return q < .32 ? 6 + Math.floor(r() * 5) : q < .62 ? 3 + Math.floor(r() * 3) : Math.floor(r() * 3); }, straal: 25, hoog: 70 }); onderlaag(k, s, { struiken: 1000, struikgroep: 4, bloemen: 4200 }); D.bundels(k, strepen(k, 6), 0xffe0c8, .17); D.vliegjes(k, 90, [0xffd0e8, 0xfff0b0], { maat: .34, sterkte: .75 }); },
-  mangrove(k, s, d) { plant(k, { maak: varianten(5, z => J.mangrove({ zaad: z, kleuren: s.kruin[z % 3], r: 1.2 + .1 * (z % 3) })), n: 5200, straal: 21, hoog: 62, schaal: [.75, 1.2], waar: (x, y) => { const w = k.nat(x, y); return w > -16 && w < 26 ? .75 : 0; }, vrij: { water: true, dicht: .75 }, steil: 3 }); bomenin(k, [...palmen(s, 3), ...varianten(4, z => J.mangrove({ zaad: z + 6, kleuren: s.kruin[z % 3], r: 1.3 })), ...varianten(1, z => J.bamboe({ zaad: z }))], { straal: 23, hoog: 66 }); onderlaag(k, s, { midden: 600 }); plant(k, { maak: varianten(3, z => J.bamboe({ zaad: z, h: 2.6 })), n: 160, straal: 15, hoog: 48, schaal: [.8, 1.1], waar: () => .4 }); D.nevel(k, { kleur: 0xf8ffe0, sterkte: .22, lagen: [.3, .8] }); D.bundels(k, strepen(k, 6), 0xfff4b8, .19); D.vliegjes(k, 80, 0xfffcc0, { maat: .32, sterkte: .8 }); },
+  mangrove(k, s, d) { plant(k, { maak: varianten(5, z => J.mangrove({ zaad: z, kleuren: s.kruin[z % 3], r: 1.2 + .1 * (z % 3) })), n: 5200, straal: 21, hoog: 62, schaal: [.75, 1.2], waar: (x, y) => { const w = k.nat(x, y); return w > -16 && w < 26 ? (k.thema.groot ? (k.thema.groot.mangroven ?? .75) * (Math.min(k.pad(x, y), k.padDicht(x, y)) < 120 ? .25 : 1) : .75) : 0; }, vrij: { water: true, dicht: .75 }, steil: 3 }); bomenin(k, [...palmen(s, 3), ...varianten(4, z => J.mangrove({ zaad: z + 6, kleuren: s.kruin[z % 3], r: 1.3 })), ...varianten(1, z => J.bamboe({ zaad: z }))], { straal: 23, hoog: 66 }); onderlaag(k, s, { midden: 600 }); plant(k, { maak: varianten(3, z => J.bamboe({ zaad: z, h: 2.6 })), n: 160, straal: 15, hoog: 48, schaal: [.8, 1.1], waar: () => .4 }); if (!k.thema.groot) D.nevel(k, { kleur: 0xf8ffe0, sterkte: .22, lagen: [.3, .8] }); D.bundels(k, strepen(k, 6), 0xfff4b8, .19); D.vliegjes(k, 80, 0xfffcc0, { maat: .32, sterkte: .8 }); },
   mist(k, s, d) { bomenin(k, [...woudreuzen(s, 6), ...palmen(s, 2)], { soort: (x, y, r) => r() < .14 ? 6 + Math.floor(r() * 2) : Math.floor(r() * 6), straal: 25, hoog: 74 }); onderlaag(k, s, { midden: 1200, ruines: 46 }); D.nevel(k, { kleur: 0xe8f8f0, sterkte: .36, lagen: [.35, .9, 1.7, 2.6] }); D.bundels(k, strepen(k, 5), 0xf0ffe0, .16); D.vliegjes(k, 50, 0xf4fff0, { maat: .3, sterkte: .6 }); },
   ruine(k, s, d) {
     const zu = varianten(4, z => J.ruinezuil({ steen: s.ruine, zaad: z, n: 3 + z % 3, heel: z % 2 === 1, kleuren: s.kruin[0].slice(0, 4), bloem: s.rankbloem, mos: s.mos })); D.zetAlle(k, zu, lantaarns(k).map(([x, y], i) => [i, k.punt(x, y), 0, [.72, .72, .72]])); lantaarns(k).forEach(([x, y]) => { k.bezetten(x, y, 12); (k._zicht ??= []).push([x, y, 9]); });      // zuilen langs de oude hoofdweg
@@ -158,6 +162,7 @@ function tempel(k, x, y, r) {
   const p = plaats(k, x, y, r), { g, rn, R, zet } = p, s = k.thema.s, st = tinten(s.ruine, 6, .12), sd = tinten(s.klif[1], 4, .1), f = Math.min(R / 4.5, p.H(-1.8, r * .5) / 5.4), T = groep({ schaal: Math.max(f, .5), pos: [0, 0, -.3] }), kr = s.kruin[0].slice(0, 4), hang = []; g.add(vlek(R * 1.0, R * .92, s.verf.zand, { kleur2: s.mosK[1], dekking: .75 }));
   const L = [[7.8, .95, 5.6], [6.3, .9, 4.4], [4.8, .85, 3.2], [3.3, .8, 2.1]]; let Y = 0; const ho = [];
   L.forEach(([b, h, d], i) => { const zc = -.35 * i; T.add(blokkenhuis(b, h, d, { pos: [0, Y, zc], kleuren: st, rij: .32, breed: .52, zaad: i + 3, voeg: stof(0x5a5444) })); T.add(doos(b + .16, .14, d + .16, st[1], { pos: [0, Y + h, zc], rond: .04 })); for (let j = 0; j < Math.round(b / .62); j++) { const X = -b / 2 + (j + .5) * .62 * (b / .62 / Math.round(b / .62)); if (Math.abs(X) > .85) T.add(blok(.5, .13, .4, st[(j * 2 + i) % 6], { pos: [X, Y + h + .06, zc + d / 2 - .12] })); } ho.push([b, Y + h, d, zc]); for (let j = 0; j < 9; j++) { const X = (rn() - .5) * b * .94; if (Math.abs(X) < 1.1) continue; hang.push([X, Y + h + .08, zc + d / 2 + .12, h * (.5 + rn() * .9)]); } Y += h; });
+  if (R > 5.5) for (const [b, yy, d, zc] of ho) { T.add(doos(b + .2, .1, .06, goud, { pos: [0, yy - .22, zc + d / 2 + .06], rond: .02 })); for (let j = 0, m = Math.round(b / .62); j < m; j++) T.add(blok(b / m * .95, .3, .34, st[(j * 5) % 6], { pos: [-b / 2 + (j + .5) * b / m, yy + .14, zc - d / 2 + .15] })); for (const z of [-1, 1]) { for (let j = 0, m = Math.round(d / .6); j < m; j++) T.add(blok(.34, .26, d / m * .95, st[(j * 5 + 2) % 6], { pos: [z * (b / 2 - .15), yy + .12, zc - d / 2 + (j + .5) * d / m] })); for (let j = 0; j < Math.floor((d - 1) / .6); j++) T.add(blok(.5, .06, .52, st[(j * 3 + 1) % 6], { pos: [z * (b / 2 - .62), yy + .02, zc - d / 2 + .6 + j * .6] })); if (b > 4) T.add(groep({ pos: [z * (b / 2 - .28), yy + .1, zc + d / 2 - .28] }, blok(.6, .34, .6, st[3], { pos: [0, .15, 0] }), draai([[.26, 0], [.3, .16], [.2, .34], [.08, .5], [.03, .74], [.001, .8]], goud, { pos: [0, .32, 0], zijden: 18, stappen: 14 }))); } }
   // trap met wangen
   const n = 17, zv = L[0][2] / 2 + 1.05, za = ho[3][3] + ho[3][2] / 2 - .1; for (let i = 0; i < n; i++) { const u = i / n; T.add(blok(1.15, Y / n + .06, .42, st[(i * 5) % 6], { pos: [0, Y * (i + .5) / n, mix(zv, za, u)] })); } for (const z of [-1, 1]) for (let i = 0; i < 9; i++) { const u = (i + .5) / 9; T.add(blok(.26, .36, .62, st[(i + 2) % 6], { pos: [z * .72, Y * u + .2, mix(zv, za, u)], rot: [.52, 0, 0] })); } 
   // kern onder de trap

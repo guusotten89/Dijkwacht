@@ -18,7 +18,7 @@ const THEMAVOLGORDE = Object.keys(THEMAS);
 function plaatsBlikvangers(L, paden, plekken, nat, openingen) {
   const uit = [], blik = THEMAS[L.thema].blik;
   for (const b of L.blikvangers || []) {
-    const soort = Array.isArray(b) ? b[0] : b, r = blik[soort]; if (!r) continue;
+    const soort = Array.isArray(b) ? b[0] : b, r = Array.isArray(b) && b[3] || blik[soort]; if (!r) continue;
     if (Array.isArray(b) && b.length > 2) { uit.push({ soort, x: b[1], y: b[2], r }); continue; }
     let best = null, bw = -1e9;
     for (let y = -30; y <= H + 40; y += 14) for (let x = -50; x <= W + 50; x += 14) {
@@ -40,7 +40,7 @@ function kaartVan(L, nr) {
   return { nr, naam: L.naam, thema: L.thema, zaad: L.zaad, paden: paden.map((p, i) => ({ pts: p.pts.map(a => [n(a.x), n(a.y)]), opening: oi(i) })), plekken: plekken.map(q => [q.x, q.y]),
     water: { rivieren: (L.wereld.rivieren || []).map(r => ({ breed: r.breed, pts: r.pts })), meren: L.wereld.meren || [], zee: L.wereld.zeevlak || null }, blikvangers: w.blikvangers || [],
     openingen: (w.openingen || []).map(o => { const q = puntOpPad(o.p, 4); let dr = 0; while (dr < o.p.len && w.nat(puntOpPad(o.p, dr).x, puntOpPad(o.p, dr).y, 0)) dr += 3; return { soort: o.soort, pad: o.pad, x: n(o.x), y: n(o.y), hoek: +Math.atan2(q.dy, q.dx).toFixed(3), droog: dr }; }),
-    uitgangen: uitg, vrij: (w.vrijhouden || []).map(v => [n(v.x), n(v.y), n(v.r)]) };
+    bijzonder: L.bijzonder || null, uitgangen: uitg, vrij: (w.vrijhouden || []).map(v => [n(v.x), n(v.y), n(v.r)]) };
 }
 function kaartGegevens() { const uit = []; LEVELS.concat([EINDELOOS]).forEach((L, i) => { if (L.thema) uit.push(kaartVan(L, i + 1)); }); return uit; }
 

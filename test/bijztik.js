@@ -1,0 +1,11 @@
+const { chromium } = require('/opt/npm-tools/node_modules/playwright');
+(async()=>{const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',headless:true,args:['--no-sandbox','--allow-file-access-from-files']}),F=[];
+for(const [w,h] of [[852,393]]){const p=await(await b.newContext({viewport:{width:w,height:h},hasTouch:true,deviceScaleFactor:1})).newPage();p.on('pageerror',e=>F.push(e.message));await p.route(/^https?:/,r=>r.abort());await p.goto('file:///home/claude/dijkwacht/index.html');await p.waitForTimeout(300);
+for(const lv of [4,6,8,11,15,18,21,23,27,29,33,36,39,42,47,49]){await p.evaluate(l=>{S=nieuwSave();S.uitleg=1;S.sterren.fill(3);begin('veldtocht',l-1);G.uitleg=null;G.goud[0]=99999},lv);await p.waitForTimeout(250);
+ const naar=async(x,y)=>{const q=await p.evaluate(([x,y])=>{const c=document.querySelector('#s-spel canvas:last-of-type')||doek,r=c.getBoundingClientRect(),g=[...document.querySelectorAll('canvas')].map(c=>c.id).join();const T=c.getContext&&c.getContext('2d');const m=T.getTransform();const k=r.width/c.width;return[r.left+(m.a*x+m.e)*k,r.top+(m.d*y+m.f)*k,g]},[x,y]);await p.touchscreen.tap(q[0],q[1]);await p.waitForTimeout(120)};
+ const P=await p.evaluate(()=>[G.bijz.plek.x,G.bijz.plek.y]);let st=[];
+ for(let i=0;i<3;i++){for(let k=0;k<3;k++){if(!await p.evaluate(()=>!!(G.menu&&G.menu.plek.bijz)))await naar(P[0],P[1]-12);const kn=await p.evaluate(()=>{const q=G.menu&&G.menu.knoppen.find(k=>k.soort==='op');return q&&[q.x,q.y]});if(!kn){st.push('geenmenu');break}const n0=await p.evaluate(()=>G.bijz.niv);await naar(...kn);if(await p.evaluate(()=>G.bijz.niv)>n0)break}}
+ for(let i=0;i<3;i++){for(let k=0;k<3;k++){if(!await p.evaluate(()=>!!(G.menu&&G.menu.plek.bijz)))await naar(P[0],P[1]-12);const kn=await p.evaluate(i=>{const q=G.menu&&G.menu.knoppen.filter(k=>k.soort==='kracht')[i];return q&&[q.x,q.y]},i);if(!kn){st.push('geenkracht'+i);break}const n0=await p.evaluate(i=>G.bijz.kr[i],i);await naar(...kn);if(await p.evaluate(i=>G.bijz.kr[i],i)>n0)break}}
+ const r=await p.evaluate(()=>G.bijz.s+' niv '+G.bijz.niv+' kr '+G.bijz.kr.join(''));if(!/niv 3 kr 111/.test(r)||st.length)console.log(w,lv,r,st.join());else console.log(w,lv,'goed')}
+ await p.close()}
+console.log(F.length?[...new Set(F)].join('\n'):'geen fouten');await b.close()})();

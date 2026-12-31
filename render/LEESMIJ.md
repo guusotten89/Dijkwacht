@@ -180,3 +180,11 @@ export default [{
 - `deel-loop-<stand>`: de loop van de mortier, los (anker = draaipunt), zodat het spel hem kan laten terugslaan en zwenken. `deel-<soort>`: gekochte upgrades, een rij per onderdeel met drie rijkdomstrappen (beeld 0, 1, 2; stap 1, 3 en 5 van `trap()`); plekken in `DEELPLEK`. `deel-vlag-<kleur>`, `deel-vlam`, `deel-kristal`: kleine lussen.
 - `HOOG` in torens3d.js is de ruimte in de cel per gebouw; verhoog die waarde als render.js meldt dat een beeld de rand raakt.
 - Bekijken: `python3 /home/claude/test/3d-torens-vel.py uit.png 2.8 boog magie` (contactvel met bemanning) en `node /home/claude/test/3d-torens.js uit.png 2.5 0 3 boog-a5,magie-2` (in het spel).
+
+## Bijzondere torens
+
+- `figuren/bijzonder.js` (lijst) met per soort een bouwer in `lib/bijzonder-<soort>.js`: galjoen, molen, maan, vuurwerk, boom, draak, koning, smidse, elfenhal. Gedeelde hulp in `lib/bijzonder-delen.js`, soldaten in `lib/bijzonder-volk.js` (`bijz-elf`, `bijz-elf-2`, `bijz-matroos`).
+- Per toren `bijz-<soort>-0` (kapot, alleen `rust`) en `-1`, `-2`, `-3` (`rust` lus van 8, `aanval` eens van 9 met raakbeeld 4). 52 beeldpunten per eenheid, dus schaal 0.3846. `punt.mond` = herkomst van het schot, `punt.licht`, `punt.rook` (smidse), `punt.volk` (elfenhal).
+- Renderen: `flock /tmp/render.lock node render.js --mod=bijzonder --precies --vel <ids>` en daarna `node samen.js`. Snel losse beelden bekijken zonder sheet: `flock /tmp/render.lock node hulp/kijkbijz.js uit.png 2 3 bijz-galjoen-3:aanval:4 ...`.
+- Een heel deel groter of kleiner maken: `f.groei(bot, maat)`. Rechtstreeks `scale` op een bot zetten werkt niet, want `zet()` zet elk bot terug op schaal 1.
+- Tekens op steen: `sierteken()` (maanfasen, sterren, golfjes, vlam). Geen runen gebruiken.

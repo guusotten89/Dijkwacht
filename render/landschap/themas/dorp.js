@@ -5,6 +5,8 @@ import { klem, mix, zacht, kleur, rng, KADER, W, H, TAU, E, SIN_ as SIN } from '
 import { den, kei, graspol, bloempol, varianten, samen, bladwolk } from '../hulp.js';
 import { ingang } from './stad-delen.js';
 import { Bouw, palet, maal, meng, K, huis, steenvlak, steenbak, hoekstenen, zadeldak, piramidedak, kegeldak, rondsteen, raam, deur, topgevel, gevel, schoorsteen, klimop, hek, moestuin, waslijn, put, tonnetje, kistje, houtstapel, wiel, kar, kraam, bank, lantaarn, slinger, vlag, wandkleed, bloembed, ladder, boom, struik, snoei, haag, lampje, GROEN, padA, vrijVak, neemVak, vrijPunt, strooi, zetAlle, zetEen, ruimteBoven, terrasmuren, terrashoogte, droogleggen } from './dorp-delen.js';
+import { groot } from './groot.js';
+import { DORPEN } from './dorp-land.js';
 const PI = Math.PI, m3 = (o, a, b, t) => { for (let i = 0; i < 3; i++) o[i] = a[i] + (b[i] - a[i]) * t; }, KL = l => l.map(kleur);
 
 /* ---------- de zes sferen ---------- */
@@ -55,7 +57,7 @@ function plan(k) {
 const inAkker = (P, x, y) => { for (const a of P.akkers) { const v = (y - a.y) / a.hd, u = (x - a.x - (y - a.y) * a.sk) / a.hb; if (Math.abs(v) < 1.02 && Math.abs(u) < 1.02) return [a, u, v]; } return null; };
 
 /* ---------- huizen en erfgoed als modellen ---------- */
-function huizenset(k) {
+export function huizenset(k) {
   const S = k.thema.sf, st = palet(0xb0a898, 6, .16), hout = [0x6a4327, 0x7a4c2a, 0x59402e, 0x4f3626], mk = (z, o) => { const b = new Bouw(z + 60); huis(b, { voet: st, hout: hout[z % 4], muur: S.muur[z % S.muur.length], luik: S.luik[z % S.luik.length], bak: S.bak, aan: S.aan, deurkleur: [0x8a5230, 0x3f6f7c, 0x9a3a2a, 0x5a7a3a][z % 4], lamp: true, lampaan: !!S.avond || S.aan > .3, lamplicht: S.avond ? 1.7 : 0, lijst: 0xf4ead2, mos: .05, ...o }); return b; };
   const RD = S.rietpan ? { soort: 'rond', dak: S.riet } : { soort: 'riet', dak: S.riet, over: .24 }, P = i => ({ soort: 'rond', dak: S.pan[i % S.pan.length] }), kl = { bloem: [0xff8fb8, 0xffffff] };
   const l = [mk(0, { w: 2.9, d: 1.95, h: 1.02, dakh: 1.3, ...RD, klim: kl }), mk(1, { w: 2.8, d: 1.9, h: 1.05, dakh: 1.2, ...P(0), deur: .75, kapel: { w: 1.25, x: -.6, d: .4, h: .25, dakh: .85 } }), mk(2, { w: 2, d: 2.1, h: 1.02, h2: .85, nok: 'z', dakh: 1.15, ...P(1), deur: .5, ramen: 2 }), mk(3, { w: 2.3, d: 1.8, h: .98, dakh: 1.15, ...RD, ramen: 2, deur: -.45 }), mk(4, { w: 2.6, d: 1.85, h: 1.02, h2: .8, onder: 'steen', dakh: 1.1, ...P(2), kajuit: [-.55, .6], deur: .1 }), mk(5, { w: 2, d: 1.75, h: .95, dakh: 1.2, ...RD, ramen: 2, deur: .45, klim: {} }), mk(6, { w: 3, d: 1.95, h: 1, dakh: 1.35, ...RD, kapel: { w: 1.3, x: .7, d: .35, h: .35, dakh: .85 }, deur: -.55 }), mk(7, { w: 3.7, d: 1.9, h: .95, dakh: 1.3, ...RD, kajuit: [-1.1, .1, 1.2], deur: -.4 }), mk(8, { w: 2.2, d: 1.9, h: 1, h2: .85, dakh: 1.05, ...P(0), kruis: 1, deur: .5, ramen: 2 })];
@@ -89,7 +91,7 @@ const appelboom = (b, x, z, s, S, zaad) => { const h = .72, R = .82, g = boom(S.
 export default {
   id: 'dorp', steen: [0x9a9384, 0xe6dfcd], mos: 0x86ae4a, rots: [0x7d7566, 0xc8bda4], muur: 0xc9c0ac, dak: 0x2f62c4, hout: 0xa06e3c, korrel: 8,
   water: { ondiep: 0x58b4b8, kleur: 0x2580ac, donker: 0x226c98, schuimSterkte: .55, helder: .62 },
-  sfeer(d) { const s = SFEREN[sfeerVan(d)]; return { ...s, sf: s.sf }; },
+  sfeer(d) { const s = SFEREN[sfeerVan(d)]; if (DORPEN[d.nr]) return groot(d, this, s.sf, DORPEN[d.nr]); return { ...s, sf: s.sf }; },
   hoogte(x, y, k) { const P = plan(k); return terrashoogte(k, x, y, { lijsten: [[P.huizen, 1.7, 20], [P.akkers, 1.5, 14]], relief: k.thema.sf.relief }); },
   grond(x, y, k, o) {
     const S = k.thema.sf, T = k._gk ??= { g: KL(S.gras), pd: kleur(S.avond ? 0xb0946c : 0xb08654), pl: kleur(S.avond ? 0xffe6b8 : 0xe6c894), aarde: kleur(S.avond ? 0x6a5a4c : 0x9d7a4c), rots: kleur(S.avond ? 0x6a6a84 : S.id === 'wijn' ? 0xc0a67a : 0x9a917e), zand: kleur(S.avond ? 0xa8a0a8 : 0xdccb98), nat: kleur(S.avond ? 0x2c6458 : 0x4c9048), akk: { graan: KL([0xc79a3c, 0xe2bc58]), kool: KL([0x7a5232, 0x8f6540]), aarde: KL([0x75502f, 0x926a44]), lavendel: KL([0x7a5c8c, 0x9a78ac]), tulp: KL([0x7a5232, 0x8f6540]), pompoen: KL([0x7c5a30, 0x8f7a3c]), zonnebloem: KL([0x8a6a34, 0xa07c3c]), wijn: KL([0xa87e4c, 0xc89a62]) } };

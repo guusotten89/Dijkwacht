@@ -8,6 +8,9 @@ import { rondmuur, tinten, blok, lamp, stok, ton, kist, banier, ringkantelen, ho
 import { PI, HP, m3, hash, verloop, Raster, terrein, kliffen, plekjes, mesa, berg, kristal, kristalgroep, sneeuwspar, kaleboom, pegels, besneeuw, ingang, cel, schilderWater, lichtplas, langsPad, gloedkaart, zachteGloed, ijkStenen, samen, varianten, kei, graspol, C } from './ijs-delen.js';
 import { blikvangers, taferelen, sneeuwhoop, lantaarn } from './ijs-delen.js';
 
+import * as Gr from './ijs-groots.js';
+import { waterrand } from './gras-delen.js';
+
 /* ---------- sferen ---------- */
 const SFEREN = {
   dag: { sn: [0xa9c6ee, 0xd3e3f8, 0xf0f5fb], pad: [0x8d7a6c, 0xb9a48f, 0xd6c5b0], boom: [[0x174a45, 0x2a7d68, 0x5db388], [0x1b4a55, 0x2f7f86, 0x6cbcae]], sneeuw: .75, lampen: .35, ijs: 0x8fd6ee, klif: [0x4f74ab, 0x86aede, 0xcbe5f7], kristal: [0x2f86d8, 0x7fd0f6, 0xf0feff], glans: 1,
@@ -34,8 +37,8 @@ function maakTerrein(k) {
 }
 export default {
   id: 'ijs', steen: [0x6f7c94, 0xd2dcea], rots: [0x5a6e94, 0xb4c6de], sneeuw: 0xf2f8ff, hout: 0x94694a, muur: 0x9fb0cc, dak: 0x2f62c4, korrel: 5, ruw: .82, leeg: 0x9fb8dc,
-  sfeer(d) { const naam = kiesSfeer(d), s = SFEREN[naam]; return { sf: { naam, ...s, S: s.sn.map(kleur), P: s.pad.map(kleur), I: kleur(s.ijs), K: s.klif.map(kleur) }, licht: s.licht, nabewerking: s.nabewerking, water: { diep: 11, peil: 4, ondiep: 0xbfeaf4, kleur: 0x3f9cc8, donker: 0x1f6aa6, ruw: .3, schilder: (g, k) => ijswater(g, k) } }; },
-  hoogte(x, y, k) { const T = maakTerrein(k), bult = (k.ruis.fbm(x / 34 + 9, y / 22 + 5, 2) - .5) * 7 * zacht(30, 60, T.M(x, y)); return T.hoogte(x, y) + bult; },
+  sfeer(d) { const naam = kiesSfeer(d), s = { ...SFEREN[naam], ...(Gr.GROOT[d.nr]?.over ?? {}) }; return { sf: { naam, ...s, S: s.sn.map(kleur), P: s.pad.map(kleur), I: kleur(s.ijs), K: s.klif.map(kleur) }, licht: s.licht, nabewerking: s.nabewerking, water: { diep: 11, peil: 4, ondiep: 0xbfeaf4, kleur: 0x3f9cc8, donker: 0x1f6aa6, ruw: .3, schilder: (g, k) => ijswater(g, k), ...waterVan(d) }, groot: Gr.GROOT[d.nr], ...(Gr.GROOT[d.nr]?.fijn ? { fijn: Gr.GROOT[d.nr].fijn } : {}) }; },
+  hoogte(x, y, k) { if (!k._gevormd) Gr.vormWater(k); const T = maakTerrein(k), bult = (k.ruis.fbm(x / 34 + 9, y / 22 + 5, 2) - .5) * 7 * zacht(30, 60, T.M(x, y)); return T.hoogte(x, y) + bult; },
   grond(x, y, k, o) {
     const s = k.thema.sf, T = k.T, n = k.ruis.fbm(x / 70, y / 46, 3), f = k.ruis.fbm(x / 9, y / 6.5, 2), p = k.pad(x, y) + (f - .5) * 8, w = k.nat(x, y), h = T.h.op(x, y), hz = T.h.op(x, y + 6), hn = T.h.op(x, y - 6), hx = T.h.op(x - 6, y) - T.h.op(x + 6, y);
     m3(o, s.S[0], s.S[1], zacht(.24, .5, n + (f - .5) * .14)); m3(o, o, s.S[2], zacht(.46, .74, n + (f - .5) * .1) * .95);
@@ -45,7 +48,7 @@ export default {
     if (p < 46) m3(o, o, s.S[2], (1 - zacht(28, 42, p)) * .5); if (p < 30) { m3(o, o, s.S[0], (1 - zacht(23, 29, p)) * .7); const c = 1 - zacht(17.5, 23, p); m3(o, o, s.P[0], c * .95); m3(o, o, s.P[1], c * (1 - zacht(12, 20, p))); m3(o, o, s.P[2], c * (1 - zacht(2, 15, p)) * (.35 + .75 * f)); m3(o, o, s.S[1], c * zacht(.6, .72, f) * .55); m3(o, o, s.P[0], c * (1 - zacht(1, 2.6, Math.abs(Math.abs(p) - 9 - (n - .5) * 6))) * .5); }
     const pd = k.padDicht(x, y); if (pd < 30 && p > 24) { m3(o, o, s.P[1], (1 - zacht(8, 25, pd + (f - .5) * 24)) * .4); m3(o, o, s.S[0], (1 - zacht(1, 3, Math.abs(pd - 20))) * .4); }
     for (const q of k.plekken) { const dx = x - q[0], dy = (y - q[1]) / .54; if (Math.abs(dx) > 38 || Math.abs(dy) > 38) continue; const d = Math.hypot(dx, dy); if (d < 38) { m3(o, o, s.S[0], (1 - zacht(30, 38, d)) * .5); m3(o, o, s.P[1], 1 - zacht(25, 30, d)); m3(o, o, s.P[2], (1 - zacht(12, 26, d)) * (.5 + .6 * f)); m3(o, o, s.P[0], (1 - zacht(.6, 1.6, Math.abs(d - 17))) * .35); break; } }
-    if (w < 16) { m3(o, o, s.I, (1 - zacht(0, 15, w + (f - .5) * 6)) * .75); if (w < 2) m3(o, o, s.K[0], 1 - zacht(-6, 2, w)); }
+    if (w < 16) { m3(o, o, s.I, (1 - zacht(0, 15, w + (f - .5) * 6)) * .75); if (k.thema.groot) Gr.wand(k, x, y, w, o, f); else if (w < 2) m3(o, o, s.K[0], 1 - zacht(-6, 2, w)); }
     if (s.aurora) { const a = lint(x, y, k); const v = p < 26 || k.plek(x, y) < 31 && k.plekken.some(q => Math.hypot(x - q[0], (y - q[1]) / .54) < 31) ? .22 : 1; m3(o, o, [80, 255, 176], a[0] * .5 * v); m3(o, o, [196, 120, 255], a[1] * .42 * v); }
     return o;
   },
@@ -62,7 +65,7 @@ export default {
     const s = k.thema.sf, r = rng(31), l = [], ho = []; const M = k.T.M; for (const p of k.paden) for (let i = 2; i < p.pts.length - 2; i++) for (const z of [-1, 1]) { const a = r(), b = r(), c = r(), [x, y] = p.pts[i], [x2, y2] = p.pts[i + 1], q = Math.hypot(x2 - x, y2 - y) || 1, w = 24 + b * 6, X = x - (y2 - y) / q * w * z, Y = y + (x2 - x) / q * w * z; if (p.opening != null && !k.isOpen(p.opening) || M(X, Y) < 22.5 || k.plek(X, Y) < 32 || k.nat(X, Y) < 7) continue; if (a < .16) l.push([X, Y, .5 + c * .9, Math.floor(c * 97) % 5, c * TAU]); else if (a < .5) ho.push([X + (X - x) * .16, Y + (Y - y) * .16, .5 + .7 * c, Math.floor(c * 71) % 4, c * TAU]); }
     k.instanties(varianten(5, z => kei({ r: .17, plat: .7, zaad: z + 20, kleuren: [0x6f7c94, 0xc6d0de], sneeuw: s.sn[2], fijn: 1, diep: .3 })), l); k.instanties(varianten(4, z => sneeuwhoop({ zaad: z, r: .42, h: .15, kl: s.sn })), ho);
   },
-  brug(k, b) { basis.brug(k, b); const s = k.thema.sf, q = b.pad.pts, l = []; for (let i = b.i0; i < b.i1; i++) for (const z of [-1, 1]) { const [x, y] = q[i], [x2, y2] = q[i + 1], d = Math.hypot(x2 - x, y2 - y) || 1; l.push([x - (y2 - y) / d * 25 * z, y + (x2 - x) / d * 25 * z, .5 + .3 * hash(i, z), i % 3]); } k.instanties(varianten(3, z => sneeuwhoop({ zaad: z + 5, r: .34, h: .3, kl: s.sn })), l, { dy: 13 + 5 }); },
+  brug(k, b) { if (k.thema.groot) return Gr.brug(k, b); basis.brug(k, b); const s = k.thema.sf, q = b.pad.pts, l = []; for (let i = b.i0; i < b.i1; i++) for (const z of [-1, 1]) { const [x, y] = q[i], [x2, y2] = q[i + 1], d = Math.hypot(x2 - x, y2 - y) || 1; l.push([x - (y2 - y) / d * 25 * z, y + (x2 - x) / d * 25 * z, .5 + .3 * hash(i, z), i % 3]); } k.instanties(varianten(3, z => sneeuwhoop({ zaad: z + 5, r: .34, h: .3, kl: s.sn })), l, { dy: 13 + 5 }); },
   uitgang(k, u) {      // twee wachttorens met een dikke sneeuwmuts, een vuurkorf en het blauwe vaandel
     const sf = k.thema.sf, mk = () => { const s = tinten(0x9fb0cc, 5, .1), g = groep({}, rondmuur({ R0: .74, R1: .62, h: 1.8, kleuren: s })); g.add(ringkantelen(.66, 8, s, { y: 1.8 }), kegel(.82, 1.1, stof(0x2f62c4), { pos: [0, 2.7, 0], zijden: 14 }), kegel(.62, .84, stof(sf.sn[2]), { pos: [0, 2.87, 0], zijden: 14 }), bol(.09, stof(0xf5c236), { pos: [0, 3.36, 0] }), banier(.5, .8, { kleur: 0x2f5fc8, rand: stof(0xf5c236), teken: 'vlok', tekenmat: stof(0xffffff), pos: [0, 1.62, .74] })); const h = sneeuwhoop({ zaad: 3, r: .95, h: .2, kl: sf.sn }); g.add(h); return samen(g); };
     for (const z of [-1, 1]) { const q = [0, 14, 28, 44, -16, -32, -50, -70].map(a => [u.x - Math.sin(u.hoek) * 43 * z + Math.cos(u.hoek) * a, u.y + Math.cos(u.hoek) * 43 * z + Math.sin(u.hoek) * a]).find(([a, b]) => k.T.M(a, b) > 33 && k.plek(a, b) > 40 && !k.plekken.some(p => Math.abs(p[0] - a) < 38 && b > p[1] - 14 && b < p[1] + 58) && k.nat(a, b) > 14); if (!q) continue; const [x, y] = q;      // schuif langs de weg tot hij geen bouwplek afdekt
@@ -74,6 +77,7 @@ export default {
   },
   bouw(k) {
     const s = k.thema.sf, T = k.T, rand = (x, y) => Math.min(x, y, W - x, H - y), bos = (x, y) => zacht(.47, .6, k.ruis.fbm(x / 125 + 30, y / 85 + 4, 3) + zacht(90, -60, rand(x, y)) * .17 - (s.ijsvlak ? .07 : 0));
+    if (k.thema.groot) { waterrand(k); Gr.opWater(k); }
     kliffen(k, varianten(5, z => mesa({ rx: .5 + .08 * (z % 3), rz: .42, h: 1, n: 12, M: 4, zaad: z + 3, kl: s.klif, kap: [s.sn[0], s.sn[2]], kapdik: .13, drup: .2, voet: 1.15, ribbel: .16 })).map((m, i) => i % 2 ? samen(groep({}, m, pegels([[-.42, .98, .36], [-.1, .97, .5], [.4, .98, .38]], { h: .34, stap: .1, zaad: i, kleur: 0xc4ecfd }))) : m), { stap: 17, min: 8 });
     if (s.aurora || s.lampen > .7) gloedkaart(k, g => { if (s.lampen > .7) for (const [x, y] of k.lampen) lichtplas(g, x, y + 3, 74, '255,140,50', .3, 'lighter'); }, s.aurora ? (x, y, u) => { const a = lint(x, y, k), v = (T.M(x, y) < 26 || k.plek(x, y) < 31 ? .3 : 1); u[0] = v * (10 * a[0] + 92 * a[1]); u[1] = v * (150 * a[0] + 40 * a[1]); u[2] = v * (98 * a[0] + 150 * a[1]); } : null);
     // bergtoppen aan de rand, met een krans van lagere rotsen
@@ -91,10 +95,11 @@ export default {
     k.strooi({ maak: varianten(5, z => sneeuwhoop({ zaad: z, r: .8, h: .26, kl: s.sn })), n: 900, straal: 12, hoog: 5, schaal: [.5, 1.4], waar: () => .6, vrij: { dicht: .6 } });
     k.strooi({ maak: varianten(3, z => bessenstruik(z, s)), n: 260, straal: 7, hoog: 9, schaal: [.7, 1.2], waar: (x, y) => .5 });
     k.strooi({ maak: varianten(4, z => graspol({ zaad: z, h: .42, n: 7, kleuren: s.storm ? [0x8f8674, 0xcabfa4] : [0x9a8a6a, 0xe2d2a4] })), n: 1100, straal: 3, hoog: 4, schaal: [.7, 1.3], waar: (x, y) => zacht(.5, .64, k.ruis.fbm(x / 50 + 20, y / 34, 2)), bezet: false, vrij: { pad: -3 } });
-    if (s.storm) storm(k); if (s.aurora) aurora(k); zachteGloed(k);
+    if (s.storm) storm(k); if (s.aurora) aurora(k); zachteGloed(k); if (k.thema.groot?.soort === 'wolk') k.waterVlak = null;      // wolken rimpelen niet als water
   },
-  blikvangers
+  blikvangers: { ...blikvangers, ijskasteel: (k, x, y, r) => k.d.nr === 36 ? Gr.ijspaleis(k, x, y, r) : blikvangers.ijskasteel(k, x, y, r), langschip: Gr.langschip, viaduct: Gr.viaduct, kristalgrot: Gr.kristalgrot }
 };
+function waterVan(d) { const q = Gr.GROOT[d.nr]; if (!q) return {}; if (q.vrij && !d._vr) { d._vr = true; d.vrij = [...(d.vrij || []), ...q.vrij]; } return { peil: q.peil ?? 5, diep: q.diep ?? 15, gloei: q.gloei, schilder: Gr.schilderWater }; }
 const mix3 = (K, f) => [0, 1, 2].map(z => mix(K[0][z], K[2][z], klem(f * 1.2 - .1, 0, 1)));
 /** noorderlicht op de sneeuw: twee golvende linten van licht -> [groen, paars] */
 function lint(x, y, k) { const g = k.ruis(x / 240 + 5, 3.3) * 170 + k.ruis(x / 70 + 15, 7.7) * 34, a = y - 20 - g - x * .06, b = y - 260 - k.ruis(x / 220 + 35, 9.1) * 150 - k.ruis(x / 60 + 5, 1.7) * 30 + x * .05, str = .62 + .38 * k.ruis(x / 9, y / 120 + 3); return [Math.max(zacht(-16, 6, a) * zacht(110, 0, a), zacht(-12, 6, b) * zacht(90, 0, b) * .85) * str, Math.max(zacht(16, 60, a) * zacht(170, 70, a), zacht(12, 50, b) * zacht(140, 60, b)) * str]; }

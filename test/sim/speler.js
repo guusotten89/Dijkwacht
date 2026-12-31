@@ -21,6 +21,10 @@
       const kan = []; for (const t of eigen) if (t.spec) for (let i = 0; i < 3; i++) { const k = krachtKost(t, i); if (k != null && k <= geld && krachtVrij(t, i)) kan.push([t, i]); }
       if (kan.length && kans(.6)) { const [t, i] = kies(kan); koopKracht(t.plek, i); return; }
     }
+    const B = G.bijz; if (B && sp === 0 && eigen.length >= 4 && !(st.lui)) {      // het bijzondere bouwwerk: eerst herstellen, dan uitbouwen
+      const pr = bijzPrijs(B); if (pr != null && geld >= pr && kans(B.niv ? .5 : .35 + .5 * st.slim)) { bijzOmhoog(B); return; }
+      const kan = B.niv ? [0, 1, 2].filter(i => B.kr[i] < 3 && geld >= B.d.kracht[i].kost[B.kr[i]]) : []; if (kan.length && kans(.4)) { bijzKoop(B, kies(kan)); return; }
+    }
     const top = eigen.filter(t => topOpen(t) && geld >= TOP[t.soort][t.spec].kost); if (top.length) { naarTop(kies(top).plek); return; }
     const spec = eigen.filter(t => t.niv === 2 && geld >= SPEC[t.soort].kost && (vrijSpec(t.soort, 'a') || vrijSpec(t.soort, 'b'))); if (spec.length) { const t = kies(spec); specialiseer(t.plek, kies(['a', 'b'].filter(w => vrijSpec(t.soort, w)))); return; }
     const op = eigen.filter(t => t.niv < 2 && geld >= TORENS[t.soort].kost[t.niv + 1]);

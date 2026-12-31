@@ -211,7 +211,7 @@ function stapRaket(p, dt) {
   }
   p.x += Math.cos(p.hoek) * p.snel * dt; p.y += Math.sin(p.hoek) * p.snel * dt;
   if (Math.random() < .7) G.deeltjes.push({ soort: 'rook', x: p.x - Math.cos(p.hoek) * 8, y: p.y - Math.sin(p.hoek) * 8, vx: rnd(-6, 6), vy: rnd(-10, 2), r: rnd(3, 5), kleur: '#c9c2b6', leven: .45, max: .45 });
-  if (p.raak || p.t > 3.2) { p.weg = true; ontplof(p.x, p.doel ? p.doel.y : p.y, p.straal, p.lo, p.hi, p.m, 0); }
+  if (p.raak || p.t > 3.2) { p.weg = true; ontplof(p.x, p.doel ? p.doel.y : p.y, p.straal, p.lo, p.hi, p.m, 0); if (p.vuurwerk != null) vuurwerk(p); }
 }
 function tekenRaket(g, p, tijd) {
   if (p.t < 0) return;
@@ -271,7 +271,8 @@ function tekenBondTerugval(g, s) {      // zolang het beeld van een bondgenoot l
 }
 function tekenKrachtFx(g, f) {      // effecten in G.fx van dit bestand
   const q = f.t / f.duur, a = 1 - q;
-  if (f.soort === 'adem') { for (let i = 0; i < 9; i++) { const u = i / 8, x = f.x + (f.x2 - f.x) * u, y = f.y + (f.y2 - f.y) * u, r = 3 + u * 13; g.globalAlpha = a * .8; ell(g, x + Math.sin(i * 3 + f.t * 40) * u * 4, y, r, r * .8); g.fillStyle = i % 3 === 0 ? '#fff0a0' : i % 3 === 1 ? '#ffb03a' : '#ff6a1a'; g.fill(); } }
+  if (f.soort === 'adem' && f.koud) { for (let i = 0; i < 14; i++) { const u = i / 13, w = 6 + u * 34, x = f.x + (f.x2 - f.x) * u, y = f.y + (f.y2 - f.y) * u; g.globalAlpha = a * (.75 - u * .3); ell(g, x + Math.sin(i * 2.7 + f.t * 26) * w * .3, y + Math.cos(i * 3.1 + f.t * 22) * w * .2, w * .62, w * .46); g.fillStyle = i % 3 === 0 ? '#ffffff' : i % 3 === 1 ? '#cfeeff' : '#8fd4ff'; g.fill(); } }
+  else if (f.soort === 'adem') { for (let i = 0; i < 9; i++) { const u = i / 8, x = f.x + (f.x2 - f.x) * u, y = f.y + (f.y2 - f.y) * u, r = 3 + u * 13; g.globalAlpha = a * .8; ell(g, x + Math.sin(i * 3 + f.t * 40) * u * 4, y, r, r * .8); g.fillStyle = i % 3 === 0 ? '#fff0a0' : i % 3 === 1 ? '#ffb03a' : '#ff6a1a'; g.fill(); } }
   else if (f.soort === 'net') { g.save(); g.translate(f.x, f.y - 4); g.scale(1, .55); g.globalAlpha = Math.min(1, a * 4) * .85; g.strokeStyle = '#e6d3a0'; g.lineWidth = 1.6; const R = f.r * Math.min(1, q * 8 + .3); g.beginPath(); g.arc(0, 0, R, 0, TAU); for (let i = -2; i <= 2; i++) { const h = Math.sqrt(1 - (i / 3) ** 2) * R; g.moveTo(i / 3 * R, -h); g.lineTo(i / 3 * R, h); g.moveTo(-h, i / 3 * R); g.lineTo(h, i / 3 * R); } g.stroke(); g.restore(); }
   else if (f.soort === 'wervel') { for (let i = 0; i < 7; i++) { const u = i / 6; g.globalAlpha = a * .7; g.strokeStyle = i % 2 ? '#e8f4ff' : '#b9d4e8'; g.lineWidth = 3.4; g.beginPath(); g.ellipse(f.x + Math.sin(f.t * 14 + i) * 5, f.y - u * 62, 7 + u * 25, 3 + u * 8, 0, f.t * 16 + i, f.t * 16 + i + 4.4); g.stroke(); } }
   else if (f.soort === 'stil') { g.globalAlpha = .22 * Math.min(1, a * 4, q * 12); g.fillStyle = '#7f9fe0'; g.fillRect(0, 0, W, H); g.globalAlpha = .8 * a; g.strokeStyle = '#e8f0ff'; g.lineWidth = 3; g.beginPath(); g.arc(W / 2, H / 2, q * 640, 0, TAU); g.stroke(); }

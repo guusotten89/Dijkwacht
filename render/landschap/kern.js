@@ -3,6 +3,7 @@
    Een punt (x, y) op de grond staat in 3D op X = x / 20, Z = y / 20 / sin(HOEK); hoogte h (veldpunten op het scherm) = Y. De camera is orthografisch, dus alles valt precies op zijn plek. */
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { FRAG, ZON, doorschijn, hemel, spiegel } from './afwerking.js';
 import { FX, HOEK, gloed, mat, stof, TAU } from '../lib/figuur.js';
 export { THREE, FX, TAU };
 
@@ -154,37 +155,23 @@ export class Plaat {
   constructor(canvas, maat = 2, sup = 1.5) {
     this.maat = maat; this.sup = sup; const b = this.b = Math.round(KADER.b * maat * sup), h = this.h = Math.round(KADER.h * maat * sup);
     const r = this.renderer = new THREE.WebGLRenderer({ canvas, antialias: false, preserveDrawingBuffer: true }); r.setPixelRatio(1); r.setSize(b, h, false); r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap; r.toneMapping = THREE.NoToneMapping;
-    const pm = new THREE.PMREMGenerator(r); this.env = pm.fromScene(new RoomEnvironment(), .04).texture;
+    const pm = new THREE.PMREMGenerator(r); pm.dispose(); this.env = null;
     const bw = KADER.b / E, bh = KADER.h / E; this.cam = new THREE.OrthographicCamera(-bw / 2, bw / 2, bh / 2, -bh / 2, 1, 190); const cx = (KADER.x0 + KADER.b / 2) / E, cz = (KADER.y0 + KADER.h / 2) / E / SIN; this.cam.position.set(cx, SIN * 95, cz + COS * 95); this.cam.lookAt(cx, 0, cz); this.cam.updateMatrixWorld();
     this.doel = new THREE.WebGLRenderTarget(b, h, { type: THREE.HalfFloatType, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter }); this.doel.depthTexture = new THREE.DepthTexture(b, h); this.doel.depthTexture.type = THREE.UnsignedIntType;
     this.pass = new THREE.ShaderMaterial({ depthTest: false, depthWrite: false,
-      uniforms: { tK: { value: this.doel.texture }, tD: { value: this.doel.depthTexture }, px: { value: new THREE.Vector2(1 / b, 1 / h) }, ppe: { value: E * maat * sup }, lijn: { value: .5 }, ao: { value: .9 }, aoKleur: { value: new THREE.Vector3(.16, .18, .34) }, mist: { value: new THREE.Vector4(.8, .9, 1, 0) }, verz: { value: 1.08 }, contrast: { value: 1.06 }, tint: { value: new THREE.Vector3(1, 1, 1) }, zonhoek: { value: new THREE.Vector4(1, .93, .75, 0) } },
+      uniforms: { tK: { value: this.doel.texture }, tD: { value: this.doel.depthTexture }, px: { value: new THREE.Vector2(1 / b, 1 / h) }, ppe: { value: E * maat * sup }, lijn: { value: .5 }, ao: { value: .9 }, aoKleur: { value: new THREE.Vector3(.16, .18, .34) }, mist: { value: new THREE.Vector4(.8, .9, 1, 0) }, verz: { value: 1.08 }, contrast: { value: 1.06 }, tint: { value: new THREE.Vector3(1, 1, 1) }, zonhoek: { value: new THREE.Vector4(1, .93, .75, 0) }, tS: { value: null }, zM: { value: new THREE.Matrix4() }, cM: { value: this.cam.matrixWorld }, oog: { value: new THREE.Vector3(0, SIN, COS) }, half_: { value: new THREE.Vector2(bw / 2, bh / 2) }, zonkl: { value: new THREE.Color() }, bundel: { value: 1 }, film: { value: 1 }, ver: { value: 1 } },
       vertexShader: 'varying vec2 u; void main(){ u = uv; gl_Position = vec4(position.xy, 0., 1.); }',
-      fragmentShader: `precision highp float; varying vec2 u; uniform sampler2D tK, tD; uniform vec2 px; uniform float ppe, lijn, ao, verz, contrast; uniform vec3 aoKleur, tint; uniform vec4 mist, zonhoek;
-        float D(vec2 o){ return texture2D(tD, u + o * px).r * 189.; }
-        vec3 srgb(vec3 c){ return mix(c * 12.92, 1.055 * pow(max(c, vec3(0.)), vec3(1. / 2.4)) - .055, step(.0031308, c)); }
-        float h2(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
-        void main(){
-          vec3 c = srgb(clamp(texture2D(tK, u).rgb, 0., 1.)); float d = D(vec2(0.));
-          // omlijning: waar een ding voor iets verders staat. Geen harde stripkleur maar een donkere tint van de kleur zelf
-          float m = 0.; for (int i = 0; i < 4; i++) { float a = float(i) * .7853982; vec2 o = vec2(cos(a), sin(a)) * ppe * .045; m = max(m, 2. * d - D(o) - D(-o)); }
-          c = mix(c, c * c * vec3(.42, .4, .55), smoothstep(.10, .55, m) * lijn);
-          // omgevingsschaduw uit de diepte: in hoeken en onder kruinen
-          float occ = 0., rot = h2(gl_FragCoord.xy) * 6.283; for (int i = 0; i < 20; i++) { float f = (float(i) + .5) / 20., a = rot + float(i) * 2.39996; vec2 o = vec2(cos(a), sin(a)) * sqrt(f) * ppe * .95; float v = d - D(o) + o.y / ppe * -1.6; occ += smoothstep(.05, .5, v) * (1. - smoothstep(1.2, 4.5, v)); } occ = clamp(occ / 20. * 1.35, 0., 1.) * ao;
-          c = mix(c, c * (aoKleur + .42 * c), occ);
-          // lucht: waas naar boven, warm zonlicht vanuit linksboven
-          c = mix(c, mist.rgb, mist.a * smoothstep(.55, 1.05, u.y)); float z = pow(clamp(1. - length((u - vec2(.02, 1.02)) * vec2(1.25, 1.)) , 0., 1.), 1.6); c = 1. - (1. - c) * (1. - zonhoek.rgb * zonhoek.a * z);
-          float g = dot(c, vec3(.3, .59, .11)); c = mix(vec3(g), c, verz); c = (c - .5) * contrast + .5; c *= tint;
-          gl_FragColor = vec4(clamp(c, 0., 1.), 1.);
-        }` });
+      fragmentShader: FRAG });
     this.ps = new THREE.Scene(); this.pc = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1); this.ps.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), this.pass));
   }
   licht(k) {
-    const l = k.thema.licht || {}, s = k.scene; s.environment = this.env; s.environmentIntensity = l.omgeving ?? .45; const cx = (KADER.x0 + KADER.b / 2) / E, cz = (KADER.y0 + KADER.h / 2) / E / SIN, ri = new THREE.Vector3(...(l.richting ?? [-.62, .95, .5])).normalize();
-    const zon = new THREE.DirectionalLight(l.zon ?? 0xfff0d2, l.sterkte ?? 2.7); zon.position.set(cx, 0, cz).addScaledVector(ri, 80); zon.target.position.set(cx, 0, cz); zon.castShadow = true; zon.shadow.mapSize.set(6144, 6144); Object.assign(zon.shadow.camera, { left: -48, right: 48, top: 48, bottom: -48, near: 5, far: 170 }); zon.shadow.bias = -.0009; zon.shadow.normalBias = .06; zon.shadow.radius = l.zacht ?? 2.4;
+    const rein = (k.thema.fijn || {}).kleurruimte ?? .34, tem = (h, grens = rein) => { const c = new THREE.Color(h), hi = Math.max(c.r, c.g, c.b), lo = Math.min(c.r, c.g, c.b), v = hi ? (hi - lo) / hi : 0; if (v <= grens) return c; const t = grens / v, m = hi; return c.lerp(new THREE.Color(m, m, m), 1 - t).multiplyScalar(1 - (1 - t) * .12); };      // gekleurd licht wel, maar niet zo sterk dat gras, dak en water hun eigen kleur verliezen
+    const l = { ...(k.thema.licht || {}) }, s = k.scene; for (const n of ['zon', 'vul', 'rand', 'lucht', 'bodem']) if (l[n] != null) l[n] = tem(l[n], n === 'zon' ? rein + .16 : n === 'bodem' ? .6 : rein + .1); s.environmentIntensity = l.omgeving ?? .45; const cx = (KADER.x0 + KADER.b / 2) / E, cz = (KADER.y0 + KADER.h / 2) / E / SIN, ri = new THREE.Vector3(...(l.richting ?? [-.62, .95, .5])).normalize();
+    if (this.env) this.env.dispose(); const F = k.thema.fijn || {}, hm = F.hemel ?? 1; s.environment = this.env = hemel(this.renderer, l, ri); this.fijn = F;
+    const zon = this.zon = new THREE.DirectionalLight(l.zon ?? 0xfff0d2, l.sterkte ?? 2.7); zon.position.set(cx, 0, cz).addScaledVector(ri, 80); zon.target.position.set(cx, 0, cz); zon.castShadow = true; zon.shadow.mapSize.set(6144, 6144); Object.assign(zon.shadow.camera, { left: -48, right: 48, top: 48, bottom: -48, near: 5, far: 170 }); zon.shadow.bias = -.0009; zon.shadow.normalBias = .06; zon.shadow.radius = l.zacht ?? 2.4;
     const vul = new THREE.DirectionalLight(l.vul ?? 0x9db8ff, l.vulSterkte ?? .55); vul.position.set(cx + 60, 30, cz + 40); vul.target.position.set(cx, 0, cz); const rand = new THREE.DirectionalLight(l.rand ?? 0xd6e4ff, l.randSterkte ?? .9); rand.position.set(cx + 40, 50, cz - 60); rand.target.position.set(cx, 0, cz);
     s.add(zon, zon.target, vul, vul.target, rand, rand.target, new THREE.HemisphereLight(l.lucht ?? 0xdcebff, l.bodem ?? 0x6a7a4a, l.hemel ?? 1.05));
-    const n = k.thema.nabewerking || {}, u = this.pass.uniforms; u.lijn.value = Math.min(1, (n.lijn ?? .55) * 1.3); u.ao.value = n.ao ?? .7; if (n.aoKleur) u.aoKleur.value.set(...n.aoKleur); else u.aoKleur.value.set(.2, .22, .36); const m = n.mist ?? [.85, .93, 1, .16]; u.mist.value.set(...m); u.verz.value = n.verzadiging ?? 1.1; u.contrast.value = n.contrast ?? 1.05; u.tint.value.set(...(n.tint ?? [1, 1, 1])); u.zonhoek.value.set(...(n.zon ?? [1, .9, .66, .28]));
+    const n = k.thema.nabewerking || {}, u = this.pass.uniforms; u.zonkl.value.set(l.zon ?? 0xfff0d2).convertLinearToSRGB(); u.bundel.value = F.bundel ?? 1; u.film.value = F.film ?? 1; u.ver.value = F.ver ?? 1; ZON.kl.value.set(l.zon ?? 0xfff0d2); ZON.ri.value.copy(ri).transformDirection(this.cam.matrixWorldInverse); u.lijn.value = Math.min(1, (n.lijn ?? .55) * 1.3); u.ao.value = n.ao ?? .7; if (n.aoKleur) u.aoKleur.value.set(...n.aoKleur); else u.aoKleur.value.set(.2, .22, .36); const flets = (q, g) => { const hi = Math.max(q[0], q[1], q[2]), lo = Math.min(q[0], q[1], q[2]), v = hi ? (hi - lo) / hi : 0, t = v > g ? g / v : 1; return [hi + (q[0] - hi) * t, hi + (q[1] - hi) * t, hi + (q[2] - hi) * t, q[3]]; }; const m = flets(n.mist ?? [.85, .93, 1, .16], .3); m[3] *= .85; u.mist.value.set(...m); u.verz.value = n.verzadiging ?? 1.1; u.contrast.value = n.contrast ?? 1.05; u.tint.value.set(...(n.tint ? n.tint.map(v => 1 + (v - 1) * .5) : [1, 1, 1])); u.zonhoek.value.set(...flets(n.zon ?? [1, .9, .66, .28], .42));
   }
   /** het bewegingsmasker, zelfde beeld als de plaat: rood = hoe ver dit punt meezwaait, groen = eigen maat per plant, blauw = water of lava */
   masker(k) {
@@ -200,7 +187,8 @@ export class Plaat {
   }
   render(k) {
     const r = this.renderer; k.scene.updateMatrixWorld(true); const q = new THREE.Quaternion(); k.scene.traverse(o => { if (o.userData.bord) { o.parent.getWorldQuaternion(q); o.quaternion.copy(q.invert().multiply(this.cam.quaternion)); } });
-    r.setRenderTarget(this.doel); r.setClearColor(k.thema.leeg ?? 0x203040, 1); r.clear(); this.cam.layers.set(0); r.render(k.scene, this.cam); r.autoClear = false; this.cam.layers.set(FX); const bg = k.scene.environment; r.render(k.scene, this.cam); r.autoClear = true; r.setRenderTarget(null); r.render(this.ps, this.pc);
+    doorschijn(k.scene, this.fijn.doorschijn ?? 1); spiegel(this, k, this.fijn.spiegel ?? 1);
+    r.setRenderTarget(this.doel); r.setClearColor(k.thema.leeg ?? 0x203040, 1); r.clear(); this.cam.layers.set(0); r.render(k.scene, this.cam); r.autoClear = false; this.cam.layers.set(FX); const bg = k.scene.environment; r.render(k.scene, this.cam); r.autoClear = true; r.setRenderTarget(null); this.pass.uniforms.tS.value = this.zon.shadow.map.texture; this.pass.uniforms.zM.value.copy(this.zon.shadow.matrix); r.render(this.ps, this.pc);
   }
 }
 /** de hele kaart: volgorde grond, water, bouwplekken, bruggen, in- en uitgangen, blikvangers, dan de aankleding */

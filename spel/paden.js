@@ -340,7 +340,7 @@ function openPaden(L, n, aantal) { const uit = []; for (let i = 0; i < aantal; i
 function metPaden(L, P) {
   L.paden = P.paden; L.plekken = P.plekken; L.openingen = P.openingen || []; if (P.plekkenXY) L.plekkenXY = P.plekkenXY;
   L.wereld = Object.assign({}, L.wereld); if (P.rivier) L.wereld.rivier = P.rivier; if (P.vulkaan) L.wereld.vulkaan = P.vulkaan;
-  for (const v of ['rivieren', 'meren', 'zeevlak']) if (P[v]) L.wereld[v] = P[v];
+  for (const v of ['rivieren', 'meren', 'zeevlak']) if (P[v]) L.wereld[v] = P[v]; L.lava = L.thema === 'vuur' && !P.koel; L.wolk = !!P.wolk; if (P.leven) L.leven = P.leven; if (P.bijzonder) L.bijzonder = P.bijzonder;
   return L;
 }
 
@@ -357,6 +357,7 @@ function plekVrij(paden, nat, x, y) {
 }
 const PLEKKENMEER = 1.6, NAUW = 62;      // na de hoofdplekken komen er nog zoveel bij, om de blikvangers heen
 function maakPlekken(paden, aantal, nat, L, w) {
+  if (L && L.bijzonder) { const n0 = nat, b = L.bijzonder; nat = (x, y, m) => n0(x, y, m) || Math.hypot(x - b.x, (y - b.y) * 1.15) < 66 || Math.abs(x - b.x) < 44 && y < b.y && y > b.y - 60; }      // rond een bijzondere toren komt geen gewone bouwplaats
   const uit = [], ver = (x, y) => uit.every(q => (q.x - x) ** 2 + (q.y - y) ** 2 >= PLEKAFSTAND * PLEKAFSTAND);
   const neem = (x, y) => uit.push({ x: Math.round(x), y: Math.round(y), toren: null, eig: 0, nr: 0 });
   for (const [x, y] of (L && L.plekkenXY) || []) if (uit.length < aantal && ver(x, y)) neem(x, y);
