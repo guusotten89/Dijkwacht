@@ -250,7 +250,7 @@ const PRESTATIES = [
   { id: 'haast', naam: 'Ongeduldig', wat: 'Roep 25 keer een wave eerder op', kr: 40, stand: () => [S.tel.vroeg, 25] },
   { id: 'bouwmeester', naam: 'Bouwmeester', wat: 'Bouw alle acht specialisaties een keer', kr: 80, stand: () => [bits(S.tel.spec & 255), 8] },
   { id: 'speurder', naam: 'Speurneus', wat: 'Vind 10 geheimen', kr: 60, stand: () => [Object.keys(S.eieren).length, 10] },
-  { id: 'kenner', naam: 'Kenner van het kwaad', wat: 'Vul het hele Vijandenboek', kr: 80, stand: () => [Object.keys(S.gezien).length, Object.keys(VIJ).length] },
+  { id: 'kenner', naam: 'Kenner van het kwaad', wat: 'Vul het hele Vijandenboek', kr: 80, stand: () => { const l = boekTypes(); return [l.filter(t => S.gezien[t]).length, l.length]; } },
   { id: 'uitdager', naam: 'Uitdager', wat: 'Haal 8 uitdagingen', kr: 80, stand: () => [S.uitd.filter(Boolean).length, 8] },
   { id: 'uitd24', naam: 'Meester van de dijk', wat: 'Haal alle 50 uitdagingen', kr: 250, stand: () => [S.uitd.filter(Boolean).length, AANTAL_LEVELS] }
 ];
@@ -272,7 +272,7 @@ const SLEUTEL = 'dijkwacht-save-v1';
 const HELDVOLGORDE = ['wolter', 'ylva', 'morrin'];      // de helden zelf staan in helden.js
 function nieuwSave() {
   return { v: 1, kronen: 0, up: {}, sterren: new Array(AANTAL_LEVELS).fill(0), kisten: { hout: 0, zilver: 0, goud: 0 }, bestSnel: 0, bestCoop: 0, geluid: true, muziek: true, eieren: {}, helden: {}, held: HELDVOLGORDE[0],
-    gezien: {}, uitleg: 0, spreuk: SPREUKVOLGORDE[0], graad: 1, uitd: new Array(AANTAL_LEVELS).fill(0), prestaties: {}, vrij: {}, tel: { dood: 0, vroeg: 0, spec: 0 }, t: 0 };
+    gezien: {}, uitleg: 0, spreuk: SPREUKVOLGORDE[0], graad: 1, uitd: new Array(AANTAL_LEVELS).fill(0), prestaties: {}, vrij: {}, tel: { dood: 0, vroeg: 0, spec: 0 }, sporen: {}, tas: {}, t: 0 };      // sporen en tas: de zestig geheimen (geheimen.js)
 }
 /* Velden van latere datum (gezien, uitleg, spreuk, uitd, prestaties, tel en de heldsporen in up) ontbreken in oude saves; schoonSave vult ze aan. */
 function schoonSave(d) {
@@ -285,7 +285,9 @@ function schoonSave(d) {
   if (Array.isArray(d.sterren)) s.sterren = s.sterren.map((_, i) => getal(d.sterren[i], 3));
   for (const k of Object.keys(s.kisten)) s.kisten[k] = getal(d.kisten && d.kisten[k], 9999);
   s.bestSnel = getal(d.bestSnel, 1e6); s.bestCoop = getal(d.bestCoop, 1e6);
-  for (const e of EIEREN) if (d.eieren && d.eieren[e.id]) s.eieren[e.id] = 1;
+  for (const e of EIEREN.concat(typeof GEHEIMEN !== 'undefined' ? GEHEIMEN : [])) if (d.eieren && d.eieren[e.id]) s.eieren[e.id] = 1;
+  if (d.sporen && typeof d.sporen === 'object') for (const k of Object.keys(d.sporen).slice(0, 240)) if (/^[a-z0-9-]{1,24}$/.test(k)) { const v = getal(d.sporen[k], 65535); if (v) s.sporen[k] = v; }
+  for (const v of ['sleutel', 'zaadje', 'kaas', 'ei']) if (d.tas && d.tas[v]) s.tas[v] = 1;
   for (const id of HELDVOLGORDE) { const xp = getal(d.helden && d.helden[id], 1e7); if (xp) s.helden[id] = xp; }
   if (HELDVOLGORDE.includes(d.held)) s.held = d.held;
   for (const id of HELDVOLGORDE) for (const sp of HELDSPOREN) { const k = heldSpoorId(id, sp.id), l = getal(d.up && d.up[k], HELDSTAPPEN); if (l) s.up[k] = l; }

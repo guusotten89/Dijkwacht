@@ -83,7 +83,7 @@ function vulLandschap(w, paden, plekken) {
   const natBij = (x, y) => { for (const m of [22, 40, 60]) if (w.nat(x, y, m)) return 70 - m; return 0; };
 
   /* geheimen eerst: die moeten er altijd zijn */
-  { const q = zoek(15, 22); if (q) { const p = reserveer(q, q.r); w.kabouter = { x: p.x, y: p.y, t: 7 + r() * 7, zicht: 0, weg: false, struik: T.struik }; } }
+  { const q = zoek(15, 22); if (q) { const p = reserveer(q, q.r); w.kabPlek = p; const t = 7 + r() * 7; if (L.eindeloos) w.kabouter = { x: p.x, y: p.y, t, zicht: 0, weg: false, struik: T.struik }; } }      // de kabouter zelf zit alleen nog op de Koningsbrug; in de levels staat hier een gewone struik (geheimen.js)
   if (T.geheim.includes('trol')) { const q = zoek(34, 46); if (q) { const p = reserveer(q, q.r); w.trol = { x: p.x, y: p.y, staat: 'slaap', tikken: 0, t: 0, cd: 0 }; } }
   if (T.geheim.includes('kanon')) { const q = zoek(32, 34); if (q) { const p = reserveer(q, q.r); w.kanon = { x: p.x, y: p.y, cd: 0, hoek: r() < .5 ? -.5 : 3.6, flits: 0, schot: -9 }; } }
   if (T.geheim.includes('kikker')) { const q = zoek(22, 12, { bij: natBij }); if (q) { const p = reserveer(q, q.r); w.kikker = { x: p.x, y: p.y, vx: p.x, vy: p.y, tikken: 0, prins: false, sprong: 0, kijk: 1 }; for (let i = 0; i < 6; i++) { const a = i / 6 * TAU + r(), l = q.r * (i % 2 ? .85 : .45); w.oevers.push({ x: p.x + Math.cos(a) * l, y: p.y + Math.sin(a) * l * .7 }); } } }
@@ -153,8 +153,8 @@ function maakVaarwegen(w, P, r) {
 }
 function stapVaart(b, dt) {
   const len = b.route.len, voor = b.afst; b.afst += b.v * b.heen * dt;
-  if (b.rond) { if (b.afst >= len) { b.afst -= len; b.kist = true; } }
-  else if (b.afst >= len || b.afst <= 0) { b.afst = klem(b.afst, 0, len); b.heen *= -1; b.kist = true; }
+  if (b.rond) { if (b.afst >= len) { b.afst -= len; if (b.kist) b.leeg = 0; b.kist = true; } }
+  else if (b.afst >= len || b.afst <= 0) { b.afst = klem(b.afst, 0, len); b.heen *= -1; if (b.kist) b.leeg = 0; b.kist = true; }
   const q = puntOpPad(b.route, b.afst); b.x = q.x; b.y = q.y; const k = Math.min(1, dt * 1.6), dx = q.dx * b.heen, dy = q.dy * b.heen; b.dx += (dx - b.dx) * k; b.dy += (dy - b.dy) * k;
 }
 /* welke kant van een boot zien we: opzij, van voren of van achteren */
@@ -308,8 +308,8 @@ function tikDier(w, x, y) {
   if (!best) { const v = w.trek; if (v && !v.weg) for (let i = 0; i < v.n; i++) { const q = trekPlek(v, i, G.tijd); if (Math.hypot(q.x - x, q.y - y) < 18) { v.weg = .01; const D = DIER[v.s]; zegIets(q.x, q.y - 16, D.zeg[0]); piep(...D.toon); return true; } } return false; }
   const b = best, D = DIER[b.s], q = dierPlek(b, G.tijd); b.tikken++; piep(...D.toon);
   if (D.zeg) zegIets(q.x, q.y - q.z - D.h - 8, D.zeg[b.tikken % D.zeg.length]);
-  if (b.s === 'schaap') { b.hup = 1; if (b.tikken >= 7 && !b.goud) { b.goud = true; geefGoud(40); zegIets(b.x, b.y - 40, '+40', '#ffd24a'); muntjes(b.x, b.y - 12, 10); stof(b.x, b.y - 8, '#ffe27a', 14); geheim('schaap'); } return true; }
-  if (b.s === 'kraai') { for (const o of w.beesten) if (o.s === 'kraai') schrik(o, x, y); geheim('kraai'); return true; }
+  if (b.s === 'schaap') { b.hup = 1; b.snelT = (b.snelT || []).concat(G.tijd).slice(-7); if (b.snelT.length > 6 && G.tijd - b.snelT[0] <= 6 && !b.goud) { b.goud = true; geefGoud(40); zegIets(b.x, b.y - 40, '+40', '#ffd24a'); muntjes(b.x, b.y - 12, 10); stof(b.x, b.y - 8, '#ffe27a', 14); geheim('schaap'); } return true; }
+  if (b.s === 'kraai') { schrik(b, x, y); if (w.beesten.every(o => o.s !== 'kraai' || o.vlucht > 0)) geheim('kraai'); return true; }      // pas een vondst als ze allemaal tegelijk vliegen
   if (b.s === 'duif' || b.s === 'kip') { for (const o of w.beesten) if (o.s === b.s) schrik(o, x, y); if (b.s === 'kip') for (let i = 0; i < 4; i++) G.deeltjes.push({ x: b.x + rnd(-5, 5), y: b.y - 6, vx: rnd(-18, 18), vy: rnd(-46, -20), r: 1.8, kleur: '#f3dcc0', leven: rnd(.4, .7), max: .7 }); return true; }
   if (D.blij) { b.blij = G.tijd; for (let i = 0; i < 6; i++) G.deeltjes.push({ soort: 'plons', x: b.x + rnd(-14, 14), y: b.y, vx: rnd(-26, 26), vy: rnd(-80, -40), r: 1.7, kleur: '#d6f0ff', leven: rnd(.4, .6), max: .6 }); return true; }
   if (D.vlieg) { b.hup = 1; hartjes(q.x, q.y - q.z, b.s === 'vleermuis' ? '#ff9a4a' : '#ffe27a', 6); return true; }
@@ -337,14 +337,14 @@ function beeldKikker(g, k, t) {
 }
 function beeldKabouter(g, k, t) {
   const S = 'struik-' + (k.struik || 'groen'); if (!spriteBeeld('leven-' + S) || !spriteBeeld('leven-kabouter')) return false;
-  const op = !k.weg && k.zicht > 0 ? Math.min(1, (4 - k.zicht) * 3.2, k.zicht * 3.2) : 0, net = !k.weg && (k.zicht > 3.55 || k.zicht > 0 && k.zicht < .35), straks = !k.weg && k.zicht <= 0 && k.t < 1.2;
+  const op = !k.weg && k.zicht > 0 ? Math.min(1, (2 - k.zicht) * 4, k.zicht * 4) : 0, net = !k.weg && (k.zicht > 1.7 || k.zicht > 0 && k.zicht < .3), straks = false;
   grondschaduw(g, k.x + 1, k.y + 2, 13, 5);
   if (op > 0) { const uit = 1 - (1 - op) ** 2; g.save(); g.beginPath(); g.rect(k.x - 30, k.y - 70, 60, 64); g.clip(); leefBeeld(g, 'kabouter', 'rust', t, k.x + 1, k.y + 1 + (1 - uit) * 30, 1, 1.12); g.restore(); }
   leefBeeld(g, S, net || straks ? 'schud' : 'rust', net || straks ? (t * 1.2) % .36 : 0, k.x, k.y + 3, 1); return true;
 }
 function beeldVis(g, v, lava) {
   const f = klem(v.t / 1.1, 0, .999), naam = lava ? 'vuurvis' : 'vis'; if (!spriteBeeld('leven-' + naam)) return false; if (v.gepakt) return true;
-  const hoog = Math.sin(f * Math.PI) * 27, kant = v.x % 2 < 1 ? 1 : -1; g.save(); g.beginPath(); g.rect(v.x - 40, v.y - 70, 80, 71.5); g.clip(); leefBeeld(g, naam, 'rust', f * spriteDuur('leven-' + naam, 'rust'), v.x + kant * (f - .5) * 22, v.y - hoog + 6, kant, 1.25); g.restore(); return true;
+  const hoog = Math.sin(f * Math.PI) * 27, kant = v.x % 2 < 1 ? 1 : -1; g.save(); g.beginPath(); g.rect(v.x - 40, v.y - 70, 80, 71.5); g.clip(); leefBeeld(g, naam, 'rust', f * spriteDuur('leven-' + naam, 'rust'), v.x + kant * (f - .5) * 22, v.y - hoog + 6, kant, 1.25); if (v.goud) { gloedOp(g, '#ffd24a', v.x + kant * (f - .5) * 22, v.y - hoog - 2, 17, .75); for (const [dx, dy] of [[-9, -6], [8, 2], [2, -12]]) ster(g, v.x + kant * (f - .5) * 22 + dx, v.y - hoog + dy, 5 * Math.abs(Math.sin(f * 9 + dx)), '#fff6c0'); } g.restore(); return true;
 }
 
 /* ---------- blikvangers uit de plaat waar iets gebeurt als je erop tikt ---------- */
@@ -372,7 +372,7 @@ function windvlaag(m) {      // tik op de molen: een windvlaag met blaadjes trek
 
 /* ---------- de lagen die wereld.js aanroept als L.thema er is ---------- */
 function stapLandschap(w, dt) {
-  stapDieren(w, dt); stapSfeer(w, dt, G.tijd); stapTrek(w, dt);
+  stapDieren(w, dt); stapSfeer(w, dt, G.tijd); stapTrek(w, dt); if (typeof stapGeheimen === 'function') stapGeheimen(w, dt);
   if (w.molen && w.molen.wind > 0) w.molen.wind -= dt;
 }
 function tekenLandschapOnder(g, w, t) {
@@ -380,10 +380,12 @@ function tekenLandschapOnder(g, w, t) {
   tekenGlinster(g, w, t);
   if (w.vis) { const f = w.vis.t / 1.1; g.globalAlpha = .7 * (1 - f); g.strokeStyle = w.L.thema === 'vuur' ? '#ffe27a' : '#fff'; g.lineWidth = 1.6; ell(g, w.vis.x, w.vis.y, 5 + f * 16, 2 + f * 6); g.stroke(); g.globalAlpha = 1; }
   tekenOpeningenOnder(g, w, t);
+  if (typeof geheimOnder === 'function') geheimOnder(g, w);
   if (w.wolken.length) { const c = wolkBeeld('schaduw'); g.globalAlpha = .3; for (const q of w.wolken) g.drawImage(c, q.x - q.b * .5, q.y - q.b * .25, q.b, q.b * .5); g.globalAlpha = 1; }
   tekenTrek(g, w, t, true);
 }
 function landschapObjecten(g, w, t, uit) {
+  if (typeof geheimObjecten === 'function') geheimObjecten(g, w, t, uit);
   for (const b of w.beesten) { const D = DIER[b.s]; uit.push({ y: b.y + (b.vlucht > 0 || D.vlieg ? 34 : 0), f: () => tekenDier(g, b, t) }); }
   for (const b of w.boten) uit.push({ y: b.y, f: () => tekenVaart(g, b, t) });
   if (w.vis) uit.push({ y: w.vis.y, f: () => beeldVis(g, w.vis || { t: 2, gepakt: true }, w.L.thema === 'vuur') });
@@ -396,5 +398,5 @@ function tekenLandschapBoven(g, w, t) {
     if (v.gloed > 0) for (let i = 0; i < 9; i++) { const f = (t * 1.1 + i / 9) % 1, a = -1.57 + Math.sin(i * 7.3) * .75, l = v.r * (.4 + .5 * ((i * 37) % 10) / 10); const x = v.x + Math.cos(a) * l * f * 1.3, y = v.top + Math.sin(a) * l * 1.5 * f + 95 * f * f; g.globalAlpha = Math.min(1, v.gloed) * (1 - f * .6); gloedOp(g, '#ff8a2a', x, y, 9, .7); g.fillStyle = '#ffe27a'; ell(g, x, y, 3.2 - f * 1.6, 3.2 - f * 1.6); g.fill(); } g.globalAlpha = 1;
   }
   if (w.mistbank && typeof document !== 'undefined') { const c = wolkBeeld('mist'); for (let i = 0; i < 5; i++) { const B = 460 + (i % 3) * 90, x = ((i * 310 + t * (7 + i * 2)) % (KADER.b + B * 2)) + KADER.x0 - B, y = 40 + i * 112; g.globalAlpha = w.mistbank * .18; g.drawImage(c, x, y - 70, B, 150); } g.globalAlpha = 1; }
-  tekenSfeer(g, w, t); tekenTrek(g, w, t, false);
+  tekenSfeer(g, w, t); tekenTrek(g, w, t, false); if (typeof geheimBoven === 'function') geheimBoven(g, w);
 }

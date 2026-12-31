@@ -36,7 +36,7 @@ function monsterTempo(e, dt) {
   if (e.weggedoken && !d.onzichtbaar) return v;
   if (e.klok <= 0) {
     e.klok = .35;
-    if (d.spuug && (e.spuugIn || 0) < G.tijd) { const s = grondDoel(e, 118); if (s) { e.spuugIn = G.tijd + 2.1; e.daadT = G.tijd; G.projectielen.push({ soort: 'spuug', x: e.x, y: e.y - d.r * 1.6, doel: s, snel: 250, van: e, kleur: d.spuug }); } }
+    if (d.spuug && (e.spuugIn || 0) < G.tijd) { const s = grondDoel(e, 118); if (s) { e.spuugIn = G.tijd + 2.1; e.daadT = G.tijd; G.projectielen.push({ soort: 'spuug', x: e.x, y: e.y - d.r * 1.6, doel: s, snel: d.schot === 'kogel' ? 420 : d.schot ? 300 : 250, van: e, kleur: d.spuug, schot: d.schot }); } }
     if ((d.verdoof || d.bevries) && (e.toverIn || G.tijd + 1.2) < G.tijd) { const t = naasteToren(e, 125, q => !(q.stil > 0) && (q.stilVrij || 0) < G.tijd); if (t) { e.toverIn = G.tijd + 8.5; e.daadT = G.tijd; t.stil = d.verdoof ? 2.4 : 3.4; t.stilSoort = d.verdoof ? 'slaap' : 'ijs'; t.stilVrij = G.tijd + 9; straal(e.x, e.y - d.r * 2, t.plek.x, t.plek.y - 34, d.verdoof ? '#ffd76a' : '#bfeaff'); stof(t.plek.x, t.plek.y - 26, d.verdoof ? '#ffe9a0' : '#dff6ff', 10); piepSoms('stil', 700, .2, 'triangle', .04, 240); } else e.toverIn = G.tijd + .7; }
     if ((d.verdoof || d.bevries) && !e.toverIn) e.toverIn = G.tijd + 2.5;
     if (d.trek && (e.trekIn || 0) < G.tijd) { const s = grondDoel(e, 96); if (s && s !== G.held && !s.bond && !(s.mars)) { e.trekIn = G.tijd + 9; e.daadT = G.tijd; s.hp = 0; s.dood = true; if (s.doel) { s.doel.blok = null; s.doel = null; } s.terug = s.terugtijd || 10; straal(e.x, e.y - d.r, s.x, s.y - 8, '#b48aff'); stof(s.x, s.y - 8, '#cdb6ff', 10); } }

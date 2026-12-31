@@ -802,8 +802,8 @@ function tekenLichtval(g, w, r) {
 function geheim(id) {
   const e = EIEREN.find(x => x.id === id); if (!e) return;
   if (S.eieren[id]) return;
-  S.eieren[id] = 1; S.kronen += 15; bewaar();
-  meld('Geheim gevonden: ' + e.naam + ' (+15 kronen)', 4.5); piep(784, .12, 'triangle', .06); setTimeout(() => piep(1175, .3, 'triangle', .06), 120);
+  S.eieren[id] = 1; S.kronen += 15; bewaar(); if (typeof gehNaOud === 'function') gehNaOud(id);
+  meld('Oude bekende: ' + e.naam + ' (+15 kronen)', 3.5); piep(784, .12, 'triangle', .06); setTimeout(() => piep(1175, .3, 'triangle', .06), 120);
 }
 function zegIets(x, y, txt, kleur) { G.teksten.push({ x, y, txt, kleur: kleur || '#fff', leven: 1.1 }); }
 
@@ -824,9 +824,9 @@ function stapWereld(w, dt) {
     d.loopt = l > 1.5; if (d.loopt) { d.x += dx / l * 11 * dt; d.y += dy / l * 11 * dt; d.kijk = dx >= 0 ? 1 : -1; }
   }
   if (w.kikker) { const k = w.kikker; if (k.sprong > 0) { k.sprong -= dt * 2.2; const f = 1 - Math.max(0, k.sprong); k.x = k.vx + (k.nx - k.vx) * f; k.y = k.vy + (k.ny - k.vy) * f; if (k.sprong <= 0) { k.vx = k.nx; k.vy = k.ny; } } }
-  if (w.kabouter && !w.kabouter.weg) { const k = w.kabouter; k.t -= dt; if (k.zicht > 0) { k.zicht -= dt; if (k.zicht <= 0) k.t = 16 + Math.random() * 16; } else if (k.t <= 0) k.zicht = 4; }
+  if (w.kabouter && !w.kabouter.weg) { const k = w.kabouter; if (k.zicht > 0) { k.zicht -= dt; if (k.zicht <= 0) k.weg = true; } else if (G.wave >= 10 && (k.t -= dt) <= 0) k.zicht = 2; }      // Koningsbrug: vanaf wave 10, een keer per spel, twee tellen
   if (w.molen) { w.molen.hoek += w.molen.snel * dt; if (w.molen.snel > .5) w.molen.snel = Math.max(.5, w.molen.snel - dt * 1.4); }
-  if (w.kanon) { const k = w.kanon; if (k.cd > 0) k.cd -= dt; if (k.flits > 0) k.flits -= dt * 3; }
+  if (w.kanon) { const k = w.kanon; if (k.cd > 0) k.cd -= dt; if (k.flits > 0) k.flits -= dt * 3; const b = k.bom; if (b && b.t + dt * 1.5 >= b.duur) { k.bom = null; if (G.vijanden.filter(e => !e.dood && !(e.rust > 0) && Math.hypot(e.x - b.tx, e.y - b.ty) <= b.straal + e.d.r * .5).length >= 3) geheim('kanon'); } }
   if (w.vulkaan) { const v = w.vulkaan; if (v.cd > 0) v.cd -= dt; if (v.gloed > 0) v.gloed -= dt; }
   if (w.trol) {
     const tr = w.trol; tr.t += dt;
@@ -846,7 +846,7 @@ function stapWereld(w, dt) {
     else if (w.cfg.zee) { x = rnd(220, 760); y = rnd(504, 530); ok = true; }
     else if (w.rivier) { const q = w.rivier.pts[ri(4, w.rivier.pts.length - 5)]; x = q.x; y = q.y; ok = y > 70 && y < H - 30; }
     else if (w.poelen.length) { const p = w.poelen[ri(0, w.poelen.length - 1)]; x = p.x + rnd(-10, 10); y = p.y; ok = true; }
-    if (ok) w.vis = { x, y, t: 0, gepakt: false };
+    if (ok) w.vis = { x, y, t: 0, gepakt: false, goud: Math.random() < 1 / 12 };
   }
   if (w.L.thema) return;      // vogels, wolken en zwevende deeltjes van de gerenderde landschappen staan in leven.js
   w.vogelIn -= dt;
@@ -864,14 +864,15 @@ function stapWereld(w, dt) {
 }
 
 function tikWereld(w, x, y) {
+  if (typeof geheimTik === 'function' && geheimTik(x, y)) return true;
   const bij = (o, m, dy) => o && Math.hypot(o.x - x, o.y + (dy || 0) - y) <= m;
   if (w.kabouter && !w.kabouter.weg && w.kabouter.zicht > 0 && bij(w.kabouter, 22, -12)) {
     w.kabouter.weg = true; geefGoud(25); zegIets(w.kabouter.x, w.kabouter.y - 30, '+25', '#ffd24a'); muntjes(w.kabouter.x, w.kabouter.y - 14, 8); stof(w.kabouter.x, w.kabouter.y - 12, '#ffe27a', 10); geheim(G.modus === 'veldtocht' ? 'kabR' + (G.L.thema ? THEMAVOLGORDE.indexOf(G.L.thema) : G.L.regio) : 'kabE'); return true;
   }
-  if (w.vis && !w.vis.gepakt && bij(w.vis, 24, -14)) { w.vis.gepakt = true; geefGoud(5); muntjes(w.vis.x, w.vis.y - 14, 3); for (let i = 0; i < 7; i++) G.deeltjes.push({ soort: 'plons', x: w.vis.x + rnd(-5, 5), y: w.vis.y, vx: rnd(-30, 30), vy: rnd(-95, -50), r: 1.8, kleur: w.L.palet === 'as' ? '#ffb03a' : '#d6f0ff', leven: rnd(.4, .6), max: .6 }); zegIets(w.vis.x, w.vis.y - 26, '+5', '#ffd24a'); geheim('vis'); return true; }
+  if (w.vis && !w.vis.gepakt && bij(w.vis, 24, -14)) { w.vis.gepakt = true; geefGoud(5); muntjes(w.vis.x, w.vis.y - 14, 3); for (let i = 0; i < 7; i++) G.deeltjes.push({ soort: 'plons', x: w.vis.x + rnd(-5, 5), y: w.vis.y, vx: rnd(-30, 30), vy: rnd(-95, -50), r: 1.8, kleur: w.L.palet === 'as' ? '#ffb03a' : '#d6f0ff', leven: rnd(.4, .6), max: .6 }); zegIets(w.vis.x, w.vis.y - 26, '+5', '#ffd24a'); if (w.vis.goud) geheim('vis'); return true; }
   if (w.kikker && bij(w.kikker, 18, -4)) {
     const k = w.kikker, o = w.oevers[ri(0, w.oevers.length - 1)];
-    if (k.sprong <= 0) { k.nx = o.x; k.ny = o.y; k.sprong = 1; k.tikken++; piep(300, .1, 'sine', .05, 600); }
+    if (k.sprong <= 0) { k.nx = o.x; k.ny = o.y; k.sprong = 1; if (G.tijd - (k.tikT ?? -9) > 2) k.tikken = 0; k.tikT = G.tijd; k.tikken++; piep(300, .1, 'sine', .05, 600); }
     if (k.tikken >= 5 && !k.prins) { k.prins = true; G.levens = Math.min(G.maxLevens + 1, G.levens + 1); zegIets(k.x, k.y - 22, '+1 leven', '#ff9aa8'); geheim('kikker'); }
     return true;
   }
@@ -885,7 +886,7 @@ function tikWereld(w, x, y) {
     const tr = w.trol;
     if (tr.staat === 'slaap') {
       tr.tikken++; zegIets(tr.x + 14, tr.y - 50, ['Hmm?', 'Grmbl...', 'WAT?!'][Math.min(2, tr.tikken - 1)]); piep(110, .2, 'sawtooth', .05, 80);
-      if (tr.tikken >= 3) { tr.staat = 'stamp'; tr.t = 0; tr.geraakt = false; geheim('trol'); }
+      if (tr.tikken >= 3) { tr.staat = 'stamp'; tr.t = 0; tr.geraakt = false; if (G.vijanden.filter(e => !e.dood && Math.hypot(e.x - tr.x, e.y - tr.y) < 118).length >= 5) geheim('trol'); }
     } else if (tr.staat === 'moe') zegIets(tr.x + 14, tr.y - 50, 'Even rusten (' + Math.ceil(tr.cd) + ' s)');
     return true;
   }
@@ -895,10 +896,10 @@ function tikWereld(w, x, y) {
     const doelen = G.vijanden.filter(e => !e.dood).sort((a, b) => (a.pad.len - a.afst) - (b.pad.len - b.afst)), d = doelen[0];
     let tx, ty; if (d) { tx = d.x; ty = d.y; } else { const q = puntOpPad(G.paden[0], G.paden[0].len * .5); tx = q.x; ty = q.y; }
     k.hoek = Math.atan2(ty - k.y, tx - k.x); k.flits = 1; k.cd = 40; k.schot = G.tijd;
-    G.projectielen.push({ soort: 'bom', sx: k.x + Math.cos(k.hoek) * 22, sy: k.y - 16, tx, ty, t: 0, duur: 1, straal: 62, lo: 50 + 9 * G.wave, hi: 70 + 11 * G.wave, m: 1, brand: 0 });
-    stof(k.x + Math.cos(k.hoek) * 24, k.y - 26, '#d9d2c8', 10); piep(120, .3, 'square', .08, 50); geheim('kanon'); return true;
+    k.bom = { soort: 'bom', sx: k.x + Math.cos(k.hoek) * 22, sy: k.y - 16, tx, ty, t: 0, duur: 1, straal: 62, lo: 50 + 9 * G.wave, hi: 70 + 11 * G.wave, m: 1, brand: 0 }; G.projectielen.push(k.bom);
+    stof(k.x + Math.cos(k.hoek) * 24, k.y - 26, '#d9d2c8', 10); piep(120, .3, 'square', .08, 50); return true;
   }
-  if (w.molen && (w.molen.plaat ? Math.abs(w.molen.x - x) < w.molen.r * .6 && y < w.molen.y + 14 && y > w.molen.y - w.molen.r * 1.7 : bij(w.molen, 30, -30))) { if (w.molen.plaat) windvlaag(w.molen); w.molen.snel = 7; piep(260, .3, 'triangle', .04, 520); geheim('molen'); return true; }
+  if (w.molen && (w.molen.plaat ? Math.abs(w.molen.x - x) < w.molen.r * .6 && y < w.molen.y + 14 && y > w.molen.y - w.molen.r * 1.7 : bij(w.molen, 30, -30))) { const m = w.molen, wind = m.wind > .1 && m.wind < 1.1; m.rij = wind ? (m.rij || 1) + 1 : 1; if (m.plaat) windvlaag(m); m.snel = 7; piep(260 * (1 + .25 * Math.min(2, m.rij - 1)), .3, 'triangle', .04, 520); if (m.rij >= 3) geheim('molen'); return true; }      // drie keer op het ritme: weer tikken als de vlaag afneemt
   if (w.vulkaan && Math.hypot(w.vulkaan.x - x, w.vulkaan.y - (w.vulkaan.r || 100) * .5 - y) < (w.vulkaan.r || 87) * .6) {
     const v = w.vulkaan, top = v.top ?? v.y - 94;
     if (v.cd > 0) { zegIets(v.x, top - 16, 'De berg rust (' + Math.ceil(v.cd) + ' s)'); return true; }
@@ -906,12 +907,12 @@ function tikWereld(w, x, y) {
     if (v.tikken >= 5) {
       v.tikken = 0; v.cd = 120; v.gloed = 3; G.schud = .5;
       for (let i = 0; i < 7; i++) { const e = G.vijanden[ri(0, Math.max(0, G.vijanden.length - 1))], q = e || puntOpPad(G.paden[0], G.paden[0].len * rnd(.2, .8)); G.projectielen.push({ soort: 'meteoor', tx: q.x + rnd(-20, 20), ty: q.y + rnd(-14, 14), t: -i * .3, duur: .5, straal: 54, lo: 50 + 8 * G.wave, hi: 80 + 10 * G.wave, m: 1 }); }
-      geheim('vulkaan');
+      if (G.waves && G.wave >= G.waves.length) geheim('vulkaan');
     }
     return true;
   }
   for (const b of w.boten) if (Math.hypot(b.x - x, b.y - 10 - y) < 30) {
-    if (b.kist) { b.kist = false; geefGoud(15); zegIets(b.x, b.y - 44, '+15', '#ffd24a'); muntjes(b.x, b.y - 16, 6); piep(660, .12, 'triangle', .05, 880); geheim('boot'); }
+    if (b.kist) { b.kist = false; b.leeg = (b.leeg || 0) + 1; geefGoud(5); zegIets(b.x, b.y - 44, '+5', '#ffd24a'); muntjes(b.x, b.y - 16, 4); piep(660, .12, 'triangle', .05, 880); if (b.leeg >= 3) geheim('boot'); }
     else zegIets(b.x, b.y - 44, 'Ahoy!');
     return true;
   }

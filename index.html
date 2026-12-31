@@ -93,7 +93,7 @@ button.tegel:active{transform:translateY(3px);box-shadow:inset 0 0 0 3px var(--d
     </header>
     <div class="balk">
       <div class="beurs"><span class="kroon"></span><span id="h-kronen">0</span> <span class="klein">kronen</span></div>
-      <div class="klein" id="h-geheim">Geheimen gevonden: 0 van 19</div>
+      <button class="klein" id="h-geheim" data-naar="geheimen">Geheimenboek: 0 van 60</button>
       <div class="klein" id="h-wolk">Voortgang staat op dit toestel</div>
     </div>
     <nav class="keuzes">
@@ -340,11 +340,12 @@ button.tegel:active{transform:translateY(3px);box-shadow:inset 0 0 0 3px var(--d
 
 <style>
 .boekrij{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.bo-kop{grid-column:1/-1;flex:1 0 100%;padding:10px 2px 0}.bo-kop h3{font-family:var(--kop);font-size:30px;line-height:1.05}.bo-kop p{margin:4px 0 0;font-size:16px;line-height:1.35;opacity:.9;max-width:60ch}
 .vijkaart{display:flex;gap:12px;align-items:flex-start;padding:14px 16px}
 #bo-tabs{display:flex;flex-wrap:wrap;gap:8px}#bo-tabs button{padding:7px 12px;border-radius:9px;background:rgba(244,236,216,.12);text-align:left;line-height:1.15}#bo-tabs b{display:block;font-size:16px}#bo-tabs span{font-size:13px;opacity:.8}#bo-tabs .nu{background:var(--oranje);color:var(--inkt)}#bo-volk{font-size:18px;font-style:italic}.vijkaart .zin{display:block;font-style:italic;opacity:.75;margin-top:4px}
 .vijkaart canvas{flex:none;width:104px;height:104px;border-radius:6px;background:linear-gradient(#cfe6f2,#e9f2dc 68%,#b9d08a 68%);box-shadow:inset 0 0 0 2px rgba(31,63,122,.35)}
 .vijkaart .tekst{display:flex;flex-direction:column;gap:5px;min-width:0}
-.vijkaart h3{font-family:var(--kop);font-size:27px;line-height:1}
+.vijkaart h3{font-family:var(--kop);font-size:25px;line-height:1;hyphens:auto;-webkit-hyphens:auto;overflow-wrap:anywhere}
 .vijkaart .cijfers{font-size:14px;font-weight:700;color:var(--delfts);font-variant-numeric:tabular-nums}
 .vijkaart .tip{font-size:15px;line-height:1.25;color:#3b4a6e}
 .trekjes{display:flex;flex-wrap:wrap;gap:4px}
@@ -376,6 +377,38 @@ button.tegel:active{transform:translateY(3px);box-shadow:inset 0 0 0 3px var(--d
     <div id="bo-tabs"></div>
     <p id="bo-volk"></p>
     <div class="boekrij" id="bo-lijst"></div>
+  </div>
+</section>
+<style>
+#h-geheim{color:#fff;font-weight:800;border-radius:999px;padding:9px 16px 10px;background:rgba(15,26,60,.72);box-shadow:inset 0 0 0 2px rgba(244,236,216,.55);opacity:1}
+#h-geheim::before{content:"";display:inline-block;width:17px;height:10px;margin-right:8px;border-radius:50%;background:radial-gradient(circle at 50% 50%,#1b2440 0 3px,var(--room) 3.4px);vertical-align:1px}
+#ge-tabs{display:flex;gap:8px;overflow-x:auto;padding:4px 4px 8px;margin:0 -4px;scrollbar-width:none}#ge-tabs::-webkit-scrollbar{display:none}#ge-tabs .tab{flex:none}
+#ge-tas{background:rgba(239,138,23,.18);box-shadow:inset 0 0 0 2px var(--oranje);border-radius:6px;padding:10px 14px;font-weight:700}
+.gehkaart{display:flex;gap:13px;align-items:flex-start;padding:15px 16px}.gehkaart .tekst{display:flex;flex-direction:column;align-items:flex-start;gap:5px;min-width:0}
+.gehkaart:not(.klaar){background-color:#e4dcc6}.gehkaart h3{font-family:var(--kop);font-size:26px;line-height:1}.gehkaart:not(.klaar) h3{color:#6a6557}
+.gehkaart .waar{font-size:13px;font-weight:800;letter-spacing:.03em;color:var(--delfts)}.gehkaart .raadsel{font-size:18px;line-height:1.25;font-style:italic}.gehkaart .verhaal{font-size:16px;line-height:1.3}
+.gehkaart .tip,.gehkaart .later{font-size:15px;line-height:1.25;color:#3b4a6e}.gehkaart .later{font-size:13px}.gehkaart .fluister{font-size:15px;font-weight:700;color:var(--delfts)}.gehkaart.smal{align-items:center}.gehkaart.smal h3{font-size:22px}
+.gehkaart .delen{display:flex;align-items:center;gap:5px;font-size:13px;font-weight:800;color:var(--delfts)}.gehkaart .delen i{width:15px;height:19px;background:#b9ad8c;clip-path:polygon(50% 0,100% 100%,0 100%)}.gehkaart .delen i.aan{background:#c8362a}.gehkaart .delen i:last-of-type{margin-right:3px}
+.oogje{display:block;box-sizing:border-box;border-bottom:3px solid #6a6557;border-radius:0 0 50% 50%/0 0 100% 100%}.oogje.groot{flex:none;width:40px;height:17px;margin:12px 0 9px}
+.oogje.open{border:0;border-radius:50%;background:radial-gradient(circle at 50% 50%,#1b2440 0 22%,#ef8a17 23% 42%,#fffdf4 43%);box-shadow:0 0 0 2.5px #1b2440}.oogje.groot.open{height:26px;margin:6px 0}
+.knoop .oogje{position:absolute;left:-10px;top:-7px;width:17px;height:9px;border-bottom:2.5px solid #1b2440;filter:drop-shadow(0 0 1.5px #fff8e0) drop-shadow(0 0 1px #fff8e0)}.knoop .oogje.open{width:17px;height:12px;top:-9px;box-shadow:0 0 0 2px #1b2440;filter:none}
+.gehteken{position:absolute;pointer-events:none;display:block}.gehpaal{width:7px;height:44px;margin:-44px 0 0 -3px;background:#8a5a34;border-radius:3px 3px 1px 1px;box-shadow:0 0 0 1.5px #2b1d14}.gehpaal::after{content:"";position:absolute;left:-13px;top:13px;width:34px;height:12px;background:#c79a5e;clip-path:polygon(0 0,80% 0,100% 50%,80% 100%,0 100%)}
+.gehvuur{width:26px;height:34px;margin:-30px 0 0 -13px;background:radial-gradient(ellipse at 50% 78%,#fff3b0 0 22%,#ffb03a 23% 55%,#ef6a17 56%);clip-path:polygon(50% 0,68% 34%,92% 28%,96% 74%,72% 100%,28% 100%,4% 74%,12% 40%,30% 48%);animation:gehvuur .5s ease-in-out infinite alternate}@keyframes gehvuur{to{transform:scale(1.08,.92)}}
+.gehblad{grid-column:1/-1;display:flex;flex-direction:column;gap:16px;padding:20px}.getallen{display:grid;grid-template-columns:repeat(8,1fr);gap:8px}.getallen span{display:flex;align-items:center;justify-content:center;height:52px;border-radius:5px;box-shadow:inset 0 0 0 2.5px rgba(31,63,122,.4);font-family:var(--kop);font-size:clamp(20px,5vw,34px);font-weight:800;color:var(--delfts)}.getallen .aan{background:#fff8e4;box-shadow:inset 0 0 0 2.5px var(--delfts)}
+.gehblad canvas{width:100%;height:auto;max-width:640px;margin:0 auto;display:block}
+@media (max-width:420px){.getallen{grid-template-columns:repeat(4,1fr)}}
+</style>
+<section id="s-geheimen" class="scherm" hidden>
+  <div class="kolom breed">
+    <button class="terug" data-naar="home">Terug</button>
+    <div class="balk plak">
+      <h2 style="font-size:52px">Geheimenboek</h2>
+      <div class="klein" id="ge-stand"></div>
+      <div class="beurs"><span class="kroon"></span><span id="ge-kronen">0</span></div>
+    </div>
+    <div id="ge-tabs"></div>
+    <p id="ge-tas" hidden></p>
+    <div class="boekrij" id="ge-lijst"></div>
   </div>
 </section>
 <section id="s-prestaties" class="scherm" hidden>
@@ -500,6 +533,8 @@ textarea{font:15px/1.3 ui-monospace,Menlo,monospace;width:100%;box-sizing:border
 <script src="reis.js"></script>
 <script src="wereld.js"></script>
 <script src="leven.js"></script>
+<script src="geheimdata.js"></script>
+<script src="geheimen.js"></script>
 <script src="openingen.js"></script>
 <script src="monsters.js"></script>
 <script src="spel.js"></script>

@@ -119,9 +119,21 @@ function gloedBeeld(kleur) {      // zachte lichtvlek, een keer getekend en daar
 }
 function gloedOp(g, kleur, x, y, s, alfa) { if (alfa <= 0 || s <= 0) return; g.globalAlpha = Math.min(1, alfa); g.drawImage(gloedBeeld(kleur), x - s, y - s, s * 2, s * 2); g.globalAlpha = 1; }
 
+/* tekenSchot: wat de schutters van de bendes werpen of schieten: pijl, pijltje, kogel, mes, bal (sneeuw), flacon of vuur */
+function tekenSchot(g, p) {
+  const h = p.hoek || 0, draai = (p.draai = (p.draai || 0) + .35); g.save(); g.translate(p.x, p.y);
+  if (p.schot === 'pijl' || p.schot === 'pijltje') { const l = p.schot === 'pijl' ? 1 : .7; g.rotate(h); g.scale(l, l); lijn(g, -9, 0, 6, 0, '#1b2440', 3.6); lijn(g, -9, 0, 6, 0, '#c79a5a', 1.8); g.beginPath(); g.moveTo(11, 0); g.lineTo(5, -3); g.lineTo(5, 3); g.closePath(); vul(g, '#dfe6ee', LIJN, 1); lijn(g, -10, -2.4, -7, 0, p.schot === 'pijl' ? '#f2ead8' : '#d9509a', 1.6); lijn(g, -10, 2.4, -7, 0, p.schot === 'pijl' ? '#f2ead8' : '#d9509a', 1.6); }
+  else if (p.schot === 'kogel') { g.rotate(h); lijn(g, -16, 0, -3, 0, 'rgba(255,226,150,.65)', 2.6); ell(g, 0, 0, 2.8, 2.8); vul(g, '#3a4150', LIJN, 1); }
+  else if (p.schot === 'mes') { g.rotate(h + draai * 2); g.beginPath(); g.moveTo(8, 0); g.lineTo(0, -2.2); g.lineTo(-1, 2.2); g.closePath(); vul(g, '#e8eef6', LIJN, 1); lijn(g, -1, 0, -6, 0, '#5a3a22', 2.6); }
+  else if (p.schot === 'bal') { ell(g, 0, 0, 6, 6); vul(g, '#eef7ff', LIJN, 1.4); ell(g, -1.8, -2, 2, 1.6); g.fillStyle = '#fff'; g.fill(); }
+  else if (p.schot === 'flacon') { g.rotate(draai); ell(g, 0, 1.5, 4.6, 4.6); vul(g, '#9fe04a', LIJN, 1.3); g.fillStyle = '#dfeef0'; g.fillRect(-1.5, -6, 3, 4); }
+  else { const k = 1 + .15 * Math.sin(draai * 5); g.rotate(h); g.globalCompositeOperation = 'lighter'; ell(g, -6, 0, 9 * k, 5 * k); g.fillStyle = 'rgba(255,110,20,.5)'; g.fill(); g.globalCompositeOperation = 'source-over'; ell(g, 0, 0, 5.4 * k, 5 * k); g.fillStyle = '#ff7a1a'; g.fill(); ell(g, 1, 0, 3, 2.8); g.fillStyle = '#ffe9a0'; g.fill(); }
+  g.restore();
+}
 function tekenProjectiel(g, p, tijd) {
   if (p.soort === 'bom' && p.t < 0) return;
   if (p.soort === 'raket') { tekenRaket(g, p, tijd); return; }
+  if (p.soort === 'spuug' && p.schot) { tekenSchot(g, p); return; }
   if (p.soort === 'spuug') { g.save(); g.globalAlpha = .9; ell(g, p.x, p.y, 4.2, 4.2); vul(g, p.kleur || '#9fe04a', LIJN, 1.4); g.globalAlpha = .5; ell(g, p.x - Math.cos(p.hoek || 0) * 6, p.y - Math.sin(p.hoek || 0) * 6, 2.6, 2.6); g.fillStyle = p.kleur || '#9fe04a'; g.fill(); g.restore(); return; }
   if (p.pegel) { tekenPegel(g, p); return; }
   if (p.soort === 'pijl' && p.bijl) { g.save(); g.translate(p.x, p.y); g.rotate(tijd * 18); lijn(g, -6, 0, 6, 0, LIJN, 3.4); lijn(g, -6, 0, 6, 0, '#8a5a33', 1.8); poly(g, [2, -1, 4, -7, 9, -5, 8, 1]); vul(g, '#dfe6ee', LIJN, 1.1); g.restore(); return; }
