@@ -1,0 +1,3 @@
+const { chromium } = require('/opt/npm-tools/node_modules/playwright');
+(async () => { const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome', headless: true, args: ['--no-sandbox'] }), f = []; const p = await (await b.newContext({ viewport: { width: 960, height: 1500 }, deviceScaleFactor: 1 })).newPage(); p.on('pageerror', e => f.push(e.message)); await p.route(/^https?:/, r => r.abort());
+  await p.goto('file:///home/claude/dijkwacht/index.html'); await p.waitForTimeout(300); await p.evaluate(() => { S.sterren.fill(3); naar('werkplaats'); }); await p.waitForTimeout(1500); await p.screenshot({ path: process.argv[2] }); console.log(f.length ? f.join() : 'geen fouten'); await b.close(); })();

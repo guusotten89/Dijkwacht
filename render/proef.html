@@ -1,0 +1,11 @@
+<!doctype html><canvas id="c" width="256" height="256"></canvas>
+<script type="module">
+import * as THREE from './node_modules/three/build/three.module.js';
+const r = new THREE.WebGLRenderer({ canvas: document.getElementById('c'), alpha: true, antialias: true, preserveDrawingBuffer: true });
+r.shadowMap.enabled = true;
+const s = new THREE.Scene(), cam = new THREE.OrthographicCamera(-2, 2, 2, -2, .1, 50); cam.position.set(4, 4, 6); cam.lookAt(0, 0, 0);
+s.add(new THREE.HemisphereLight(0xffffff, 0x334466, 1.2)); const d = new THREE.DirectionalLight(0xfff0d0, 2.5); d.position.set(-4, 6, 3); d.castShadow = true; s.add(d);
+const m = new THREE.Mesh(new THREE.CapsuleGeometry(.7, 1, 8, 24), new THREE.MeshStandardMaterial({ color: 0x3b6fd0, roughness: .5 })); m.castShadow = true; s.add(m);
+const k = new THREE.Mesh(new THREE.SphereGeometry(.6, 24, 16), new THREE.MeshStandardMaterial({ color: 0xf2c9a0 })); k.position.set(.9, .9, .6); k.receiveShadow = true; s.add(k);
+r.render(s, cam); window.klaar = r.getContext().getParameter(r.getContext().VERSION);
+</script>

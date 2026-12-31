@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Dijkwacht</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700;800&family=Grenze+Gotisch:wght@600;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* Eén wereld, één thema: nachtblauwe grond met roomwitte Delftse tegels, oranje alleen voor kronen en de hoofdactie. */
+  --nacht:#122650; --delfts:#1f3f7a; --room:#f4ecd8; --inkt:#1b2440; --oranje:#ef8a17; --polder:#6fa63f;
+  --kop:"Grenze Gotisch","Old English Text MT",Georgia,serif;
+  --tekst:"Alegreya Sans","Trebuchet MS",system-ui,sans-serif;
+  color-scheme:dark;
+}
+html,body{height:100%;margin:0}
+body{background:var(--nacht);color:var(--room);font-family:var(--tekst);font-size:17px;line-height:1.4;overscroll-behavior:none;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;
+  background-image:radial-gradient(circle at 0 0,rgba(244,236,216,.10) 0 5px,transparent 6px),linear-gradient(rgba(244,236,216,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(244,236,216,.045) 1px,transparent 1px);background-size:64px 64px}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0}
+button:focus-visible{outline:3px solid var(--oranje);outline-offset:3px}
+h1,h2,h3,p{margin:0}
+h1,h2{font-family:var(--kop);font-weight:800;text-wrap:balance;line-height:.95}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.scherm{height:100%;overflow-y:auto;box-sizing:border-box;padding:calc(22px + var(--vt,env(safe-area-inset-top,0px))) calc(16px + var(--vr,env(safe-area-inset-right,0px))) calc(30px + var(--vb,env(safe-area-inset-bottom,0px))) calc(16px + var(--vl,env(safe-area-inset-left,0px)))}
+.kolom{max-width:780px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+.tegel{display:block;box-sizing:border-box;width:100%;text-align:left;background:var(--room);color:var(--inkt);border-radius:6px;padding:16px 18px;
+  box-shadow:inset 0 0 0 3px var(--delfts),inset 0 0 0 6px var(--room),inset 0 0 0 7px rgba(31,63,122,.45),0 5px 0 #0a1838;
+  background-image:radial-gradient(circle at 0 0,var(--delfts) 0 11px,transparent 12px),radial-gradient(circle at 100% 0,var(--delfts) 0 11px,transparent 12px),radial-gradient(circle at 0 100%,var(--delfts) 0 11px,transparent 12px),radial-gradient(circle at 100% 100%,var(--delfts) 0 11px,transparent 12px)}
+button.tegel:active{transform:translateY(3px);box-shadow:inset 0 0 0 3px var(--delfts),inset 0 0 0 6px var(--room),inset 0 0 0 7px rgba(31,63,122,.45),0 2px 0 #0a1838}
+.terug{align-self:flex-start;color:var(--room);font-weight:700;padding:8px 14px 8px 0;font-size:18px}
+.terug::before{content:"‹ ";font-size:22px}
+.balk{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.beurs{display:inline-flex;align-items:center;gap:8px;font-weight:800;font-size:22px;font-variant-numeric:tabular-nums}
+.kroon{display:inline-block;width:26px;height:20px;background:var(--oranje);clip-path:polygon(0 100%,0 25%,25% 55%,50% 0,75% 55%,100% 25%,100% 100%)}
+.klein{font-size:15px;opacity:.85}
+</style>
+</head>
+<body>
+<main id="app" style="height:100%">
+
+<style>
+/* Startscherm: het uitzicht vult het hele scherm, de titel hangt in de lucht en de keuzes liggen onderaan. */
+#s-home{position:relative;overflow:hidden auto;padding:0;background:#141c3a}
+#s-home .uitzicht{position:fixed;inset:0;overflow:hidden;pointer-events:none}
+#s-home .uitzicht i{position:absolute;inset:-2%;background:url(kaft.webp) 38% 40%/cover;animation:uitzicht 46s ease-in-out infinite alternate}
+#s-home .uitzicht::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(14,18,52,.34) 0,rgba(14,18,52,0) 30%,rgba(10,18,44,0) 46%,rgba(9,16,40,.72) 82%,rgba(9,16,40,.9) 100%)}
+@keyframes uitzicht{from{transform:scale(1) translate(0,0)}to{transform:scale(1.07) translate(-1.6%,-1%)}}
+#s-home .thuis{position:relative;min-height:100%;box-sizing:border-box;display:flex;flex-direction:column;gap:14px;max-width:1120px;margin:0 auto;padding:calc(14px + var(--vt,env(safe-area-inset-top,0px))) calc(18px + var(--vr,env(safe-area-inset-right,0px))) calc(12px + var(--vb,env(safe-area-inset-bottom,0px))) calc(18px + var(--vl,env(safe-area-inset-left,0px)))}
+.kop{text-align:center;margin-bottom:auto}
+.kop h1{line-height:1.08}
+.kop h1{font-size:clamp(58px,min(17vw,22vh),168px);color:#fff4dc;text-shadow:0 2px 0 #7a3a12,0 5px 0 #3a1c1c,0 10px 26px rgba(20,8,30,.55);letter-spacing:.01em}
+.kop p{font-size:clamp(17px,2.6vh,24px);font-weight:700;color:#fff;text-shadow:0 1px 3px rgba(20,10,40,.85),0 0 14px rgba(20,10,40,.6)}
+#s-home .balk{color:#fff;text-shadow:0 1px 3px rgba(5,10,30,.9)}
+.keuzes{display:grid;grid-template-columns:repeat(12,1fr);gap:12px}
+.keuzes .tegel{grid-column:span 3;padding:13px 16px;min-height:74px}
+.keuzes .tegel:nth-child(1){grid-column:span 6}.keuzes .tegel:nth-child(2),.keuzes .tegel:nth-child(3){grid-column:span 3}
+.keuzes .tegel b{display:block;font-family:var(--kop);font-size:clamp(20px,5.6vw,28px);line-height:1}
+.keuzes .hoofd b{font-size:40px;color:#fff}
+.keuzes .tegel span{display:block;margin-top:4px;font-size:15px;line-height:1.25;color:#3b4a6e}
+.keuzes .hoofd{background:linear-gradient(180deg,#f59a35,#df6d14);box-shadow:inset 0 0 0 3px #7a3208,inset 0 0 0 6px #ffc981,0 5px 0 #5a2606}
+.keuzes .hoofd span{color:#fff3df}
+.voet{display:flex;gap:4px 22px;flex-wrap:wrap;justify-content:center}
+.voet button{color:#fff;text-decoration:underline;text-underline-offset:4px;padding:5px 0;text-shadow:0 1px 3px rgba(5,10,30,.9)}
+@media (max-width:700px){.keuzes .tegel{grid-column:span 6}.keuzes .tegel:nth-child(1){grid-column:span 12}.keuzes .tegel:nth-child(2),.keuzes .tegel:nth-child(3){grid-column:span 6}#s-home .uitzicht i{background-position:24% 30%}}
+@media (orientation:landscape) and (max-height:560px){
+  #s-home .thuis{gap:7px}
+  .keuzes{gap:8px}
+  .keuzes .tegel{min-height:0;padding:8px 14px}
+  .keuzes .tegel b{font-size:21px}.keuzes .hoofd b{font-size:27px}
+  .keuzes .tegel span{font-size:13px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .kop h1{font-size:clamp(48px,21vh,92px)}.kop p{font-size:15px}
+  .voet button{padding:0;font-size:14px}#s-home .klein{font-size:13px}
+}
+</style>
+<section id="s-home" class="scherm">
+  <div class="uitzicht" aria-hidden="true"><i></i></div>
+  <div class="thuis">
+    <header class="kop">
+      <h1>Dijkwacht</h1>
+      <p>Verdedig het rijk, van de groene heuvels tot het hart van de vulkaan</p>
+    </header>
+    <div class="balk">
+      <div class="beurs"><span class="kroon"></span><span id="h-kronen">0</span> <span class="klein">kronen</span></div>
+      <div class="klein" id="h-geheim">Geheimen gevonden: 0 van 19</div>
+      <div class="klein" id="h-wolk">Voortgang staat op dit toestel</div>
+    </div>
+    <nav class="keuzes">
+      <button class="tegel hoofd" data-naar="kaart"><b>Veldtocht</b><span id="h-veld">Een reis van 50 levels door acht landen</span></button>
+      <button class="tegel" data-klaar="snel"><b>Snelle ronde</b><span id="h-snel">Eindeloze waves, steeds meer kronen</span></button>
+      <button class="tegel" data-klaar="coop"><b>Samen op de bank</b><span id="h-coop">Twee spelers op één scherm</span></button>
+      <button class="tegel" data-naar="werkplaats"><b>Werkplaats</b><span id="h-werk">Upgrades voor torens, poppetjes en helden</span></button>
+      <button class="tegel" data-naar="kisten"><b>Kisten</b><span id="h-kist">Nog geen kisten</span></button>
+      <button class="tegel" data-naar="boek"><b>Vijandenboek</b><span id="h-boek">Wie je al bent tegengekomen</span></button>
+      <button class="tegel" data-naar="prestaties"><b>Prestaties</b><span id="h-prest">Kleine doelen met een beloning</span></button>
+    </nav>
+    <footer class="voet">
+      <button id="b-geluid">Geluid staat aan</button>
+      <button id="b-muziek">Muziek staat aan</button>
+      <button id="b-vol" hidden>Volledig scherm</button>
+      <button data-naar="backup">Back-up van je voortgang</button>
+    </footer>
+  </div>
+</section>
+
+<style>
+.levels{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.level b{font-family:var(--kop);font-size:30px;line-height:1;display:block}
+.level .nr{font-weight:800;color:var(--delfts);font-size:15px;letter-spacing:.08em;text-transform:uppercase}
+.sterren{display:flex;gap:4px;margin:8px 0 4px}
+.ster{width:22px;height:22px;background:#c9c2b0;clip-path:polygon(50% 0,62% 35%,100% 38%,70% 60%,80% 100%,50% 78%,20% 100%,30% 60%,0 38%,38% 35%)}
+.ster.aan{background:var(--oranje)}
+.kolom.breed{max-width:1100px}
+/* De reis: het landschap vult het scherm, het paneel ligt ernaast (liggend) of eronder (rechtop). */
+#s-kaart{padding:0;overflow:hidden;display:flex;background:#0f1a3c}
+#k-links{position:relative;flex:1 1 0;min-width:0;height:100%}
+#k-rol{position:absolute;inset:0;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+#k-rol::-webkit-scrollbar{display:none}
+#k-kaart{--u:1px;position:relative;width:calc(var(--u)*7940);height:100%}
+.land{position:absolute;top:0;left:calc(var(--u)*var(--x));width:calc(var(--u)*1220);height:100%;background:#6f9f58}
+.land.volgt{-webkit-mask-image:linear-gradient(90deg,transparent 4%,#000 17%);mask-image:linear-gradient(90deg,transparent 4%,#000 17%)}
+.land img{display:block;width:100%;height:100%}
+.land-zee{background:#58a9b5}.land-bos{background:#3f7a48}.land-dorp{background:#a58a4e}.land-jungle{background:#3a8458}.land-ijs{background:#c9dbea}.land-stad{background:#938a7a}.land-vuur{background:#4a3f3f}
+.landnaam{position:absolute;top:calc(var(--u)*30 + 46px);left:calc(var(--u)*(var(--x) + 130));transform:translateX(-50%);font-family:var(--kop);font-weight:800;font-size:clamp(20px,calc(var(--u)*44),52px);line-height:1;color:#fff4dc;text-shadow:0 2px 0 #3a1c1c,0 3px 12px rgba(10,8,30,.8);white-space:nowrap;pointer-events:none}
+#k-boven{position:absolute;left:0;right:0;top:0;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:calc(8px + var(--vt,env(safe-area-inset-top,0px))) 14px 0 calc(14px + var(--vl,env(safe-area-inset-left,0px)));pointer-events:none}
+#k-boven .terug{pointer-events:auto;align-self:auto;background:rgba(15,26,60,.82);border-radius:10px;padding:5px 14px 6px}
+#k-stand{background:rgba(15,26,60,.82);border-radius:10px;padding:6px 12px;font-weight:700;opacity:1}
+#k-info{flex:none;width:clamp(290px,36vw,400px);height:100%;border-radius:0;overflow-y:auto;-webkit-overflow-scrolling:touch;box-shadow:inset 3px 0 0 var(--delfts);background-image:none;padding:calc(14px + var(--vt,env(safe-area-inset-top,0px))) calc(16px + var(--vr,env(safe-area-inset-right,0px))) calc(14px + var(--vb,env(safe-area-inset-bottom,0px))) 18px}
+#k-prent{display:block;width:100%;aspect-ratio:16/9;border-radius:6px;box-shadow:0 0 0 2px var(--delfts);margin:0 0 10px;background:#c9c2b0 url(kaarten/prenten.webp) 0 0/1000% 600%}
+.koop.speel{width:100%;padding:11px 14px;font-size:19px;box-sizing:border-box;margin:0 0 12px}
+@media (orientation:portrait){
+  #s-kaart{flex-direction:column}
+  #k-links{width:100%;flex:0 0 46%;height:auto}
+  #k-info{width:100%;height:auto;flex:1 1 0;box-shadow:inset 0 3px 0 var(--delfts);padding:14px 16px calc(14px + var(--vb,env(safe-area-inset-bottom,0px)))}
+  #k-prent{display:none}
+}
+@media (orientation:landscape) and (max-height:560px){#k-prent{float:right;width:36%;margin:2px 0 8px 12px}#k-info .balk{display:block}#k-info .sterren{margin:6px 0}#k-info .ster{width:18px;height:18px}#k-naam{font-size:24px!important}#k-details{font-size:14px;line-height:1.3}#k-uitdaging{font-size:14px;line-height:1.25;clear:both}#k-speel{display:none}#k-info{padding-bottom:0}#k-speel2{padding:8px 12px;box-shadow:0 0 0 10px var(--room),0 24px 0 10px var(--room);position:sticky;bottom:calc(8px + var(--vb,env(safe-area-inset-bottom,0px)));margin:10px 0 calc(8px + var(--vb,env(safe-area-inset-bottom,0px)));z-index:2}}
+@media (orientation:landscape) and (min-height:561px){#k-speel2{display:none}}
+/* de knoppenbalk van de app ligt over de pagina: Terug komt ernaast */
+.appbalk #k-boven{padding-top:24px;padding-left:94px}
+@media (max-height:560px){.appbalk #k-prent{display:none}}
+.knoop{position:absolute;left:calc(var(--u)*(var(--x) + 130));top:calc(var(--u)*(var(--y) + 100));width:38px;height:38px;margin:-19px 0 0 -19px;border-radius:50%;background:var(--room);color:var(--inkt);font-weight:800;font-size:17px;box-shadow:0 0 0 3px var(--delfts),0 4px 0 rgba(20,10,0,.45)}
+.knoop.baas{width:48px;height:48px;margin:-24px 0 0 -24px;font-size:20px;box-shadow:0 0 0 3px #7a2a1a,0 0 0 6px var(--oranje),0 5px 0 rgba(20,10,0,.45)}
+.knoop.gedaan{background:var(--delfts);color:var(--room)}
+.knoop.dicht{background:#b9ad8c;color:#7a6f55;box-shadow:0 0 0 3px #8a7f66}
+.knoop.gekozen{outline:4px solid var(--oranje);outline-offset:5px}
+.knoop .mini{position:absolute;left:50%;top:100%;transform:translateX(-50%);display:flex;gap:1px;padding-top:6px}
+.knoop .mini i{width:10px;height:10px;background:rgba(60,40,20,.3);clip-path:polygon(50% 0,62% 35%,100% 38%,70% 60%,80% 100%,50% 78%,20% 100%,30% 60%,0 38%,38% 35%)}
+.knoop .mini i.aan{background:var(--oranje)}
+.knoop.dicht .mini{display:none}
+.level.dicht{opacity:.55}
+.level .info{font-size:15px;color:#3b4a6e}
+#k-helden{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 14px}
+.heldknop{flex:1 1 210px;display:flex;align-items:center;gap:8px;text-align:left;background:#fbf6e8;color:var(--inkt);border-radius:6px;padding:6px 10px 6px 6px;box-shadow:inset 0 0 0 2px rgba(31,63,122,.45)}
+.heldknop canvas{width:72px;height:72px;flex:none}
+.heldknop .heldtekst{display:flex;flex-direction:column;min-width:0}
+.heldknop b{font-family:var(--kop);font-size:24px;line-height:1}
+.heldknop span span{font-size:14px;color:#3b4a6e}
+.heldknop .kr{font-size:13px}
+.heldknop.gekozen{background:#ffe9c4;box-shadow:inset 0 0 0 3px var(--oranje),0 3px 0 #9a5506}
+.heldknop.dicht{opacity:.6}
+.heldknop.dicht canvas{filter:grayscale(1)}
+#k-spreuken{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 14px}
+.spreukknop{flex:1 1 210px;display:flex;align-items:center;gap:10px;text-align:left;background:#fbf6e8;color:var(--inkt);border-radius:6px;padding:6px 10px;box-shadow:inset 0 0 0 2px rgba(31,63,122,.45)}
+.spreukknop canvas{width:44px;height:44px;flex:none}
+.spreukknop span{display:flex;flex-direction:column;min-width:0}
+.spreukknop b{font-size:17px;line-height:1.1}
+.spreukknop i{font-style:normal;font-size:14px;line-height:1.2;color:#3b4a6e}
+.graadknop{flex:1 1 150px;text-align:left;background:#fbf6e8;color:var(--inkt);border-radius:6px;padding:7px 11px;box-shadow:inset 0 0 0 2px rgba(31,63,122,.45);display:flex;flex-direction:column}
+.graadknop b{font-size:17px;line-height:1.15}
+.graadknop i{font-style:normal;font-size:14px;line-height:1.2;color:#3b4a6e}
+.graadknop.gekozen{background:#ffe9c4;box-shadow:inset 0 0 0 3px var(--oranje),0 3px 0 #9a5506}
+#k-graad{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 14px}
+.spreukknop.gekozen{background:#ffe9c4;box-shadow:inset 0 0 0 3px var(--oranje),0 3px 0 #9a5506}
+.spreukknop.dicht{opacity:.6}
+.spreukknop.dicht canvas{filter:grayscale(1)}
+.vaste{display:flex;align-items:center;gap:10px;flex:1 1 210px;padding:6px 10px;font-size:14px;line-height:1.2;color:#3b4a6e}
+.kopje{font-weight:800;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--delfts);margin:0 0 6px}
+#k-uitdaging{display:flex;align-items:center;gap:8px;margin:0 0 12px;font-weight:700;color:#7a4a08}
+#k-uitdaging.gehaald{color:#2f6a3a}
+.lint{display:inline-block;flex:none;width:16px;height:20px;background:var(--oranje);clip-path:polygon(0 0,100% 0,100% 100%,50% 72%,0 100%)}
+.gehaald .lint{background:#3f8f4f}
+.knoop .vaan{position:absolute;right:-7px;top:-8px;width:12px;height:15px;background:var(--oranje);clip-path:polygon(0 0,100% 0,100% 100%,50% 72%,0 100%)}
+</style>
+<section id="s-kaart" class="scherm" hidden>
+  <div id="k-links">
+    <div id="k-rol"><div id="k-kaart"></div></div>
+    <div id="k-boven"><button class="terug" data-naar="home">Terug</button><div class="klein" id="k-stand"></div></div>
+  </div>
+  <div class="tegel" id="k-info">
+    <div id="k-prent" aria-hidden="true" hidden></div>
+    <div class="balk">
+      <div><span class="nr" id="k-regio"></span><b id="k-naam" style="font-family:var(--kop);font-size:32px;line-height:1;display:block"></b></div>
+      <div class="sterren" id="k-sterren"></div>
+    </div>
+    <p class="info" id="k-details" style="margin:6px 0 8px"></p>
+    <p id="k-uitdaging"></p>
+    <button class="koop speel" id="k-speel">Speel</button>
+    <div id="k-plek">
+      <div id="uitrusting">
+        <div id="k-graadvak"><p class="kopje">Moeilijkheid</p>
+        <div id="k-graad" role="group" aria-label="Kies de moeilijkheid"></div></div>
+        <p class="kopje">Jouw held</p>
+        <div id="k-helden" role="group" aria-label="Kies je held"></div>
+        <p class="kopje">Jouw spreuken</p>
+        <div id="k-spreuken" role="group" aria-label="Kies je tweede spreuk"></div>
+      </div>
+    </div>
+    <button class="koop speel" id="k-speel2">Speel</button>
+  </div>
+</section>
+
+<style>
+#s-klaar h2{font-size:52px}
+#kl-speel{padding:11px 22px;font-size:19px}
+@media (orientation:landscape) and (max-height:640px){
+  #s-klaar{padding-top:calc(10px + var(--vt,env(safe-area-inset-top,0px)))}
+  #s-klaar .kolom{gap:10px}
+  #s-klaar h2{font-size:36px}
+  #s-klaar .terug{padding:2px 14px 2px 0}
+  #kl-wat{display:none}
+}
+</style>
+<section id="s-klaar" class="scherm" hidden>
+  <div class="kolom">
+    <button class="terug" data-naar="home">Terug</button>
+    <div class="balk">
+      <div><h2 id="kl-titel">Snelle ronde</h2><div class="klein" id="kl-record"></div></div>
+      <button class="koop" id="kl-speel">Start</button>
+    </div>
+    <p id="kl-wat"></p>
+    <div class="tegel" id="kl-plek"></div>
+  </div>
+</section>
+
+<style>
+.kaartje h3{font-family:var(--kop);font-size:30px;line-height:1;display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.kaartje h3 small{font-family:var(--tekst);font-size:16px;font-weight:800;color:var(--delfts);font-variant-numeric:tabular-nums}
+.kaartrij{display:flex;gap:14px 18px;flex-wrap:wrap;align-items:flex-start;margin-top:12px}
+.voorbeeld{flex:0 0 150px;width:150px;height:165px;background:linear-gradient(#cfe6f2,#e9f2dc 70%);border-radius:6px;box-shadow:inset 0 0 0 2px rgba(31,63,122,.35)}
+.sporen{flex:1 1 250px;display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px 22px}
+.meter.vijf{position:relative}
+.meter.vijf::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 calc(20% - 2px),#f4ecd8 calc(20% - 2px) 20%)}
+.spoor{display:flex;flex-direction:column;gap:5px;min-width:0}
+.spoor .rij{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.spoor b{font-size:17px}
+.wie{font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#fff;background:var(--delfts);border-radius:3px;padding:1px 6px;margin-left:6px}
+.wie.pop{background:#a85a08}
+.niv{font-weight:800;font-variant-numeric:tabular-nums;color:var(--delfts)}
+.meter{height:8px;background:#d9d0ba;border-radius:4px;overflow:hidden}
+.meter i{display:block;height:100%;background:var(--delfts)}
+.eff{font-size:15px;color:#3b4a6e}
+.koop{background:var(--oranje);color:#1b2440;font-weight:800;border-radius:5px;padding:7px 12px;min-width:74px;box-shadow:0 3px 0 #9a5506;display:inline-flex;align-items:center;justify-content:center;gap:6px;font-variant-numeric:tabular-nums}
+.koop .kroon{width:16px;height:12px;background:#1b2440}
+.koop:active{transform:translateY(2px);box-shadow:0 1px 0 #9a5506}
+.koop.arm{background:#cfc7b3;box-shadow:0 3px 0 #9d9684;color:#6a6557}
+.koop.vol{background:none;box-shadow:none;color:var(--delfts)}
+.plak{position:sticky;top:-22px;z-index:2;background:var(--nacht);padding:10px 0;margin:-10px 0}
+.kaartje .onder{font-size:15px;color:#3b4a6e;margin-top:2px}
+.kaartje.dicht .sporen{opacity:.5}
+.voorbeeld.held{background:linear-gradient(#d9e6f4,#efe6cf 72%)}
+#w-tabs{display:flex;flex-wrap:wrap;gap:8px}
+.tab{background:rgba(244,236,216,.12);color:var(--room);font-weight:800;border-radius:5px;padding:9px 13px;font-size:16px;position:relative;box-shadow:inset 0 0 0 2px rgba(244,236,216,.35)}
+.tab.aan{background:var(--room);color:var(--inkt);box-shadow:inset 0 0 0 3px var(--oranje)}
+.tab.kan::after{content:"";position:absolute;right:-3px;top:-3px;width:11px;height:11px;border-radius:50%;background:var(--oranje);box-shadow:0 0 0 2px var(--nacht)}
+.mijlen{display:flex;flex-direction:column;gap:4px;margin-top:3px}
+.mijl{display:flex;gap:8px;align-items:baseline;font-size:14px;line-height:1.25;color:#6a6557}
+.mijl .stap{flex:none;width:24px;text-align:center;font-weight:800;font-size:13px;border-radius:4px;background:#e2d9c3;color:#6a6557;font-variant-numeric:tabular-nums}
+.mijl b{font-size:14px;color:inherit}
+.mijl.volgend{color:var(--inkt)}
+.mijl.volgend .stap{background:#ffd9a0;color:#7a4a08}
+.mijl.op{color:var(--delfts)}
+.mijl.op .stap{background:var(--delfts);color:#fff}
+.wegen{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px 24px;margin-top:12px}
+.weg{display:flex;flex-direction:column;gap:7px;min-width:0}
+.wegnaam{font-size:20px;line-height:1.1;color:var(--delfts)}
+.krachtrij{display:flex;align-items:center;gap:10px;font-size:15px;line-height:1.25}
+.ktekst{flex:1;min-width:0}
+.krachtrij .koop,.wegkop .koop{flex:none;min-width:78px}
+.wegkop .wegnaam,.wegkop .eff{display:block}
+.wegkop{display:flex;align-items:center;gap:10px}
+.weg.dicht .krachtrij{opacity:.6}
+.rangen{display:inline-flex;gap:4px;margin-left:7px;vertical-align:middle}
+.rangen i{width:9px;height:9px;border-radius:50%;background:rgba(31,63,122,.22)}
+.rangen i.aan{background:#e2711d}
+.krachtrij canvas{flex:none;width:36px;height:36px;border-radius:50%;background:#fbf6e8;box-shadow:inset 0 0 0 2px rgba(31,63,122,.45)}
+.tussenkop{font-family:var(--kop);font-size:34px;line-height:1;margin-top:8px}
+</style>
+<section id="s-werkplaats" class="scherm" hidden>
+  <div class="kolom">
+    <button class="terug" data-naar="home">Terug</button>
+    <div class="balk plak">
+      <h2 style="font-size:52px">Werkplaats</h2>
+      <div class="beurs"><span class="kroon"></span><span id="w-kronen">0</span></div>
+    </div>
+    <p id="w-uitleg">Honderd stappen per toren. Op stap 5, 15 en 25 van een spoor krijgt de toren er een nieuwe eigenschap bij.</p>
+    <div id="w-tabs" role="group" aria-label="Kies wat je wilt verbeteren"></div>
+    <div id="w-lijst" class="kolom" style="max-width:none;margin:0;width:100%"></div>
+  </div>
+</section>
+
+<style>
+.kistrij{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+.kist{text-align:center}
+.kist .doos{width:92px;height:70px;margin:6px auto 10px;border-radius:8px 8px 5px 5px;border:3px solid #2b1d14;position:relative;background:linear-gradient(#0000 0 38%,#2b1d14 38% 44%,#0000 44%),var(--k)}
+.kist .doos::after{content:"";position:absolute;left:50%;top:30%;width:16px;height:20px;margin-left:-8px;background:#f1c232;border:3px solid #2b1d14;border-radius:3px}
+.kist b{font-family:var(--kop);font-size:26px;display:block;line-height:1}
+.kist .koop{margin-top:10px}
+#ki-buit{min-height:24px}
+#ki-buit li{margin:4px 0}
+@keyframes schud{0%,100%{transform:rotate(0)}25%{transform:rotate(-7deg)}75%{transform:rotate(7deg)}}
+.kist.open .doos{animation:schud .35s 2}
+</style>
+<section id="s-kisten" class="scherm" hidden>
+  <div class="kolom">
+    <button class="terug" data-naar="home">Terug</button>
+    <div class="balk">
+      <h2 style="font-size:52px">Kisten</h2>
+      <div class="beurs"><span class="kroon"></span><span id="ki-kronen">0</span></div>
+    </div>
+    <p>Kisten verdien je met nieuwe sterren in de veldtocht en elke tien waves in de snelle ronde. Er zitten kronen en gratis upgrades in.</p>
+    <div class="kistrij" id="ki-rij"></div>
+    <div class="tegel" id="ki-vak" hidden><b>In de kist zat</b><ul id="ki-buit"></ul></div>
+  </div>
+</section>
+
+<style>
+.boekrij{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.vijkaart{display:flex;gap:12px;align-items:flex-start;padding:14px 16px}
+.vijkaart canvas{flex:none;width:104px;height:104px;border-radius:6px;background:linear-gradient(#cfe6f2,#e9f2dc 68%,#b9d08a 68%);box-shadow:inset 0 0 0 2px rgba(31,63,122,.35)}
+.vijkaart .tekst{display:flex;flex-direction:column;gap:5px;min-width:0}
+.vijkaart h3{font-family:var(--kop);font-size:27px;line-height:1}
+.vijkaart .cijfers{font-size:14px;font-weight:700;color:var(--delfts);font-variant-numeric:tabular-nums}
+.vijkaart .tip{font-size:15px;line-height:1.25;color:#3b4a6e}
+.trekjes{display:flex;flex-wrap:wrap;gap:4px}
+.trekjes span{font-size:12px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:#fff;background:var(--delfts);border-radius:3px;padding:1px 6px}
+.trekjes span.baas{background:#a8301f}
+.vijkaart.onbekend{background-color:#e4dcc6}
+.vijkaart.onbekend canvas{background:linear-gradient(#c9d3da,#d8dccf 68%,#b3bd9c 68%)}
+.vijkaart.onbekend h3{color:#6a6557}
+.prestrij{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.prest{display:flex;gap:12px;align-items:center;padding:14px 16px}
+.prest .munt{flex:none;width:44px;height:44px;border-radius:50%;background:#cfc7b3;box-shadow:inset 0 0 0 3px #9d9684;position:relative}
+.prest .munt::after{content:"";position:absolute;inset:11px;background:#9d9684;clip-path:polygon(50% 0,62% 35%,100% 38%,70% 60%,80% 100%,50% 78%,20% 100%,30% 60%,0 38%,38% 35%)}
+.prest.behaald .munt{background:var(--oranje);box-shadow:inset 0 0 0 3px #9a5506}
+.prest.behaald .munt::after{background:#fff6e4}
+.prest .tekst{flex:1;display:flex;flex-direction:column;gap:3px;min-width:0}
+.prest b{font-family:var(--kop);font-size:24px;line-height:1}
+.prest .wat{font-size:15px;line-height:1.25;color:#3b4a6e}
+.prest .rij{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14px;font-weight:800;color:var(--delfts);font-variant-numeric:tabular-nums}
+.prest:not(.behaald){background-color:#ece4cf}
+</style>
+<section id="s-boek" class="scherm" hidden>
+  <div class="kolom breed">
+    <button class="terug" data-naar="home">Terug</button>
+    <div class="balk plak">
+      <h2 style="font-size:52px">Vijandenboek</h2>
+      <div class="klein" id="bo-stand"></div>
+    </div>
+    <p>Elke vijand die je tegenkomt, komt in dit boek te staan. Van wie je nog niet zag, zie je alleen een schim.</p>
+    <div class="boekrij" id="bo-lijst"></div>
+  </div>
+</section>
+<section id="s-prestaties" class="scherm" hidden>
+  <div class="kolom breed">
+    <button class="terug" data-naar="home">Terug</button>
+    <div class="balk plak">
+      <h2 style="font-size:52px">Prestaties</h2>
+      <div class="beurs"><span class="kroon"></span><span id="pr-kronen">0</span></div>
+    </div>
+    <p id="pr-stand"></p>
+    <div class="prestrij" id="pr-lijst"></div>
+  </div>
+</section>
+
+<style>
+textarea{font:15px/1.3 ui-monospace,Menlo,monospace;width:100%;box-sizing:border-box;min-height:74px;border:2px solid var(--delfts);border-radius:5px;padding:8px;background:#fffaf0;color:var(--inkt);-webkit-user-select:text;user-select:text}
+.vorm{display:flex;flex-direction:column;gap:10px}
+.vorm label{font-weight:800}
+</style>
+<section id="s-backup" class="scherm" hidden>
+  <div class="kolom">
+    <button class="terug" data-naar="home">Terug</button>
+    <h2 style="font-size:52px">Back-up</h2>
+    <p id="bk-status">Je voortgang wordt op dit toestel bewaard.</p>
+    <div class="tegel vorm">
+      <label for="bk-uit">Jouw code</label>
+      <textarea id="bk-uit" readonly></textarea>
+      <div><button class="koop" id="bk-kopie">Kopieer code</button> <span id="bk-kopie-uit" class="eff"></span></div>
+    </div>
+    <div class="tegel vorm">
+      <label for="bk-in">Code terugzetten</label>
+      <textarea id="bk-in" placeholder="Plak hier een eerder gekopieerde code"></textarea>
+      <div><button class="koop" id="bk-laad">Zet voortgang terug</button> <span id="bk-laad-uit" class="eff"></span></div>
+    </div>
+  </div>
+</section>
+
+<style>
+#s-spel{padding:0;overflow:hidden;position:relative;background:#0b1630}
+#s-spel.gedraaid{position:fixed;left:0;top:0;height:auto;transform-origin:0 0;z-index:5}
+#c{display:block;touch-action:none}
+/* Het venster centreert met margin:auto: is het hoger dan het scherm, dan begint het bovenaan en kun je scrollen, zonder dat de titel wegvalt. */
+.over{position:absolute;inset:0;display:flex;background:rgba(8,16,40,.62);padding:14px;box-sizing:border-box;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.over .tegel{margin:auto;max-width:420px;display:flex;flex-direction:column;gap:10px;padding:22px 24px}
+.over .kant{display:flex;flex-direction:column;gap:10px;min-width:0}
+.over h2{font-size:42px}
+.over .knoppen{display:flex;flex-direction:column;gap:9px;margin-top:6px}
+.over .koop{width:100%;padding:11px 12px;font-size:18px;box-sizing:border-box}
+.over .koop.rustig{background:var(--room);box-shadow:inset 0 0 0 2px var(--delfts),0 3px 0 #9d9684}
+#u-buit{display:flex;flex-wrap:wrap;gap:8px 16px;font-weight:800;font-size:19px;align-items:center}
+/* Liggend en laag scherm (iPhone): tekst links, knoppen in twee kolommen rechts, zodat alles in beeld staat. */
+#s-spel.laag .over{padding:10px}
+#s-spel.laag .over .tegel{max-width:740px;flex-direction:row;align-items:center;gap:22px;padding:16px 22px}
+#s-spel.laag .over .kant{flex:5 1 0;gap:7px}
+#s-spel.laag .over h2{font-size:34px}
+#s-spel.laag .over p{font-size:15px;line-height:1.3}
+#s-spel.laag .over .knoppen{flex:7 1 0;display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:0}
+#s-spel.laag .over .koop{padding:8px 10px;font-size:16px;line-height:1.2}
+#s-spel.laag .over .koop:not(.rustig){grid-column:1/-1}
+#s-spel.laag #u-buit{font-size:16px;gap:2px 14px}
+#s-spel.laag #u-buit .beurs{font-size:19px}
+@media (orientation:landscape) and (max-height:340px){
+  .over{padding:8px}
+  .over .tegel{padding:13px 20px}
+  .over h2{font-size:30px}
+  .over .koop{padding:7px 10px}
+}
+</style>
+<section id="s-spel" class="scherm" hidden>
+  <canvas id="c" width="960" height="540"></canvas>
+  <div id="pauze" class="over" hidden>
+    <div class="tegel">
+      <div class="kant">
+        <h2>Pauze</h2>
+        <p id="p-tekst"></p>
+      </div>
+      <div class="knoppen">
+        <button class="koop" id="p-verder">Verder spelen</button>
+        <button class="koop rustig" id="p-opnieuw">Opnieuw beginnen</button>
+        <button class="koop rustig" id="p-stop">Stoppen</button>
+        <button class="koop rustig" id="p-geluid">Geluid staat aan</button>
+        <button class="koop rustig" id="p-muziek">Muziek staat aan</button>
+        <button class="koop rustig" id="p-vol" hidden>Volledig scherm</button>
+      </div>
+    </div>
+  </div>
+  <div id="uitslag" class="over" hidden>
+    <div class="tegel">
+      <div class="kant">
+        <h2 id="u-titel"></h2>
+        <div class="sterren" id="u-sterren"></div>
+        <div id="u-buit"></div>
+        <p id="u-regels"></p>
+      </div>
+      <div class="knoppen">
+        <button class="koop" id="u-volgende">Volgende level</button>
+        <button class="koop rustig" id="u-opnieuw">Nog een keer</button>
+        <button class="koop rustig" id="u-kaart">Naar de reiskaart</button>
+        <button class="koop rustig" id="u-kisten">Kisten openen</button>
+        <button class="koop rustig" id="u-werk">Naar de werkplaats</button>
+        <button class="koop rustig" id="u-home">Terug naar het begin</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+<script src="data.js"></script>
+<script src="kunst.js"></script>
+<script src="sprites.js"></script>
+<script src="sprite.js"></script>
+<script src="torens.js"></script>
+<script src="vijanden.js"></script>
+<script src="helden.js"></script>
+<script src="krachten.js"></script>
+<script src="paden.js"></script>
+<script src="kaarten/lijst.js"></script>
+<script src="kaarten.js"></script>
+<script src="reis.js"></script>
+<script src="wereld.js"></script>
+<script src="leven.js"></script>
+<script src="openingen.js"></script>
+<script src="spel.js"></script>
+<script src="zicht.js"></script>
+<script src="ui.js"></script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+const { chromium } = require('/opt/npm-tools/node_modules/playwright');
+(async () => { const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome', headless: true, args: ['--no-sandbox'] });
+  for (const [n, w, h, r] of [['nu', 734, 315, null], ['vol', 852, 393, { t: 78, r: 59, b: 21, l: 59 }], ['volr', 393, 852, { t: 112, r: 0, b: 34, l: 0 }], ['ipadvol', 1180, 820, { t: 78, r: 0, b: 20, l: 0 }], ['breed', 900, 340, null]]) for (const s of n === 'vol' || n === 'ipadvol' ? ['spel', 'home', 'kaart', 'pauze', 'werkplaats'] : ['spel']) {
+    const p = await (await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 2 })).newPage(); p.on('pageerror', e => console.log(n, s, 'FOUT', e.message)); await p.route(/^https?:/, q => q.abort()); await p.addInitScript(r => { if (r) window.proefRanden = r; }, r); await p.goto('file:///home/claude/dijkwacht/index.html'); await p.waitForTimeout(400);
+    await p.evaluate(s => { S.sterren.fill(3); S.uitleg = 1; if (s === 'spel' || s === 'pauze') { begin('veldtocht', 4); if (s === 'pauze') pauzeer(true); } else naar(s); }, s); await p.waitForTimeout(1500);
+    if (r) await p.evaluate(w => { const d = document.createElement('div'); d.innerHTML = '<i style="position:fixed;z-index:99;left:' + (w === 852 ? 38 : 16) + 'px;top:24px;width:44px;height:44px;border-radius:50%;background:rgba(60,80,140,.85)"></i><i style="position:fixed;z-index:99;right:' + (w === 852 ? 38 : 16) + 'px;top:24px;width:154px;height:44px;border-radius:22px;background:rgba(60,80,140,.85)"></i>'; document.body.append(d); }, w);
+    await p.screenshot({ path: '/home/claude/test/app-' + n + '-' + s + '.png' }); await p.close(); }
+  await b.close(); })();

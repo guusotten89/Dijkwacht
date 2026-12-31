@@ -1,0 +1,14 @@
+<!doctype html><meta charset="utf-8"><title>Dijkwacht landschap</title>
+<body style="margin:0;background:#345">
+<script type="importmap">{ "imports": { "three": "../node_modules/three/build/three.module.js", "three/addons/": "../node_modules/three/examples/jsm/" } }</script>
+<script type="module">
+import { Plaat, bouwKaart, THREE } from './kern.js'; import { basis } from './basis.js';
+let plaat = null; const themas = {};
+window.DL = async (d, open, maat, sup) => {
+  if (!themas[d.thema]) themas[d.thema] = (await import('./themas/' + d.thema + '.js')).default;
+  if (!plaat || plaat.maat !== maat || plaat.sup !== sup) { if (plaat) { plaat.renderer.dispose(); plaat.renderer.forceContextLoss(); plaat.renderer.domElement.remove(); } const c = document.createElement('canvas'); document.body.append(c); plaat = new Plaat(c, maat, sup); }
+  const t0 = performance.now(), T = themas[d.thema], thema = T.sfeer ? Object.assign(Object.create(T), T.sfeer(d)) : T, k = bouwKaart(d, thema, basis, open), t1 = performance.now(); plaat.licht(k); plaat.render(k); const t2 = performance.now(), info = plaat.renderer.info.render; const url = plaat.renderer.domElement.toDataURL('image/png');
+  let n = 0; k.scene.traverse(o => { if (o.isMesh) { n += (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3 * (o.count || 1); if (!o.geometry.userData.vast) o.geometry.dispose(); if (o.isInstancedMesh) o.dispose(); if (o.material.map) { o.material.map.dispose(); } } }); 
+  return { url, info: ((t1 - t0) / 1000).toFixed(1) + ' s bouwen, ' + ((t2 - t1) / 1000).toFixed(1) + ' s renderen, ' + (n / 1e6).toFixed(1) + ' M driehoeken' };
+}; window.klaar = true;
+</script>

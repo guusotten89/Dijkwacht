@@ -1,0 +1,4 @@
+// node vraag.js nr "js-uitdrukking" : start een level (zonder plaat) en geef het antwoord
+const { chromium } = require('/opt/npm-tools/node_modules/playwright');
+(async () => { const [nr, js, stappen = '20'] = process.argv.slice(2), b = await chromium.launch({ executablePath: '/usr/bin/google-chrome', headless: true, args: ['--no-sandbox'] }), p = await (await b.newContext({ viewport: { width: 844, height: 390 } })).newPage(); p.on('pageerror', e => console.error('FOUT', e.message, (e.stack || '').split('\n').slice(1, 4).join('|'))); await p.route(/^https?:/, r => r.abort()); await p.goto('file:///home/claude/dijkwacht/index.html'); await p.waitForTimeout(300);
+  for (const n of nr.split(',')) console.log(n, JSON.stringify(await p.evaluate(([nr, js, s]) => { S.uitleg = 1; begin(nr > LEVELS.length ? 'eindeloos' : 'veldtocht', nr - 1); for (let k = 0; k < s; k++) stap(.05); return (0, eval)(js); }, [+n, js, +stappen]))); await b.close(); })();

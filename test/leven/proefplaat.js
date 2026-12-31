@@ -1,0 +1,6 @@
+// node proefplaat.js 4 13 ... : schrijft data/9NN.json (nr + 900 - valt samen met 911..? daarom 1000 + nr) voor levels, met mijn vrijhouden, en rendert dicht en open
+const { chromium } = require('/opt/npm-tools/node_modules/playwright'), fs = require('fs'), cp = require('child_process'), D = '/home/claude/render/landschap';
+(async () => { const nrs = process.argv.slice(2).map(Number), b = await chromium.launch({ executablePath: '/usr/bin/google-chrome', headless: true, args: ['--no-sandbox'] }), p = await b.newPage(); await p.route(/^https?:/, r => r.abort()); await p.goto('file:///home/claude/dijkwacht/index.html'); await p.waitForTimeout(300);
+  const l = await p.evaluate(nrs => nrs.map(n => kaartVan(LEVELS.concat([EINDELOOS])[n - 1], n)), nrs); await b.close();
+  for (const d of l) { const nr = d.nr; const nn = 9000 + nr, f = D + '/data/' + nn + '.json'; fs.writeFileSync(f, JSON.stringify({ ...d, nr: nn }));
+    try { for (const o of d.openingen.length ? [0, 1] : [0]) { console.log(cp.execFileSync('node', ['kaart.js', '--proef', '--groot', ...(o ? ['--open'] : []), String(nn)], { cwd: D, encoding: 'utf8' }).trim()); fs.renameSync(D + '/proef/k' + nn + '.png', '/home/claude/test/leven/p' + nr + (o ? 'o' : '') + '.png'); } } finally { fs.unlinkSync(f); } } })();

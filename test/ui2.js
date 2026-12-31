@@ -1,0 +1,10 @@
+const { chromium } = require('/opt/npm-tools/node_modules/playwright');
+(async () => {
+  const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome', headless: true, args: ['--no-sandbox'] }); const f = [];
+  const doe = async (w, h, naam, js, wacht) => { const p = await (await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1.5 })).newPage(); p.on('pageerror', e => f.push(naam + ' ' + e.message + (e.stack || '').split('\n')[1])); await p.route(/^https?:/, r => r.abort()); await p.goto('file:///home/claude/dijkwacht/index.html'); await p.waitForTimeout(300);
+    await p.evaluate(() => { S.kronen = 640; S.sterren = [3, 3, 2, 3, 2, 1].concat(new Array(18).fill(0)); S.up = { boogSchade: 7, boogBereik: 3, boogTempo: 15, boogCrit: 2, kriMacht: 12, kriHuid: 6, kriBand: 6 }; S.uitleg = 1; }); await p.evaluate(js); await p.waitForTimeout(wacht || 900); await p.screenshot({ path: '/home/claude/test/ui-' + naam + '.png' }); await p.close(); };
+  await doe(390, 844, 'w1', "naar('werkplaats')"); await doe(390, 844, 'w2', "naar('werkplaats'); werkTab='kring'; tekenWerkplaats(); $('s-werkplaats').scrollTop = 500"); await doe(844, 390, 'k', "naar('kaart'); $('s-kaart').scrollTop = 620"); await doe(1180, 820, 'w3', "naar('werkplaats')");
+  const spel = extra => "S.sterren.fill(3); begin('veldtocht', 3); G.goud[0] = 9000; roepWave(); G.plekken.forEach((p, i) => { bouw(p, TORENVOLGORDE[i % 5]); if (i < 7) { verbeter(p); verbeter(p); if (i !== 1) { specialiseer(p, i < 5 ? 'a' : 'b'); koopKracht(p, 0); koopKracht(p, 1); koopKracht(p, 0); } } }); for (let i = 0; i < 900; i++) stap(.05);" + extra;
+  await doe(960, 540, 's1', spel("openMenu(G.plekken[0]);"), 1800); await doe(960, 540, 's2', spel("G.goud[0] = 700; openMenu(G.plekken[2]); G.menu.gekozen = G.menu.knoppen[0];"), 1800); await doe(960, 540, 's3', "S.sterren.fill(0); begin('veldtocht', 0); openMenu(G.plekken[0])", 1500);
+  console.log(f.length ? f.join('\n') : 'geen fouten'); await b.close();
+})();

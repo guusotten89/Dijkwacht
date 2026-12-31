@@ -1,0 +1,3 @@
+/* node regio.js : schrijft de gegevens van de acht platen van de reiskaart (801 tot 808) */
+const fs = require('fs'), path = require('path'); const { chromium } = require('/opt/npm-tools/node_modules/playwright');
+(async () => { const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome', headless: true, args: ['--no-sandbox'] }), p = await b.newPage(); await p.route(/^https?:/, r => r.abort()); await p.goto('file:///home/claude/dijkwacht/index.html'); await p.waitForTimeout(300); for (const d of await p.evaluate(() => regioGegevens())) fs.writeFileSync(path.join(__dirname, 'data', d.nr + '.json'), JSON.stringify(d)); await b.close(); })();

@@ -1,0 +1,11 @@
+/* eigen proefrender: node kijk.js 961:dag 962:nacht [--groot] [--uit x,y,b,h] [--open] ; schrijft naar deze map als <nr>-<sfeer>.png */
+const fs=require('fs'),path=require('path');const {chromium}=require('/opt/npm-tools/node_modules/playwright');const sharp=require('/opt/npm-tools/node_modules/sharp');
+const L='/home/claude/render/landschap',K={x0:-130,y0:-100,b:1220,h:740},arg=process.argv.slice(2),groot=arg.includes('--groot'),open=arg.includes('--open');
+const ui=arg.indexOf('--uit'),uit=ui>=0?arg[ui+1].split(',').map(Number):null,ni=arg.indexOf('--naam');
+(async()=>{const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',headless:true,args:['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--allow-file-access-from-files']});
+const p=await b.newPage();p.setDefaultTimeout(0);p.on('crash',()=>{console.error('PAGINA GECRASHT');process.exit(3)});p.on('pageerror',e=>console.error('FOUT',e.message,(e.stack||'').split('\n').slice(1,4).join(' ')));p.on('console',m=>{const t=m.text();if((m.type()==='error'||m.type()==='warning'||t.startsWith('>'))&&!/GPU stall|swiftshader|Automatic fallback|deprecated/i.test(t))console.error('  [pagina] '+t.slice(0,400));});
+await p.goto('file://'+L+'/kaart.html');await p.waitForFunction(()=>window.klaar);
+for(const a of arg.filter((a,i)=>/^\d+(:\w+)?$/.test(a)&&(ni<0||i!==ni+1))){const [nr,sf]=a.split(':'),d=JSON.parse(fs.readFileSync(fs.existsSync(__dirname+'/'+nr+'.json')?__dirname+'/'+nr+'.json':L+'/data/'+nr+'.json'));if(sf)d.sfeer=sf;const maat=groot?2:1,sup=groot?1.6:1.5;
+try{const r=await p.evaluate(([d,o,m,s])=>DL(d,o,m,s),[d,open?d.openingen.map((_,i)=>i):[],maat,sup]);let s=sharp(await sharp(Buffer.from(r.url.split(',')[1],'base64')).resize(K.b*maat,K.h*maat,{kernel:'lanczos3'}).removeAlpha().png({compressionLevel:2}).toBuffer());
+if(uit){const z=uit[4]||1;s=s.extract({left:Math.round((uit[0]-K.x0)*maat),top:Math.round((uit[1]-K.y0)*maat),width:Math.round(uit[2]*maat),height:Math.round(uit[3]*maat)});if(z!==1){s=sharp(await s.png().toBuffer()).resize(Math.round(uit[2]*maat*z));}}const f=(ni>=0?arg[ni+1]:nr+'-'+(sf||'std'))+'.png';await s.png().toFile(path.join(__dirname,f));console.log(f,r.info);}catch(e){console.error('MISLUKT',e.message.slice(0,900));}}
+await b.close();})();
