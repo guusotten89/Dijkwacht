@@ -1,0 +1,409 @@
+{
+ "soldaat-0": {
+  "src": "sprites/soldaat-0.webp",
+  "cel": 192,
+  "anker": [
+   81,
+   150
+  ],
+  "schaal": 0.28,
+  "hoog": 96,
+  "anim": {
+   "rust": [
+    0,
+    4,
+    4
+   ],
+   "loop": [
+    1,
+    8,
+    16
+   ],
+   "aanval": [
+    2,
+    9,
+    14
+   ],
+   "sterf": [
+    3,
+    7,
+    11
+   ]
+  },
+  "eens": {
+   "aanval": 4,
+   "sterf": 4
+  },
+  "pas": 16.59
+ },
+ "soldaat-1": {
+  "src": "sprites/soldaat-1.webp",
+  "cel": 192,
+  "anker": [
+   81,
+   150
+  ],
+  "schaal": 0.2857,
+  "hoog": 99,
+  "anim": {
+   "rust": [
+    0,
+    4,
+    4
+   ],
+   "loop": [
+    1,
+    8,
+    16
+   ],
+   "aanval": [
+    2,
+    9,
+    14
+   ],
+   "sterf": [
+    3,
+    7,
+    11
+   ]
+  },
+  "eens": {
+   "aanval": 4,
+   "sterf": 4
+  },
+  "pas": 16.93
+ },
+ "soldaat-2": {
+  "src": "sprites/soldaat-2.webp",
+  "cel": 192,
+  "anker": [
+   81,
+   150
+  ],
+  "schaal": 0.2914,
+  "hoog": 96,
+  "anim": {
+   "rust": [
+    0,
+    4,
+    4
+   ],
+   "loop": [
+    1,
+    8,
+    16
+   ],
+   "aanval": [
+    2,
+    9,
+    14
+   ],
+   "sterf": [
+    3,
+    7,
+    11
+   ]
+  },
+  "eens": {
+   "aanval": 4,
+   "sterf": 4
+  },
+  "pas": 17.27
+ },
+ "soldaat-3": {
+  "src": "sprites/soldaat-3.webp",
+  "cel": 192,
+  "anker": [
+   81,
+   150
+  ],
+  "schaal": 0.2971,
+  "hoog": 99,
+  "anim": {
+   "rust": [
+    0,
+    4,
+    4
+   ],
+   "loop": [
+    1,
+    8,
+    16
+   ],
+   "aanval": [
+    2,
+    9,
+    14
+   ],
+   "sterf": [
+    3,
+    7,
+    11
+   ]
+  },
+  "eens": {
+   "aanval": 4,
+   "sterf": 4
+  },
+  "pas": 17.61
+ },
+ "soldaat-4": {
+  "src": "sprites/soldaat-4.webp",
+  "cel": 192,
+  "anker": [
+   81,
+   150
+  ],
+  "schaal": 0.3028,
+  "hoog": 99,
+  "anim": {
+   "rust": [
+    0,
+    4,
+    4
+   ],
+   "loop": [
+    1,
+    8,
+    16
+   ],
+   "aanval": [
+    2,
+    9,
+    14
+   ],
+   "sterf": [
+    3,
+    7,
+    11
+   ]
+  },
+  "eens": {
+   "aanval": 4,
+   "sterf": 4
+  },
+  "pas": 17.95
+ },
+ "soldaat-5": {
+  "src": "sprites/soldaat-5.webp",
+  "cel": 192,
+  "anker": [
+   81,
+   150
+  ],
+  "schaal": 0.32,
+  "hoog": 101,
+  "anim": {
+   "rust": [
+    0,
+    4,
+    4
+   ],
+   "loop": [
+    1,
+    8,
+    16
+   ],
+   "aanval": [
+    2,
+    9,
+    14
+   ],
+   "sterf": [
+    3,
+    7,
+    11
+   ]
+  },
+  "eens": {
+   "aanval": 4,
+   "sterf": 4
+  },
+  "pas": 18.96
+ },
+ "soldaat-paladijn-0": {
+  "src": "sprites/soldaat-paladijn-0.webp",
+  "cel": 192,
+  "anker": [
+   81,
+   150
+  ],
+  "schaal": 0.32,
+  "hoog": 94,
+  "anim": {
+   "rust": [
+    0,
+    4,
+    4
+   ],
+   "loop": [
+    1,
+    8,
+    16
+   ],
+   "aanval": [
+    2,
+    9,
+    14
+   ],
+   "sterf": [
+    3,
+    7,
+    11
+   ]
+  },
+  "eens": {
+   "aanval": 4,
+   "sterf": 4
+  },
+  "pas": 18.96
+ },
+ "soldaat-paladijn-1": {
+  "src": "sprites/soldaat-paladijn-1.webp",
+  "cel": 192,
+  "anker": [
+   81,
+   150
+  ],
+  "schaal": 0.3314,
+  "hoog": 103,
+  "anim": {
+   "rust": [
+    0,
+    4,
+    4
+   ],
+   "loop": [
+    1,
+    8,
+    16
+   ],
+   "aanval": [
+    2,
+    9,
+    14
+   ],
+   "sterf": [
+    3,
+    7,
+    11
+   ]
+  },
+  "eens": {
+   "aanval": 4,
+   "sterf": 4
+  },
+  "pas": 19.64
+ },
+ "soldaat-berserker-0": {
+  "src": "sprites/soldaat-berserker-0.webp",
+  "cel": 192,
+  "anker": [
+   81,
+   150
+  ],
+  "schaal": 0.3085,
+  "hoog": 96,
+  "anim": {
+   "rust": [
+    0,
+    4,
+    4
+   ],
+   "loop": [
+    1,
+    8,
+    16
+   ],
+   "aanval": [
+    2,
+    9,
+    14
+   ],
+   "sterf": [
+    3,
+    7,
+    11
+   ]
+  },
+  "eens": {
+   "aanval": 4,
+   "sterf": 4
+  },
+  "pas": 18.29
+ },
+ "soldaat-berserker-1": {
+  "src": "sprites/soldaat-berserker-1.webp",
+  "cel": 192,
+  "anker": [
+   81,
+   150
+  ],
+  "schaal": 0.3257,
+  "hoog": 102,
+  "anim": {
+   "rust": [
+    0,
+    4,
+    4
+   ],
+   "loop": [
+    1,
+    8,
+    16
+   ],
+   "aanval": [
+    2,
+    9,
+    14
+   ],
+   "sterf": [
+    3,
+    7,
+    11
+   ]
+  },
+  "eens": {
+   "aanval": 4,
+   "sterf": 4
+  },
+  "pas": 19.3
+ },
+ "soldaat-boer": {
+  "src": "sprites/soldaat-boer.webp",
+  "cel": 192,
+  "anker": [
+   81,
+   150
+  ],
+  "schaal": 0.28,
+  "hoog": 97,
+  "anim": {
+   "rust": [
+    0,
+    4,
+    4
+   ],
+   "loop": [
+    1,
+    8,
+    16
+   ],
+   "aanval": [
+    2,
+    9,
+    14
+   ],
+   "sterf": [
+    3,
+    7,
+    11
+   ]
+  },
+  "eens": {
+   "aanval": 4,
+   "sterf": 4
+  },
+  "pas": 16.59
+ }
+}

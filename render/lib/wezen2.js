@@ -19,16 +19,16 @@ function maas(geo, m, o = {}) {
     profiel = [[straal, hoogte], ...] van onder naar boven. De onderrand krijgt `tanden` punten die `diep` omlaag steken. Gebruik een dubbelzijdig materiaal. */
 export function rafelrok(profiel, m, o = {}) {
   const lijn = new THREE.SplineCurve(profiel.map(p => new THREE.Vector2(p[0], p[1]))).getPoints(o.stappen ?? 10), n = lijn.length;
-  const Z = o.zijden ?? 54, start = o.start ?? 0, boog = o.boog ?? TAU, tanden = o.tanden ?? 9, diep = o.diep ?? .08, pos = [], idx = [];
+  const Z = o.zijden ?? 54, start = o.start ?? 0, boog = o.boog ?? TAU, tanden = o.tanden ?? 9, diep = o.diep ?? .08, pos = [], idx = [], uv = [];
   for (let j = 0; j <= Z; j++) {
     const u = j / Z, a = start + boog * u, punt = 1 - Math.abs(((u * tanden) % 1) - .5) * 2, lang = .6 + .4 * Math.sin(u * tanden * 2.4 + 1);
     for (let i = 0; i < n; i++) {
       const zak = i === 0 ? -diep * punt * lang : i === 1 ? -diep * punt * lang * .3 : 0, r = lijn[i].x * (i === 0 ? 1 + .04 * punt : 1);
-      pos.push(Math.sin(a) * r, lijn[i].y + zak, Math.cos(a) * r);
+      pos.push(Math.sin(a) * r, lijn[i].y + zak, Math.cos(a) * r); uv.push(u * 2, i / (n - 1));
     }
   }
   for (let j = 0; j < Z; j++) for (let i = 0; i < n - 1; i++) { const p = j * n + i, q = p + n; idx.push(p, q, p + 1, p + 1, q, q + 1); }
-  const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setIndex(idx); geo.computeVertexNormals();
+  const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); geo.setIndex(idx); geo.computeVertexNormals();
   return maas(geo, m, o);
 }
 /** kroon({ straal, punten, hoog, goud, steen, bol }): band met punten en stenen rond de Y-as, onderkant op y = 0. */

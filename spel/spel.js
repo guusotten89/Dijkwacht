@@ -38,7 +38,7 @@ function dichtstOpPad(x, y) {
    en elke stoot kiest zijn eigen ingang. Een op de vier waves is een stormloop: een lange stroom van een soort. De laatste wave is het zwaarst.
    Meer man betekent ieder wat minder taai en minder goud; L.menigte zegt hoeveel meer man. */
 function stoten(groepen, open, nieuw, n, L, rng) {
-  const licht = t => ['vechter', 'snel', 'zwerm', undefined].includes(VIJ[t].rol) && VIJ[t].kost < 90, storm = !nieuw && n > 2 && n % 4 === 3 && n !== L.waves, groot = groepen.filter(q => licht(q.t)).sort((a, b) => b.n - a.n)[0];
+  const licht = t => ['vechter', 'snel', 'zwerm', undefined].includes(VIJ[t].rol) && VIJ[t].kost < 90 && !VIJ[t].vlieg, storm = !nieuw && n > 2 && n % 4 === 3 && n !== L.waves, groot = groepen.filter(q => licht(q.t)).sort((a, b) => b.n - a.n)[0];
   const slot = !L.eindeloos && n === L.waves ? 1.35 : 1, rijen = groepen.map(q => {
     let M = 1; const ruim = (L.menigte || 1.5) * (n === 1 ? .8 : 1);
     if (licht(q.t)) M = ruim * (storm ? (q === groot ? 1.9 : .5) : 1); else if (q.n > 1) M = 1 + (ruim - 1) * .5;
@@ -48,7 +48,7 @@ function stoten(groepen, open, nieuw, n, L, rng) {
   });
   const volg = []; rijen.sort((a, b) => VIJ[a[0].t].kost - VIJ[b[0].t].kost);      // om en om, het lichte volk voorop en het zware erachteraan
   const max = Math.max(...rijen.map(r => r.length)); for (let k = 0; k < max; k++) for (const r of rijen) { const plek = r.length === max ? k : k - Math.floor((max - r.length) / 2); if (r[plek]) volg.push(r[plek]); }
-  const lengte = l => l.reduce((a, q) => a + Math.max(.8, (q.n - 1) * q.gat) + 2.6, 0), minst = L.eindeloos ? Math.min(22, 8 + n) : Math.min(38, 7 + 2.1 * n), gevolg = L.types.filter(q => !q[2] && q[1] <= n && VIJ[q[0]].bende && licht(q[0])).map(q => q[0]).slice(0, 4);      // een korte wave krijgt gevolg: gewone bendeleden tussen de zware jongens door
+  const lengte = l => l.reduce((a, q) => a + Math.max(.8, (q.n - 1) * q.gat) + 2.6, 0), minst = L.eindeloos ? Math.min(22, 8 + n) : Math.min(38, 7 + 2.1 * n), gevolg = L.types.filter(q => !q[2] && q[1] <= n && VIJ[q[0]].bende && licht(q[0]) && VIJ[q[0]].rol === 'vechter' && !VIJ[q[0]].schot && !VIJ[q[0]].ontplof).map(q => q[0]).slice(0, 3);      // een korte wave krijgt gevolg: gewone bendeleden tussen de zware jongens door
   for (let k = 0; gevolg.length && lengte(volg) < minst && k < 14; k++) { const m = 5 + Math.floor(rng() * 4), t = gevolg[(k + n) % gevolg.length]; volg.splice(Math.min(volg.length, 1 + k * 2), 0, { t, n: m, goudM: .35, hp: .5, gat: Math.max(.5, Math.min(1.1, VIJ[t].gat * .7)) }); }
   let t = 0; volg.forEach((q, k) => { q.start = t; q.pad = k === 0 && nieuw ? nieuw.pad : open[(k + n) % open.length]; t += Math.max(.8, (q.n - 1) * q.gat) + (storm ? 1.2 : 2.4 + rng() * 1.6); if (open.length > 1 && !storm) t -= Math.min(2.2, q.n * q.gat * .35); });      // met meer ingangen lopen de stoten wat door elkaar
   volg.duur = Math.max(...volg.map(q => q.start + q.n * q.gat)); return volg;
@@ -66,13 +66,13 @@ function maakWave(n, L, rng, aantalPaden, factor) {
   }
   const open = openPaden(L, n, aantalPaden), nieuw = (L.openingen || []).find(o => o.wave === n);      // alleen paden die op deze wave open zijn
   let groepen = keuze.map((t, i) => {
-    const deel = budget * (VIJ[t].bende ? 1.5 : .5) / keuze.reduce((s, q) => s + (VIJ[q].bende ? 1.5 : .5), 0), aantal = Math.max(1, Math.round(deel / VIJ[t].kost)), hp = Math.max(.4, Math.min(1, deel * 1.7 / VIJ[t].kost));      // een zwaargewicht die eigenlijk te duur is voor deze wave komt alleen, en wat zwakker
-    const troep = VIJ[t].bende && aantal > 1 && ['vechter', 'snel', 'zwerm'].includes(VIJ[t].rol) ? 1.7 : 1, man = VIJ[t].bende ? Math.round(aantal * troep) : Math.min(aantal, 9), M = man / aantal;      // een bende komt als troep: meer man, ieder wat minder taai en met minder goud op zak; een zwerm wezens blijft klein, maar is dan taaier
+    const wicht = t => VIJ[t].vlieg ? .5 : t === L.types[0][0] ? 2 : VIJ[t].rol === 'zwerm' || VIJ[t].dief ? .55 : VIJ[t].schot ? .75 : 1.4, deel = budget * wicht(t) / keuze.reduce((s, q) => s + wicht(q), 0), aantal = Math.max(1, Math.round(deel / VIJ[t].kost)), hp = Math.max(.4, Math.min(1, deel * 1.7 / VIJ[t].kost));      // een zwaargewicht die eigenlijk te duur is voor deze wave komt alleen, en wat zwakker
+    const troep = VIJ[t].bende && !VIJ[t].vlieg && aantal > 1 && ['vechter', 'snel', 'zwerm'].includes(VIJ[t].rol) ? 1.7 : 1, man = VIJ[t].bende ? Math.round(aantal * troep) : Math.min(aantal, 9), M = man / aantal;      // een bende komt als troep: meer man, ieder wat minder taai en met minder goud op zak; een zwerm wezens blijft klein, maar is dan taaier
     return { t, n: man, goudM: 1 / M, gat: Math.min(VIJ[t].gat / M, 24 / man), start: i * 3.5, pad: open[(i + n) % open.length], hp: hp / M };
   });
   groepen = stoten(groepen, open, nieuw, n, L, rng);
   if (L.baas && n === L.waves) groepen.push({ t: L.baasType || 'ko', n: 1, gat: 1, start: Math.max(9, groepen.duur * .55), pad: 0, hp: L.baasHp || 1, levens: L.baasLevens });
-  if (L.eindeloos && n % 10 === 0) groepen.push({ t: 'ko', n: 1, gat: 1, start: Math.max(6, groepen.duur * .5), pad: open[n / 10 % open.length], hp: 0.35, levens: 5 });
+  if (L.eindeloos && n % 15 === 0) { const rij = ['bg8', 'bz8', 'bb8', 'bd8', 'bj8', 'bi8', 'bs8', 'ko'], t = rij[(n / 15 - 1) % rij.length]; groepen.push({ t, n: 1, gat: 1, start: Math.max(6, groepen.duur * .5), pad: open[n / 15 % open.length], hp: 2000 / VIJ[t].hp, levens: 5 }); }      // om de vijftien waves een aanvoerder
   return groepen;
 }
 
@@ -93,7 +93,7 @@ function startSpel(modus, levelIdx, proef) {      // proef: 4 (alleen bepaalde t
   G = {
     modus, levelIdx, L, coop, proef, dicht, torensMag: regel ? regel.t : null, proefHp: proef ? proefHp(proef, levelIdx) : 1, paden, plekken, wereld, rng, tijd: 0, snelheid: 1, pauze: false, klaar: false,
     levens: maxLevens, maxLevens, goud: coop ? [Math.round(start * .7), Math.round(start * .7)] : [start, 0],
-    graad, vijanden: [], soldaten: [], projectielen: [], deeltjes: [], teksten: [], torens: [], vliegers: [], plassen: [], resten: [],
+    graad, vijanden: [], soldaten: [], projectielen: [], deeltjes: [], teksten: [], torens: [], vliegers: [], plassen: [], resten: [], kraters: [],
     wave: 0, waves: null, wachtrij: [], volgendeIn: null, volgendeMax: 1,
     spreuk: { versterking: 0, [gekozenSpreuk()]: 0 }, spreuk2: gekozenSpreuk(), fx: [], telling: { torenPiek: 0, spreuken: 0, vroeg: 0 }, uitleg: null, richt: null, menu: null, rally: null,
     held: null, heldKies: false, heldFx: [], straks: [],
@@ -250,9 +250,11 @@ function maakVijand(t, padIdx, hpM, levens, afst, golf) {
   const d = VIJ[t], e = { t, d, hpM, golf: golf || G.wave, zwak: 0, hp: d.hp * hpM, max: d.hp * hpM, pad: typeof padIdx === 'number' ? G.paden[padIdx] : padIdx, afst: afst || 0, roep: d.roept ? d.roept.elke : 0, rust: 0, seg: 0, x: 0, y: 0, dx: 1, dy: 0,
     zij: rnd(-9, 9), kostLevens: levens || d.levens, blok: null, traag: 0, brand: 0, brandDps: 0, aanval: .6, heel: 2.5, dood: false, wiebel: Math.random() * TAU, wit: 0 };
   zetVijand(e); monsterBegin(e); G.vijanden.push(e);
-  if (!G.gezien[t]) { G.gezien[t] = true; S.gezien[t] = 1; if (G.wave > 1 || t !== 'k') meld(d.naam + ': ' + d.tip, 4.5); }
+  if (!G.gezien[t]) { G.gezien[t] = true; S.gezien[t] = 1; if (G.wave > 1 || t !== 'bg1') meld(d.naam + ': ' + d.tip, 4.5); }
   return e;
 }
+/* een skelet kruipt uit de grond: gat, groene gloed en opspattende aarde */
+function opstaan(e, na) { e.opT = G.tijd + (na || 0); grafgat(e.x, e.y); stof(e.x, e.y, '#7a5a3a', 12); G.deeltjes.push({ soort: 'ring', x: e.x, y: e.y, r: 24, kleur: '#7dff5a', leven: .7, max: .7, vx: 0, vy: 0 }); piepSoms('graf', 90, .35, 'sawtooth', .035, 200); }
 function zetVijand(e) {
   const q = puntOpPad(e.pad, e.afst, e.seg);
   e.seg = q.seg; e.dx = q.dx; e.dy = q.dy; e.x = q.x - q.dy * e.zij; e.y = q.y + q.dx * e.zij;
@@ -289,7 +291,7 @@ function knal(x, y, straal) {
   stof(x, y, '#ffb03a', 9); G.schud = Math.max(G.schud, .12); if (typeof grondStoot === 'function') grondStoot(x, y, Math.min(1, straal / 100));
 }
 function ontplof(x, y, straal, lo, hi, m, brand, bom) {
-  knal(x, y, straal);
+  knal(x, y, straal); krater(x, y, straal);
   const eigen = bom && bom.toren, rand = eigen && mijl('morSchade', 0) ? 1 : .7, door = eigen && mijl('morSchade', 2) ? .7 : 0;
   for (const e of G.vijanden) {
     if (e.dood) continue;
@@ -383,8 +385,9 @@ function stapSoldaat(s, dt) {
 function stapVijand(e, dt) {
   if (e.wit > 0) e.wit -= dt;
   if (e.zwak > 0) e.zwak -= dt;
+  if (e.opT != null && G.tijd < e.opT + 1.1) { if (Math.random() < .5) stof(e.x + rnd(-8, 8), e.y + 1, '#6a5038', 1); return; }      // kruipt nog uit de grond
   if (e.rust > 0) { e.rust -= dt; return; }
-  if (e.d.roept) { e.roep -= dt; if (e.roep <= 0) { e.roep = e.d.roept.elke; e.daadT = G.tijd; for (let i = 0; i < e.d.roept.n; i++) maakVijand(e.d.roept.t, e.pad, e.hpM * .8 / (e.d.baas ? Math.max(1, G.L.baasHp || 1) : 1), null, Math.max(0, e.afst - 14 - i * 9), e.golf); G.deeltjes.push({ soort: 'ring', x: e.x, y: e.y, r: 50, kleur: '#d6a6ff', leven: .5, max: .5, vx: 0, vy: 0 }); } }
+  if (e.d.roept) { e.roep -= dt; if (e.roep <= 0) { e.roep = e.d.roept.elke; e.daadT = G.tijd; const graf = e.d.roept.t === 'bv1', vooraan = graf ? 18 : -14; for (let i = 0; i < e.d.roept.n; i++) { const m = maakVijand(e.d.roept.t, e.pad, e.hpM * .8 / (e.d.baas ? Math.max(1, G.L.baasHp || 1) : 1), null, klem(e.afst + vooraan + (graf ? i * 15 : -i * 9), 0, e.pad.len - 30), e.golf); m.goudM = graf ? .25 : undefined; if (graf) opstaan(m, i * .18); } if (!graf) G.deeltjes.push({ soort: 'ring', x: e.x, y: e.y, r: 34, kleur: '#ffe0a0', leven: .5, max: .5, vx: 0, vy: 0 }); } }
   if (e.traag > 0) e.traag -= dt;
   if (e.brand > 0) { e.brand -= dt; raakStil(e, e.brandDps * dt); if (e.dood) return; }
   if (e.d.heelt) {
@@ -596,6 +599,7 @@ function stap(dt) {
   for (const t of G.teksten) { t.leven -= dt; t.y -= 26 * dt; }
   G.vijanden = G.vijanden.filter(e => !e.dood);
   G.soldaten = G.soldaten.filter(s => !s.weg);
+  if (G.kraters && G.kraters.length) G.kraters = G.kraters.filter(k => G.tijd - k.t < k.duur);
   if (G.resten.length) G.resten = G.resten.filter(r => G.tijd - r.t < r.duur);
   if (G.vliegers.length) G.vliegers = G.vliegers.filter(v => !v.weg);
   G.projectielen = G.projectielen.filter(p => !p.weg);
@@ -675,6 +679,7 @@ function teken() {
   g.scale(G.cam.z, G.cam.z); g.translate(-G.cam.x, -G.cam.y);
   tekenOndergrond(g);
   tekenWereldOnder(g, G.wereld, G.tijd);
+  if (G.kraters.length) tekenKraters(g, G.tijd);
   if (G.plassen.length) tekenPlassen(g, G.tijd);
   if (G.dicht.length) tekenVersperringen(g);
   if (G.coop) for (const p of G.plekken) { g.strokeStyle = SPELER[p.eig]; g.lineWidth = 3; ell(g, p.x, p.y, 28, 15); g.stroke(); }

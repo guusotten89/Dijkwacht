@@ -439,13 +439,13 @@
    104,
    182
   ],
-  "schaal": 0.397,
+  "schaal": 0.2829,
   "hoog": 103,
   "anim": {
    "loop": [
     0,
     8,
-    18.96
+    26.61
    ],
    "rust": [
     1,
@@ -473,7 +473,7 @@
    "schiet": 4,
    "sterf": 4
   },
-  "pas": 44.31
+  "pas": 31.57
  },
  "bijz-elf-2": {
   "src": "sprites/bijz-elf-2.webp",
@@ -482,13 +482,13 @@
    104,
    182
   ],
-  "schaal": 0.397,
+  "schaal": 0.2928,
   "hoog": 103,
   "anim": {
    "loop": [
     0,
     8,
-    18.96
+    25.71
    ],
    "rust": [
     1,
@@ -516,7 +516,7 @@
    "schiet": 4,
    "sterf": 4
   },
-  "pas": 44.31
+  "pas": 32.68
  },
  "bijz-matroos": {
   "src": "sprites/bijz-matroos.webp",
@@ -525,13 +525,13 @@
    96,
    168
   ],
-  "schaal": 0.3706,
+  "schaal": 0.278,
   "hoog": 109,
   "anim": {
    "loop": [
     0,
     8,
-    19.34
+    25.79
    ],
    "rust": [
     1,
@@ -553,7 +553,7 @@
    "aanval": 4,
    "sterf": 4
   },
-  "pas": 43.43
+  "pas": 32.57
  },
  "bijz-vuurwerktoren-0": {
   "src": "sprites/bijz-vuurwerktoren-0.webp",

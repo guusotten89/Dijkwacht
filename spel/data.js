@@ -17,32 +17,7 @@ function zaadRng(a) {
 }
 
 /* Vijanden. kost = gewicht in het wavebudget, gat = seconden tussen twee van dezelfde soort. */
-const VIJ = {
-  k:   { naam: 'Slijkkruiper',  hp: 22,   sp: 36, goud: 3,   kost: 6,   gat: 0.9,  schade: [1, 4],   levens: 1, r: 10, tip: 'Zwak, maar ze komen met velen.' },
-  r:   { naam: 'Moerasrat',     hp: 30,   sp: 62, goud: 5,   kost: 9,   gat: 0.55, schade: [1, 3],   levens: 1, r: 8,  tip: 'Snel. Houd ze tegen met soldaten.' },
-  v:   { naam: 'Veenknecht',    hp: 85,   sp: 28, goud: 10,   kost: 18,  gat: 1.4,  schade: [4, 8],   levens: 1, pantser: 0.2, r: 12, tip: 'Taai en licht gepantserd.' },
-  kev: { naam: 'Schildkever',   hp: 170,  sp: 25, goud: 23,  kost: 38,  gat: 2.1,  schade: [6, 10],  levens: 2, pantser: 0.65, r: 13, tip: 'Zwaar pantser. Magie en mortieren helpen.' },
-  dw:  { naam: 'Dwaallicht',    hp: 75,   sp: 46, goud: 12,  kost: 22,  gat: 1.1,  schade: [2, 6],   levens: 1, magie: 0.7, r: 9, tip: 'Bestand tegen magie. Gebruik pijlen.' },
-  vl:  { naam: 'Rietvleermuis', hp: 60,   sp: 50, goud: 14,  kost: 26,  gat: 1.2,  schade: [0, 0],   levens: 1, vlieg: true, r: 10, tip: 'Vliegt over soldaten heen. Alleen bogen en magiërs raken hem.' },
-  sj:  { naam: 'Veensjamaan',   hp: 110,  sp: 27, goud: 22,  kost: 36,  gat: 3.2,  schade: [3, 6],   levens: 1, magie: 0.4, heelt: true, r: 11, tip: 'Geneest vijanden om zich heen. Schakel hem eerst uit.' },
-  tr:  { naam: 'Moerastrol',    hp: 820,  sp: 19, goud: 95,  kost: 150, gat: 6,    schade: [20, 40], levens: 3, pantser: 0.1, r: 18, tip: 'Enorm sterk. Bundel je vuur.' },
-  wo:  { naam: 'IJswolf',       hp: 62,   sp: 80, goud: 8,   kost: 15,  gat: 0.7,  schade: [3, 6],   levens: 1, koud: true, r: 12, hoog: 34, tip: 'Razendsnel en niet te vertragen.' },
-  sp:  { naam: 'Grotspin',      hp: 130,  sp: 40, goud: 20,  kost: 34,  gat: 1.8,  schade: [5, 9],   levens: 1, kroost: { t: 'spk', n: 3 }, r: 12, hoog: 32, tip: 'Barst open in drie spinnetjes als ze sneuvelt.' },
-  spk: { naam: 'Spinnetje',     hp: 16,   sp: 66, goud: 2,   kost: 3,   gat: 0.4,  schade: [1, 2],   levens: 1, r: 6, hoog: 18, tip: 'Klein, snel en met velen.' },
-  ru:  { naam: 'Zwijnruiter',   hp: 150,  sp: 66, goud: 19,  kost: 32,  gat: 1.6,  schade: [7, 12],  levens: 2, pantser: 0.2, r: 14, hoog: 54, tip: 'Snelle ruiter. Zet soldaten vooraan.' },
-  gh:  { naam: 'Dwaalspook',    hp: 95,   sp: 36, goud: 17,  kost: 28,  gat: 1.6,  schade: [0, 0],   levens: 1, pantser: 0.9, ijl: true, r: 11, hoog: 44, tip: 'Glipt langs soldaten en lacht om pijlen. Alleen magie raakt hem goed.' },
-  sk:  { naam: 'Grafwachter',   hp: 140,  sp: 30, goud: 18,  kost: 30,  gat: 1.7,  schade: [6, 11],  levens: 1, pantser: 0.45, herrijs: true, r: 11, hoog: 48, tip: 'Staat een keer weer op. Versla hem twee keer.' },
-  ak:  { naam: 'Askrijger',     hp: 230,  sp: 30, goud: 38,  kost: 60,  gat: 2.6,  schade: [12, 20], levens: 2, pantser: 0.4, magie: 0.4, vuurvast: true, r: 15, hoog: 60, tip: 'Gloeiend harnas: brand deert hem niet.' },
-  b0:  { naam: 'Krabbenkoning', hp: 4500, sp: 15, goud: 300, kost: 900, gat: 1, schade: [30, 50], levens: 6, pantser: 0.55, r: 26, hoog: 62, baas: true, tip: 'Een pantser als een schild. Gebruik magie.' },
-  b1:  { naam: 'Reuzenram',     hp: 4500, sp: 24, goud: 300, kost: 900, gat: 1, schade: [30, 50], levens: 6, pantser: 0.15, r: 26, hoog: 66, baas: true, tip: 'Hij stormt door. Houd hem op met soldaten.' },
-  b2:  { naam: 'Zwammenvorst',  hp: 4500, sp: 14, goud: 300, kost: 900, gat: 1, schade: [30, 50], levens: 6, magie: 0.3, roept: { t: 'k', n: 3, elke: 7 }, r: 24, hoog: 78, baas: true, tip: 'Strooit slijkkruipers uit zijn hoed.' },
-  b3:  { naam: 'IJsreus',       hp: 5200, sp: 13, goud: 320, kost: 900, gat: 1, schade: [40, 60], levens: 6, pantser: 0.3, koud: true, roept: { t: 'wo', n: 2, elke: 9 }, r: 24, hoog: 84, baas: true, tip: 'Roept ijswolven en is niet te vertragen.' },
-  b4:  { naam: 'Spinnenmoeder', hp: 4500, sp: 16, goud: 300, kost: 900, gat: 1, schade: [30, 50], levens: 6, roept: { t: 'spk', n: 4, elke: 6 }, kroost: { t: 'sp', n: 2 }, r: 26, hoog: 70, baas: true, tip: 'Blijft spinnetjes leggen. Mortieren ruimen ze op.' },
-  b5:  { naam: 'Zwijnenhoofdman', hp: 4500, sp: 26, goud: 320, kost: 900, gat: 1, schade: [35, 55], levens: 6, pantser: 0.3, r: 26, hoog: 100, baas: true, tip: 'De snelste veldheer. Bouw diep in het pad.' },
-  b6:  { naam: 'Moerasheks',    hp: 4200, sp: 14, goud: 320, kost: 900, gat: 1, schade: [20, 40], levens: 6, magie: 0.6, heelt: true, roept: { t: 'gh', n: 1, elke: 8 }, r: 22, hoog: 80, baas: true, tip: 'Geneest haar leger en roept spoken. Pijlen en mortieren!' },
-  b7:  { naam: 'Grafkoning',    hp: 4500, sp: 14, goud: 340, kost: 900, gat: 1, schade: [35, 55], levens: 6, pantser: 0.45, herrijs: true, roept: { t: 'sk', n: 1, elke: 8 }, r: 22, hoog: 96, baas: true, tip: 'Staat weer op en wekt grafwachters.' },
-  ko:  { naam: 'Schaduwvorst', hoog: 90,    hp: 4500, sp: 13, goud: 600, kost: 900, gat: 1,    schade: [40, 70], levens: 20, pantser: 0.3, magie: 0.3, r: 24, baas: true, tip: 'Een veldheer van de schaduw. Alles op hem!' }
-};
+const VIJ = {};      // alle vijanden staan in bestiarium.js
 
 /* Torens: drie bouwniveaus per potje (met goud), los van de permanente upgrades (met kronen). */
 const TORENS = {
@@ -222,11 +197,11 @@ const besteHeld = () => Math.max(...HELDVOLGORDE.map(id => typeof heldNiveau ===
 const bits = n => { let c = 0; for (; n; n >>= 1) c += n & 1; return c; };
 const PRESTATIES = [
   { id: 'eerste', naam: 'Eerste wacht', wat: 'Win je eerste level', kr: 20, stand: () => [S.sterren.filter(s => s > 0).length, 1] },
-  { id: 'veldheer', naam: 'Veldheer geveld', wat: 'Versla een veldheer in de veldtocht', kr: 30, stand: () => [LEVELS.filter((L, i) => L.baas && S.sterren[i] > 0).length, 1] },
+  { id: 'veldheer', naam: 'Aanvoerder geveld', wat: 'Versla een aanvoerder in de veldtocht', kr: 30, stand: () => [LEVELS.filter((L, i) => L.baas && S.sterren[i] > 0).length, 1] },
   { id: 'ster15', naam: 'Sterrenjager', wat: 'Verzamel 15 sterren', kr: 40, stand: () => [sterrenTotaal(), 15] },
   { id: 'ster36', naam: 'Halverwege de hemel', wat: 'Verzamel 125 sterren', kr: 80, stand: () => [sterrenTotaal(), 125] },
   { id: 'ster72', naam: 'Smetteloos', wat: 'Haal alle 250 sterren', kr: 200, stand: () => [sterrenTotaal(), AANTAL_LEVELS * 5] },
-  { id: 'einde', naam: 'Het licht keert terug', wat: 'Versla de Schaduwvorst', kr: 150, stand: () => [S.sterren[AANTAL_LEVELS - 1] > 0 ? 1 : 0, 1] },
+  { id: 'einde', naam: 'Het licht keert terug', wat: 'Versla de Dodenkoning', kr: 150, stand: () => [S.sterren[AANTAL_LEVELS - 1] > 0 ? 1 : 0, 1] },
   { id: 'snel20', naam: 'Volhouder', wat: 'Houd 20 waves stand in de snelle ronde', kr: 50, stand: () => [S.bestSnel, 20] },
   { id: 'snel40', naam: 'Onwrikbaar', wat: 'Houd 40 waves stand in de snelle ronde', kr: 120, stand: () => [S.bestSnel, 40] },
   { id: 'samen15', naam: 'Schouder aan schouder', wat: 'Houd samen 15 waves stand', kr: 50, stand: () => [S.bestCoop, 15] },

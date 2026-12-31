@@ -189,7 +189,7 @@ function tekenKlaar() {
 /* ---------- vijandenboek ---------- */
 function vijTrekjes(d) {      // eigenschappen in gewone woorden
   const uit = [];
-  if (d.baas) uit.push(['veldheer', 'baas']);
+  if (d.baas || d.rol === 'minibaas') uit.push(['aanvoerder', 'baas']);
   if (d.vlieg) uit.push(['vliegt']);
   if (d.sp >= 60) uit.push(['snel']); else if (d.sp <= 20) uit.push(['traag']);
   if (!d.baas && d.hp >= 150) uit.push(['taai']);
@@ -207,8 +207,8 @@ function vijTrekjes(d) {      // eigenschappen in gewone woorden
   return uit;
 }
 function tekenBoek() {
-  const lijst = $('bo-lijst'), types = boekTypes(), n = types.filter(t => S.gezien[t]).length, deel = t => VIJ[t].baas ? 'baas' : VIJ[t].land || 'zwerf'; lijst.textContent = '';
-  const namen = Object.assign({ zwerf: 'De Zwervers' }, Object.fromEntries(REGIOS.map(R => [R.id, R.naam])), { baas: 'De Veldheren' }); if (!namen[tekenBoek.deel]) tekenBoek.deel = G && G.L && G.L.thema && VOLKEN[G.L.thema] ? G.L.thema : THEMAVOLGORDE[Math.min(7, LEVELS[Math.max(0, S.sterren.findIndex(v => !v))].regio)];
+  const lijst = $('bo-lijst'), types = boekTypes(), n = types.filter(t => S.gezien[t]).length, deel = t => VIJ[t].baas || VIJ[t].rol === 'minibaas' ? 'baas' : VIJ[t].land; lijst.textContent = '';
+  const namen = Object.assign({}, Object.fromEntries(REGIOS.map(R => [R.id, R.naam])), { baas: 'De Aanvoerders' }); if (!namen[tekenBoek.deel]) tekenBoek.deel = G && G.L && G.L.thema && VOLKEN[G.L.thema] ? G.L.thema : THEMAVOLGORDE[Math.min(7, LEVELS[Math.max(0, S.sterren.findIndex(v => !v))].regio)];
   const tabs = $('bo-tabs'); tabs.textContent = ''; for (const [id, naam] of Object.entries(namen)) { const l = types.filter(t => deel(t) === id), z = l.filter(t => S.gezien[t]).length, b = el('button', id === tekenBoek.deel ? 'nu' : ''); b.append(el('b', '', naam), el('span', '', z + ' van ' + l.length)); b.setAttribute('aria-pressed', id === tekenBoek.deel); b.addEventListener('click', () => { tekenBoek.deel = id; tekenBoek(); }); tabs.append(b); }
   const nu = tekenBoek.deel, kop = (naam, verhaal) => { const h = el('div', 'bo-kop'); h.append(el('h3', '', naam), el('p', '', verhaal)); lijst.append(h); }; let stuk = '';
   $('bo-volk').textContent = BENDES[nu] ? '' : VOLKVERHAAL[nu]; $('bo-volk').hidden = !!BENDES[nu];
@@ -223,7 +223,7 @@ function tekenBoek() {
       const tr = el('div', 'trekjes'); for (const [txt, klas] of vijTrekjes(d)) tr.append(el('span', klas || '', txt));
       tekst.append(el('h3', '', d.naam)); if (tr.children.length) tekst.append(tr);
       tekst.append(el('span', 'cijfers', (d.baas ? '' : d.hp + ' levenspunten · ') + 'kost je ' + d.levens + (d.levens === 1 ? ' leven' : ' levens') + ' · ' + d.goud + ' goud'), el('span', 'tip', d.tip)); if (d.zin) tekst.append(el('span', 'zin', d.zin));
-    } else tekst.append(el('h3', '', 'Onbekend'), el('span', 'tip', d.baas ? 'Een veldheer die je nog niet hebt ontmoet.' : 'Deze vijand ben je nog niet tegengekomen.'));
+    } else tekst.append(el('h3', '', 'Onbekend'), el('span', 'tip', d.baas ? 'Een aanvoerder die je nog niet hebt ontmoet.' : 'Deze vijand ben je nog niet tegengekomen.'));
     k.append(cv, tekst); lijst.append(k);
   }
   $('bo-stand').textContent = n + ' van ' + types.length + ' gezien';

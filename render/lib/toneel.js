@@ -10,7 +10,7 @@ export const PPU = 36, SUPER = 3, ANKER = [.5, .875], LIJNKLEUR = 0x1b2440;
 
 export class Toneel {
   constructor(canvas, o = {}) {
-    this.cel = o.cel || 128; this.sup = o.sup || SUPER;
+    this.o = o; this.cel = o.cel || 128; this.sup = o.sup || SUPER;
     const maat = this.maat = this.cel * this.sup, ppu = (o.ppu || PPU) * this.cel / 128 * (o.zoom || 1);
     const r = this.renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: false, preserveDrawingBuffer: true, premultipliedAlpha: true });
     r.setPixelRatio(1); r.setSize(maat, maat, false); r.setClearColor(0x000000, 0);
@@ -77,8 +77,17 @@ export class Toneel {
     this.passScene.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), this.pass));
     this.figuur = null;
   }
+  /** geschilderde stijl (toneeloptie verf): het licht valt in een paar duidelijke banden met koele schaduw en warme lichtkant, metaal krijgt een scherpe glans */
+  verf(wortel) {
+    wortel.traverse(k => { if (!k.isMesh) return; for (const m of Array.isArray(k.material) ? k.material : [k.material]) { if (!m.isMeshStandardMaterial || m.userData.verf) continue; m.userData.verf = 1; const met = m.metalness > .2;
+      m.onBeforeCompile = q => { q.fragmentShader = q.fragmentShader.replace('#include <opaque_fragment>', `{ vec3 basis = max(diffuseColor.rgb, vec3(.012)); float lb = dot(basis, vec3(.3, .55, .15)), lo = dot(outgoingLight, vec3(.3, .55, .15)), v = lo / lb;
+        float b1 = smoothstep(${met ? '.30, .42' : '.40, .56'}, v), b2 = smoothstep(${met ? '.78, .90' : '.98, 1.14'}, v), b3 = smoothstep(${met ? '1.35, 1.6' : '1.75, 2.1'}, v); float t = mix(mix(mix(.40, .74, b1), 1.1, b2), ${met ? '1.95' : '1.42'}, b3); t = mix(t, clamp(v, .2, 1.5), .22);
+        vec3 schaduw = mix(vec3(.72, .74, 1.18), vec3(1.), b1 * .55 + b2 * .45), warm = mix(vec3(1.), vec3(1.07, 1.03, .92), b2); float gr = dot(basis, vec3(.3, .55, .15)); basis = max(mix(vec3(gr), basis, 1.18), vec3(.008)); vec3 c = basis * t * schaduw * warm; ${met ? 'c = mix(c, vec3(1., .99, .95), b3 * .55);' : ''} outgoingLight = c + totalEmissiveRadiance; }\n#include <opaque_fragment>`); };
+      m.customProgramCacheKey = () => 'verf' + met; m.needsUpdate = true; } });
+  }
   zetFiguur(fig) {
     if (this.figuur) this.tafel.remove(this.figuur.wortel);
+    if (fig && this.o.verf) this.verf(fig.wortel);
     this.figuur = fig; if (fig) { this.tafel.add(fig.wortel); this.tafel.updateMatrixWorld(true); }
   }
   render() {
