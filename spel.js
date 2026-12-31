@@ -38,16 +38,16 @@ function maakWave(n, L, rng, aantalPaden, factor) {
   const budget = (L.b0 + L.b1 * n + (L.b2 || 0) * n * n) * (factor || 1);
   let kan = L.types.filter(t => n >= t[1] && !t[2] && VIJ[t[0]].kost <= budget * .8).map(t => t[0]); if (!kan.length) kan = L.types.filter(t => n >= t[1] && !t[2]).map(t => t[0]);      // t[2]: een minibaas, komt alleen op zijn eigen wave
   const keuze = L.types.filter(t => t[1] === n && n > 1).map(t => t[0]);
-  const soorten = Math.min(kan.length, n < 2 ? 1 : n < 5 ? 2 : n < 9 ? 3 : 4);
+  const soorten = Math.min(kan.length, Math.max(keuze.length + (keuze.some(t => VIJ[t].bende) ? 0 : 1), n < 2 ? 1 : n < 5 ? 2 : n < 9 ? 3 : 4));      // minstens een soort is van de bende
   let pogingen = 0;
   while (keuze.length < soorten && pogingen++ < 60) {
-    const wil = rng() < .72, soort = kan.filter(t => !!VIJ[t].bende === wil), uitlijst = soort.length ? soort : kan, t = uitlijst[Math.floor(Math.max(rng(), rng()) * uitlijst.length)];      // ruim twee derde is mens: de bende van het land
+    const wil = rng() < (keuze.some(q => VIJ[q].bende) ? .8 : 1), soort = kan.filter(t => !!VIJ[t].bende === wil), uitlijst = soort.length ? soort : kan, t = uitlijst[Math.floor(Math.max(rng(), rng()) * uitlijst.length)];      // ruim twee derde is mens: de bende van het land
     if (!keuze.includes(t)) keuze.push(t);
   }
   const open = openPaden(L, n, aantalPaden), nieuw = (L.openingen || []).find(o => o.wave === n);      // alleen paden die op deze wave open zijn
   let groepen = keuze.map((t, i) => {
-    const deel = budget * (VIJ[t].bende ? 1.25 : .75) / keuze.reduce((s, q) => s + (VIJ[q].bende ? 1.25 : .75), 0), aantal = Math.max(1, Math.round(deel / VIJ[t].kost)), hp = Math.max(.4, Math.min(1, deel * 1.7 / VIJ[t].kost));      // een zwaargewicht die eigenlijk te duur is voor deze wave komt alleen, en wat zwakker
-    const troep = aantal > 1 && ['vechter', 'snel', 'zwerm'].includes(VIJ[t].rol) ? 1.6 : 1, man = Math.round(aantal * troep), M = man / aantal;      // een bende komt als troep: meer man, ieder wat minder taai en met minder goud op zak
+    const deel = budget * (VIJ[t].bende ? 1.5 : .5) / keuze.reduce((s, q) => s + (VIJ[q].bende ? 1.5 : .5), 0), aantal = Math.max(1, Math.round(deel / VIJ[t].kost)), hp = Math.max(.4, Math.min(1, deel * 1.7 / VIJ[t].kost));      // een zwaargewicht die eigenlijk te duur is voor deze wave komt alleen, en wat zwakker
+    const troep = VIJ[t].bende && aantal > 1 && ['vechter', 'snel', 'zwerm'].includes(VIJ[t].rol) ? 1.7 : 1, man = VIJ[t].bende ? Math.round(aantal * troep) : Math.min(aantal, 9), M = man / aantal;      // een bende komt als troep: meer man, ieder wat minder taai en met minder goud op zak; een zwerm wezens blijft klein, maar is dan taaier
     return { t, n: man, goudM: 1 / M, gat: Math.min(VIJ[t].gat / M, 24 / man), start: i * 3.5, pad: open[(i + n) % open.length], hp: hp / M };
   });
   if (nieuw) groepen[0].pad = nieuw.pad;      // wat net opengaat wordt meteen gebruikt
@@ -337,7 +337,7 @@ function stapSoldaat(s, dt) {
   if (s.doel && (s.doel.dood || s.doel.weg || s.doel.blok !== s)) s.doel = null;
   if (!s.doel) {
     let best = null, bd = (s.zoek || 52) ** 2;
-    for (const e of G.vijanden) { if (e.dood || e.d.vlieg || e.d.ijl || e.rust > 0 || e.blok || e.weggedoken && !e.d.onzichtbaar || e.lucht > 0) continue; const d = (e.x - s.hx) ** 2 + (e.y - s.hy) ** 2; if (d < bd) { bd = d; best = e; } }
+    for (const e of G.vijanden) { if (e.dood || e.d.vlieg || e.d.ijl || e.rust > 0 || e.blok || e.los > G.tijd || e.weggedoken && !e.d.onzichtbaar || e.lucht > 0) continue; const d = (e.x - s.hx) ** 2 + (e.y - s.hy) ** 2; if (d < bd) { bd = d; best = e; } }
     if (best) { s.doel = best; best.blok = s; }
   }
   if (s.moed > 0) s.moed -= dt;
@@ -377,6 +377,7 @@ function stapVijand(e, dt) {
   const tempo = monsterTempo(e, dt); if (tempo < 0) return;
   if (e.blok) {
     const s = e.blok;
+    if (!(G.tijd < e.vastTot)) { if (e.vastHp != null && e.vastAfst > e.afst - 30 && e.hp > e.vastHp - e.max * .04) { e.los = G.tijd + 5; s.doel = null; e.blok = null; e.vastHp = null; stof(e.x, e.y - 6, '#fff2c0', 8); return; } e.vastTot = G.tijd + 25; e.vastHp = e.hp; e.vastAfst = e.afst; }      // een patstelling buiten bereik van de torens: hij breekt los
     if (s.dood || s.weg) e.blok = null;
     else {
       if (Math.hypot(s.x - e.x, s.y - e.y) < e.d.r + 16) {
