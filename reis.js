@@ -22,13 +22,14 @@ function levelTypes(z, thema, i, waves, zaad) {
   const uit = alle.map((t, k) => [t, k < 2 ? k + 1 : Math.min(laatst, 1 + Math.ceil((k - 1) / Math.max(1, alle.length - 2) * (laatst - 1)))]); baas.forEach((b, k) => uit.push([b, Math.max(4, waves - 1 - k * 2), true]));
   return uit;
 }
-const LICHT = { 6: .84, 12: .92, 18: .94, 34: .9, 36: .9, 39: .92, 42: .92, 48: .9, 50: .88 };      // levelnummer: minder of meer vijanden waar de simulaties een kaart te zwaar of te licht vonden
+const LICHT = { 6: .84, 12: .9, 18: .92, 24: .95, 34: .87, 36: .87, 38: .92, 39: .92, 42: .88, 44: .92, 47: .95, 48: .82, 49: .92, 50: .85 };      // levelnummer: minder of meer vijanden waar de simulaties een kaart te zwaar of te licht vonden
+const sparen = i => 1 + .36 * klem((i - 5) / 5, 0, 1) - .14 * klem((i - 18) / 14, 0, 1);      // vanaf level 7 lopen de levenspunten op: dan moet je kronen sparen in de snelle ronde om verder te komen
 function maakReis() {
   const laatste = PADEN.length - 1;
   return PADEN.map((P, i) => {
     const z = zwaarte(i), licht = LICHT[i + 1] || 1, regio = THEMAVOLGORDE.indexOf(P.thema), eind = i === laatste || PADEN[i + 1].thema !== P.thema;
     const L = { naam: P.naam, thema: P.thema, regio, palet: THEMAS[P.thema].palet, zaad: 101 + i * 17, wereld: {}, blikvangers: P.blikvangers, goud: Math.round((300 + 30 * z) / 5) * 5, buit: (1 + .085 * z) / Math.min(1, licht),
-      waves: Math.min(15, 7 + Math.floor(z / 2.8)), b0: (24 + 4 * z) * licht, b1: (14 + 1.75 * z) * licht, hp: (.86 + .02 * z + .0078 * z * z) * (1 + 1.05 * Math.pow(z / 23, 1.25)), kronen: 80 + 13 * i, types: levelTypes(z, P.thema, i, Math.min(15, 7 + Math.floor(z / 2.8)), 101 + i * 17) };
+      waves: Math.min(15, 7 + Math.floor(z / 2.8)), b0: (24 + 4 * z) * licht, b1: (14 + 1.75 * z) * licht, hp: sparen(i) * (.86 + .02 * z + .0078 * z * z) * (1 + 1.05 * Math.pow(z / 23, 1.25)), kronen: 30 + 5 * i, types: levelTypes(z, P.thema, i, Math.min(15, 7 + Math.floor(z / 2.8)), 101 + i * 17) };
     const baas = eind ? BAZEN[P.thema] : TUSSENBAAS[i + 1];
     if (baas) { L.baas = true; L.baasType = baas; L.baasHp = i === laatste ? .55 : .15 + .022 * z; L.baasLevens = i === laatste ? 20 : 6; }
     return metPaden(L, P);
@@ -78,25 +79,22 @@ function tekenKaart() {
     const open = i <= verste, b = el('button', 'knoop' + (L.baas ? ' baas' : '') + (open ? (S.sterren[i] ? ' gedaan' : ' open') : ' dicht') + (i === kaartKeuze ? ' gekozen' : ''), String(i + 1));
     b.style.setProperty('--x', knopen[i].x.toFixed(1)); b.style.setProperty('--y', knopen[i].y.toFixed(1));
     b.setAttribute('aria-label', 'Level ' + (i + 1) + ': ' + L.naam + (open ? '' : ' (nog dicht)'));
-    const st = el('span', 'mini'); for (let s = 1; s <= 3; s++) st.append(el('i', S.sterren[i] >= s ? 'aan' : '')); b.append(st);
-    if (S.uitd[i]) b.append(el('i', 'vaan'));      // uitdaging gehaald
+    const st = el('span', 'mini'); sterrenRij(st, i, true); b.append(st);
     if (S.sterren[i] > 0 && typeof geheimOog === 'function') b.append(geheimOog(i));      // een dicht of open oog: is het geheim van dit level gevonden?
     b.addEventListener('click', () => { kaartKeuze = i; tekenKaart(); });
     vak.append(b);
   });
   if (typeof geheimKaart === 'function') geheimKaart(vak);
-  const L = LEVELS[kaartKeuze], open = kaartKeuze <= verste, totaal = S.sterren.reduce((a, b) => a + b, 0), nr = String(kaartKeuze + 1).padStart(2, '0');
-  $('k-tel').textContent = totaal + ' van ' + LEVELS.length * 3 + ' sterren';
+  const L = LEVELS[kaartKeuze], open = kaartKeuze <= verste, totaal = sterrenTotaal(), nr = String(kaartKeuze + 1).padStart(2, '0');
+  $('k-tel').textContent = totaal + ' van ' + LEVELS.length * 5 + ' sterren';
   $('k-naam').textContent = L.naam;
   $('k-regio').textContent = REGIOS[L.regio].naam + ' · level ' + (kaartKeuze + 1) + ' van ' + LEVELS.length;
   $('k-details').textContent = L.waves + ' waves · ' + L.kronen + ' kronen bij de eerste winst' + (L.baas ? (kaartKeuze === LEVELS.length - 1 ? ' · eindgevecht met de Schaduwvorst' : ' · een veldheer bewaakt de doorgang') : '');
   const pr = $('k-prent'); pr.hidden = !KAARTLAP[kaartKeuze + 1]; if (!pr.hidden) pr.style.backgroundPosition = (kaartKeuze % 10) / 9 * 100 + '% ' + Math.floor(kaartKeuze / 10) / 5 * 100 + '%';      // een vel met alle kaarten in het klein
   if (open && KAARTLAP[kaartKeuze + 1]) haalPlaat('k' + nr);      // alvast laden, dan staat het landschap er meteen
-  const st = $('k-sterren'); st.textContent = ''; for (let s = 1; s <= 3; s++) st.append(el('span', 'ster' + (S.sterren[kaartKeuze] >= s ? ' aan' : '')));
-  const ud = $('k-uitdaging'), uit = uitdagingVan(kaartKeuze); ud.textContent = ''; ud.className = S.uitd[kaartKeuze] ? 'gehaald' : '';
-  ud.append(el('span', 'lint'), document.createTextNode(S.uitd[kaartKeuze] ? 'Uitdaging gehaald: ' + uit.tekst(L).toLowerCase() : 'Uitdaging: ' + uit.tekst(L).toLowerCase() + ' (' + uitdagingKronen(L) + ' kronen)'));
+  sterrenRij($('k-sterren'), kaartKeuze); tekenProeven(kaartKeuze);
   toonUitrusting('k-plek');
-  for (const id of ['k-speel', 'k-speel2']) { const sp = $(id); sp.disabled = !open; sp.className = 'koop speel' + (open ? '' : ' arm'); sp.textContent = !open ? 'Win eerst level ' + kaartKeuze : id === 'k-speel2' ? 'Speel level ' + (kaartKeuze + 1) : 'Speel ' + L.naam; }
+  for (const id of ['k-speel', 'k-speel2']) { const sp = $(id); sp.disabled = !open; sp.className = 'koop speel' + (open ? '' : ' arm'); sp.textContent = !open ? 'Win eerst level ' + kaartKeuze : kaartProef ? 'Speel voor de ' + (kaartProef === 4 ? 'vierde' : 'vijfde') + ' ster' : id === 'k-speel2' ? 'Speel level ' + (kaartKeuze + 1) : 'Speel ' + L.naam; }
   const rol = $('k-rol'), naarX = knopen[kaartKeuze].x * u + 130 * u - rol.clientWidth / 2;
   if (!tekenKaart.gerold) { tekenKaart.gerold = true; setTimeout(() => { rol.scrollLeft = Math.max(0, naarX); toonLand(); }, 30); }
   if (!tekenKaart.luistert) { tekenKaart.luistert = true; rol.addEventListener('scroll', toonLand, { passive: true }); } toonLand();

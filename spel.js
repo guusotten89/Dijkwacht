@@ -61,29 +61,35 @@ function maakWave(n, L, rng, aantalPaden, factor) {
   return groepen;
 }
 
+/* opDeGrond: hetzelfde level zonder vliegers, voor een proef met torens die niet omhoog kunnen schieten */
+const vliegtIets = t => { const d = VIJ[t]; return !!d.vlieg || !!(d.kroost && VIJ[d.kroost.t].vlieg) || !!(d.roept && VIJ[d.roept.t].vlieg); };
+function opDeGrond(L) { const types = L.types.filter(t => !vliegtIets(t[0])); return Object.assign(Object.create(L), { types }); }
+
 /* ---------- een potje starten ---------- */
-function startSpel(modus, levelIdx) {
+function startSpel(modus, levelIdx, proef) {      // proef: 4 (alleen bepaalde torens) of 5 (de lange wave), zie sterren.js
   const L = modus === 'veldtocht' ? LEVELS[levelIdx] : EINDELOOS, coop = modus === 'coop';
-  const paden = L.paden.map(maakPad), wereld = maakWereld(L, paden), plekken = maakPlekken(paden, L.plekken, wereld.nat, L, wereld);
+  const paden = L.paden.map(maakPad), wereld = maakWereld(L, paden); let plekken = maakPlekken(paden, L.plekken, wereld.nat, L, wereld);
   vulWereld(wereld, paden, plekken);
+  if (modus !== 'veldtocht' || !PROEF[proef]) proef = 0; const PR = PROEF[proef] || {}, regel = proef === 4 ? proefRegel(levelIdx) : null;
   if (coop) plekken.forEach((p, i) => { p.eig = i % 2; });
-  const rng = zaadRng(L.zaad * 97 + 5), graad = modus === 'veldtocht' ? GRADEN[S.graad] || GRADEN[1] : GRADEN[1], start = Math.round(L.goud * graad.goud) + V('algGoud');
-  const maxLevens = (modus === 'veldtocht' ? 20 : 15) + U('algLevens');
+  const rng = zaadRng(L.zaad * 97 + 5), graad = modus === 'veldtocht' ? GRADEN[S.graad] || GRADEN[1] : GRADEN[1], start = Math.round(L.goud * graad.goud * (PR.goud || 1)) + V('algGoud'); let dicht = [];
+  if (PR.plekken) [plekken, dicht] = minderPlekken(plekken, PR.plekken, zaadRng(L.zaad * 31 + 9));
+  const maxLevens = proef ? PR.levens : (modus === 'veldtocht' ? 20 : 15) + U('algLevens');
   G = {
-    modus, levelIdx, L, coop, paden, plekken, wereld, rng, tijd: 0, snelheid: 1, pauze: false, klaar: false,
+    modus, levelIdx, L, coop, proef, dicht, torensMag: regel ? regel.t : null, proefHp: proef ? proefHp(proef, levelIdx) : 1, paden, plekken, wereld, rng, tijd: 0, snelheid: 1, pauze: false, klaar: false,
     levens: maxLevens, maxLevens, goud: coop ? [Math.round(start * .7), Math.round(start * .7)] : [start, 0],
     graad, vijanden: [], soldaten: [], projectielen: [], deeltjes: [], teksten: [], torens: [], vliegers: [], plassen: [], resten: [],
     wave: 0, waves: null, wachtrij: [], volgendeIn: null, volgendeMax: 1,
     spreuk: { versterking: 0, [gekozenSpreuk()]: 0 }, spreuk2: gekozenSpreuk(), fx: [], telling: { torenPiek: 0, spreuken: 0, vroeg: 0 }, uitleg: null, richt: null, menu: null, rally: null,
-    held: null, heldKies: false, heldFx: [],
+    held: null, heldKies: false, heldFx: [], straks: [],
     cam: { z: 1, x: 0, y: 0 }, buit: L.buit || 1, gebankt: 0, gehaald: 0, kisten: [], gezien: {}, toast: null, schud: 0, rood: 0, resultaat: null
   };
-  if (modus === 'veldtocht') { G.waves = []; for (let n = 1; n <= L.waves; n++) G.waves.push(maakWave(n, L, rng, paden.length, 1)); }
+  if (modus === 'veldtocht') { G.waves = []; const LP = regel && regel.grond ? opDeGrond(L) : proef === 5 ? Object.assign(Object.create(L), { waves: proefWaves(L) }) : L; for (let n = 1; n <= LP.waves; n++) G.waves.push(maakWave(n, LP, rng, paden.length, 1)); }
   G.held = maakHeld();
-  if (modus === 'veldtocht' && levelIdx === 0 && !S.uitleg) G.uitleg = { stap: 0, t: 0, sla: null };
+  if (modus === 'veldtocht' && levelIdx === 0 && !S.uitleg && !proef) G.uitleg = { stap: 0, t: 0, sla: null };
   if (typeof laadVijandBeelden === 'function') laadVijandBeelden();      // gerenderde vijanden van de eerste golf alvast laden
   achtergrond = typeof document !== 'undefined' && !wereld.plaat ? maakAchtergrond(L, paden, plekken, wereld) : null;
-  meld(L.naam + (modus === 'veldtocht' ? ': ' + L.waves + ' waves' : coop ? ': samen zo ver mogelijk' : ': hoe ver kom je?'), 3.5);
+  meld(proef === 4 ? 'Vierde ster: ' + regel.naam.toLowerCase() + '. Je hebt ' + PR.levens + ' levens.' : proef === 5 ? 'Vijfde ster: zodra je begint, blijven ze komen. Je hebt ' + PR.levens + ' levens.' : L.naam + (modus === 'veldtocht' ? ': ' + L.waves + ' waves' : coop ? ': samen zo ver mogelijk' : ': hoe ver kom je?'), 3.5);
   return G;
 }
 function meld(txt, duur, vast) {      // vast: een belangrijke melding (nieuwe ingang) die niet meteen overschreven wordt; wat erna komt wacht op zijn beurt
@@ -101,7 +107,7 @@ function golfVan(n) {      // de groepen van wave n; in de snelle ronde wordt al
 function startWave() {
   G.wave++; const n = G.wave, eind = G.L.eindeloos, groepen = golfVan(n), wacht = openIngangen(n);
   G.waveSinds = G.tijd; if (G.golven) delete G.golven[n - 1];
-  const hpM = eind ? Math.pow(1.045 + .0016 * (n - 1), n - 1) : G.L.hp * Math.min(G.graad.hpMax || 9, G.graad.hp + (G.graad.hpPer || 0) * (G.levelIdx || 0)) * (1 + 0.03 * (n - 1));
+  const hpM = eind ? Math.pow(1.045 + .0016 * (n - 1), n - 1) : G.L.hp * G.proefHp * Math.min(G.graad.hpMax || 9, G.graad.hp + (G.graad.hpPer || 0) * (G.levelIdx || 0)) * (1 + 0.03 * (n - 1));
   let duur = 0;
   for (const gr of groepen) {
     const start = gr.start + (wacht[gr.pad] || 0);      // even wachten tot de nieuwe ingang echt open is
@@ -110,18 +116,19 @@ function startWave() {
   }
   G.wachtrij.sort((a, b) => a.op - b.op);
   const laatste = !eind && n >= G.waves.length;
-  G.volgendeIn = laatste ? null : duur + (eind ? 9 : 13);
+  G.volgendeIn = laatste ? null : G.proef === 5 ? Math.max(4, duur * .8) : duur + (eind ? 9 : 13);      // de lange wave: de volgende groep loopt al terwijl de vorige nog binnenkomt
   G.volgendeMax = G.volgendeIn || 1;
   piep(330, .12, 'triangle', .05, 520);
 }
 /* Eerder roepen mag als de lopende wave helemaal op het veld staat en er geen vijand van een oudere wave meer loopt: nooit meer dan twee waves tegelijk door vroeg te roepen. */
-function magRoepen() { return G.wave === 0 || (G.volgendeIn != null && !G.wachtrij.length && !G.vijanden.some(e => !e.dood && e.golf < G.wave)); }
+function magRoepen() { return G.wave === 0 || G.proef !== 5 && (G.volgendeIn != null && !G.wachtrij.length && !G.vijanden.some(e => !e.dood && e.golf < G.wave)); }
 function stapBank() {      // snelle ronde: een wave telt en levert pas kronen op als al zijn vijanden van het veld zijn
   while (G.gehaald < G.wave) { const n = G.gehaald + 1; if (G.wachtrij.some(w => w.golf === n) || G.vijanden.some(e => !e.dood && e.golf === n)) return; G.gehaald = n; bankWave(n); }
 }
 function roepWave() {
   if (G.klaar) return;
   if (G.wave === 0) { startWave(); return; }
+  if (G.proef === 5 && G.wave > 0) return;
   if (!magRoepen()) { if (G.volgendeIn != null) meld('Eerst moet de vorige wave verslagen zijn.', 2); return; }
   const bonus = Math.min(40, Math.ceil(G.volgendeIn));
   geefGoud(bonus);
@@ -176,7 +183,7 @@ function naarTop(plek) {
 const nieuweSoldaat = (t, i) => ({ toren: t, x: t.plek.x, y: t.plek.y + 8, dood: false, doel: null, cd: 0, fase: i * 2.1, kijk: 1 });
 function bouw(plek, soort) {
   const kost = bouwPrijs(soort);
-  if (plek.toren || G.goud[plek.eig] < kost ) return false;
+  if (plek.toren || !torenOpen(soort) || G.goud[plek.eig] < kost ) return false;
   G.goud[plek.eig] -= kost;
   const t = { plek, soort, niv: mijl(GOEDKOOP[soort], 2) ? 1 : 0, cd: .3, kr: [0, 0, 0], kcd: [1, 1, 1], betaald: kost, hoek: 0, flits: 0, soldaten: [], rally: null };
   plek.toren = t; G.torens.push(t); G.telling.torenPiek = Math.max(G.telling.torenPiek, G.torens.length);
@@ -435,7 +442,7 @@ function stapProjectiel(p, dt) {
   } else if (p.soort === 'bom') {
     p.t += dt; if (p.t >= p.duur) { p.weg = true; ontplof(p.tx, p.ty, p.straal, p.lo, p.hi, p.m, p.brand, p); bomNa(p); }
   } else if (p.soort === 'meteoor') {
-    p.t += dt; if (p.t >= p.duur) { p.weg = true; ontplof(p.tx, p.ty, p.straal, p.lo, p.hi, p.m, 0); }
+    p.t += dt; if (p.t >= p.duur) { p.weg = true; ontplof(p.tx, p.ty, p.straal, p.lo, p.hi, p.m, 0); if (p.smeul) plas('lava', p.tx, p.ty, 34, 4, 14); }
   }
 }
 
@@ -445,41 +452,47 @@ function spreekUit(soort, x, y) {
   if (soort === 'versterking') {
     const q = dichtstOpPad(x, y);
     if (q.afstand > 70) { meld('Tik op of naast het pad om boeren te plaatsen.', 2.5); return false; }
-    const m = 1 + V('algVersterking') / 100;
-    for (const o of [-11, 11]) {
-      const s = { tijdelijk: true, x: q.x + o, y: q.y - 30, hx: q.x + o, hy: q.y + rnd(-5, 5), hp: 45 * m, max: 45 * m, schade: [2, 5], m, pantser: 0, dood: false, doel: null, cd: 0, ttl: 20, fase: Math.random() * 6, kijk: 1, rang: 0 };
+    const r = ST('boeren'), leven = 45 * (r >= 1 ? 1.4 : 1) * (r >= 5 ? 2 : 1), m = r >= 3 ? 1.6 : 1, rij = r >= 4 ? [-24, -8, 8, 24] : r >= 2 ? [-18, 0, 18] : [-11, 11];
+    for (const o of rij) {
+      const s = { tijdelijk: true, ridder: r >= 5, x: q.x + o, y: q.y - 30, hx: q.x + o, hy: q.y + rnd(-5, 5), hp: leven, max: leven, schade: [2, 5], m, pantser: r >= 5 ? .35 : 0, dood: false, doel: null, cd: 0, ttl: r >= 4 ? 32 : 20, fase: Math.random() * 6, kijk: 1, rang: 0 };
       G.soldaten.push(s);
     }
     stof(q.x, q.y, '#e6c66a', 10); piep(520, .15, 'triangle', .05, 780);
   } else if (soort === 'vloed') {      // springvloed: spoelt grondvijanden een eind terug over hun pad en vertraagt ze
     const q = dichtstOpPad(x, y);
     if (q.afstand > 70) { meld('Tik op of naast het pad waar de vloed moet komen.', 2.5); return false; }
-    const m = 1 + V('algVuur') / 100, R = 96;
-    for (const e of G.vijanden) {
-      if (e.dood || e.d.vlieg || e.rust > 0 || (e.x - q.x) ** 2 + (e.y - q.y) ** 2 > R * R) continue;
-      if (e.blok) { e.blok.doel = null; e.blok = null; }
-      e.afst = Math.max(0, e.afst - (e.d.baas ? 28 : 105) * m); e.seg = 0; zetVijand(e);
-      if (!e.d.koud) e.traag = Math.max(e.traag, 5);
-      raak(e, 20 * m, 'waar');
-    }
-    G.fx.push({ soort: 'vloed', x: q.x, y: q.y, t: 0, duur: .9, r: R });
-    stof(q.x, q.y - 4, '#bfe9ff', 16); piep(300, .5, 'sine', .06, 90);
+    const r = ST('vloed'), R = r >= 3 ? 128 : 96, golf = later => {
+      for (const e of G.vijanden) {
+        if (e.dood || e.d.vlieg || e.rust > 0 || (e.x - q.x) ** 2 + (e.y - q.y) ** 2 > R * R) continue;
+        if (e.blok) { e.blok.doel = null; e.blok = null; }
+        e.afst = Math.max(0, e.afst - (e.d.baas ? 28 : 105) * (r >= 1 ? 1.3 : 1) * later); e.seg = 0; zetVijand(e);
+        if (!e.d.koud) e.traag = Math.max(e.traag, r >= 4 ? 9 : 5);
+        if (r >= 4) verlam(e, .8);
+        raak(e, r >= 2 ? 60 : 20, 'waar');
+      }
+      G.fx.push({ soort: 'vloed', x: q.x, y: q.y, t: 0, duur: .9, r: R });
+      stof(q.x, q.y - 4, '#bfe9ff', 16); piep(300, .5, 'sine', .06, 90);
+    };
+    golf(1); if (r >= 5) G.straks.push({ op: G.tijd + 1.6, f: () => golf(.7) });
   } else if (soort === 'reus') {
     const q = dichtstOpPad(x, y); if (q.afstand > 70) { meld('Tik op of naast het pad waar de reus moet opstaan.', 2.5); return false; }
-    const m = 1 + V('algVuur') / 100; roepBond('reus', q.x, q.y, { m: .8 * m, hp: .8 * m, ttl: 25, thuis: { x: q.x, y: q.y } });
-    G.schud = Math.max(G.schud, .25); for (const e of bijPunt(q.x, q.y, 60)) verlam(e, 1.2); piep(80, .6, 'sawtooth', .07, 40);
+    const r = ST('reus'), kracht = .8 * (r >= 3 ? 1.5 : 1), taai = .8 * (r >= 1 ? 1.4 : 1);
+    for (const o of r >= 5 ? [-20, 20] : [0]) roepBond('reus', q.x + o, q.y, { m: kracht, hp: taai, ttl: r >= 2 ? 37 : 25, thuis: { x: q.x + o, y: q.y } });
+    G.schud = Math.max(G.schud, .25); for (const e of bijPunt(q.x, q.y, r >= 4 ? 90 : 60)) { verlam(e, 1.2); if (r >= 4) raak(e, 80, 'exp'); } if (r >= 4) ring(q.x, q.y, 90, '#d8c9a8', .5); piep(80, .6, 'sawtooth', .07, 40);
   } else if (soort === 'tijd') {
-    const m = 1 + V('algVuur') / 100; for (const e of G.vijanden) if (levend(e)) verlam(e, 4 * m);
-    G.fx.push({ soort: 'stil', x: 0, y: 0, t: 0, duur: 4 * m }); piep(900, .9, 'sine', .05, 120);
+    const r = ST('tijd'), duur = 4 + (r >= 1 ? 1 : 0) + (r >= 3 ? 1 : 0); for (const e of G.vijanden) if (levend(e)) { verlam(e, duur); if (r >= 4) e.zwak = Math.max(e.zwak, 10); }
+    if (r >= 2) for (const t of G.torens) t.moed = Math.max(t.moed || 0, duur);
+    if (r >= 5) { G.spreuk.versterking *= .5; if (G.held) G.held.krachtCd *= .5; }
+    G.fx.push({ soort: 'stil', x: 0, y: 0, t: 0, duur }); piep(900, .9, 'sine', .05, 120);
   } else {
-    const m = 1 + V('algVuur') / 100;
-    for (let i = 0; i < 4; i++) G.projectielen.push({ soort: 'meteoor', tx: x + rnd(-38, 38), ty: y + rnd(-26, 26), t: -i * .22, duur: .45, straal: 56, lo: 45, hi: 75, m });
+    const r = ST('vuur'), n = [4, 5, 5, 7, 7, 11][r], wijd = r >= 5 ? 54 : 38;
+    for (let i = 0; i < n; i++) G.projectielen.push({ soort: 'meteoor', tx: x + rnd(-wijd, wijd), ty: y + rnd(-wijd * .7, wijd * .7), t: -i * (r >= 3 ? .15 : .22), duur: .45, straal: r >= 5 ? 66 : 56, lo: 45, hi: 75, m: r >= 2 ? 1.3 : 1, smeul: r >= 4 });
     piep(240, .5, 'sawtooth', .05, 120);
   }
   G.spreuk[soort] = spreukCd(soort); G.richt = null; G.telling.spreuken++; if (typeof geheimSpreuk === 'function') geheimSpreuk(soort, x, y);
   return true;
 }
-const spreukCd = k => (k === 'versterking' ? 15 : SPREUKEN[k].cd) * (1 - V('algSpreuk') / 100);
+const spreukCd = k => (k === 'versterking' ? 15 : SPREUKEN[k].cd) * (1 - .06 * ST('kalm'));
 
 const spreukVak = k => k === 'versterking' ? HUD.versterking : HUD.vuur;      // de tweede spreuk (vuurregen of springvloed) staat op de plek van de vuurknop
 function tekenVloedIcoon(g, x, y, m) {
@@ -553,6 +566,7 @@ function stap(dt) {
   for (const k of Object.keys(G.spreuk)) if (G.spreuk[k] > 0) G.spreuk[k] = Math.max(0, G.spreuk[k] - dt);
   for (const f of G.fx) f.t += dt;
   if (G.fx.length) G.fx = G.fx.filter(f => f.t < f.duur);
+  if (G.straks.length) { const nu = G.straks.filter(q => q.op <= G.tijd); if (nu.length) { G.straks = G.straks.filter(q => q.op > G.tijd); for (const q of nu) q.f(); } }
   if (G.uitleg) stapUitleg(dt);
   for (const e of G.vijanden) if (!e.dood) stapVijand(e, dt);
   for (const s of G.soldaten) if (!s.weg) stapSoldaat(s, dt);
@@ -586,22 +600,25 @@ function einde(gewonnen) {
   const r = { gewonnen, regels: [], kronen: 0, kisten: [], sterren: 0 };
   if (G.modus === 'veldtocht') {
     const i = G.levelIdx, basis = G.L.kronen * G.graad.kr * (1 + V('algKroon') / 100);
-    if (gewonnen) {
-      const verloren = G.maxLevens - G.levens;
-      r.sterren = verloren <= 2 ? 3 : G.levens >= G.maxLevens * .3 ? 2 : 1;
-      const eerste = S.sterren[i] === 0;
-      r.kronen = Math.round(basis * (eerste ? 1 : .4));
-      for (let s = S.sterren[i] + 1; s <= r.sterren; s++) r.kisten.push(s === 3 ? (G.L.baas ? 'goud' : 'zilver') : 'hout');
-      S.sterren[i] = Math.max(S.sterren[i], r.sterren);
-      r.titel = G.L.naam + ' is veilig';
-      r.regels.push(eerste ? 'Eerste overwinning.' : 'Herhaling: 40% van de beloning.');
-      const u = uitdagingVan(i), gehaald = u.id === 'heel' ? verloren === 0 : u.id === 'torens' ? G.telling.torenPiek <= uitdagingTorens(G.L) : G.telling.spreuken === 0;
-      if (gehaald && !S.uitd[i]) { S.uitd[i] = 1; r.uitdaging = uitdagingKronen(G.L); r.kronen += r.uitdaging; r.regels.push('Uitdaging gehaald: ' + r.uitdaging + ' kronen extra.'); }
+    r.proef = G.proef;
+    if (gewonnen && G.proef) {
+      const eerste = !S.proef[G.proef][i]; S.proef[G.proef][i] = 1; r.nieuw = eerste ? 1 : 0;
+      r.kronen = Math.round(basis * .25); if (eerste) r.kisten.push(G.proef === 5 ? 'goud' : 'zilver');
+      r.titel = (G.proef === 5 ? 'Vijfde' : 'Vierde') + ' ster gehaald'; r.regels.push(eerste ? 'Een extra ster om in de werkplaats uit te geven.' : 'Deze ster had je al.');
+    } else if (gewonnen) {
+      const verloren = G.maxLevens - G.levens; r.sterren = verloren <= 0 ? 3 : G.levens >= G.maxLevens * .6 ? 2 : 1;
+      const eerste = S.sterren[i] === 0, voor = S.sterren[i];
+      r.kronen = Math.round(basis * (eerste ? 1 : .25));
+      if (r.sterren === 3 && voor < 3) r.kisten.push(G.L.baas ? 'zilver' : 'hout');
+      S.sterren[i] = Math.max(voor, r.sterren); r.nieuw = S.sterren[i] - voor;
+      r.titel = G.L.naam + ' is veilig'; if (!eerste) r.regels.push('Herhaling: een kwart van de kronen.');
+      if (r.nieuw) r.regels.push(r.nieuw + (r.nieuw === 1 ? ' nieuwe ster' : ' nieuwe sterren') + ' om uit te geven.');
+      if (r.sterren < 3) r.regels.push(verloren + (verloren === 1 ? ' leven' : ' levens') + ' verloren. Drie sterren krijg je zonder verlies.'); else if (voor < 3) r.regels.push('De vierde en vijfde ster van dit level zijn nu open.');
       if (G.uitleg) { G.uitleg = null; S.uitleg = 1; }
     } else {
-      r.kronen = Math.round(basis * .4 * Math.max(0, G.wave - 1) / G.waves.length);
+      r.kronen = G.proef ? 0 : Math.round(basis * .25 * Math.max(0, G.wave - 1) / G.waves.length);
       r.titel = 'De dijk is gebroken';
-      r.regels.push('Je kwam tot wave ' + G.wave + ' van ' + G.waves.length + '. Versterk je torens in de werkplaats.');
+      r.regels.push(G.proef === 5 ? 'Je kwam tot ' + Math.round(100 * proefVoortgang()) + '% van de lange wave.' : 'Je kwam tot wave ' + G.wave + ' van ' + G.waves.length + '. In de snelle ronde verdien je kronen voor sterkere torens.');
     }
   } else {
     const gehaald = G.gehaald, sleutel = G.coop ? 'bestCoop' : 'bestSnel';
@@ -644,6 +661,7 @@ function teken() {
   tekenOndergrond(g);
   tekenWereldOnder(g, G.wereld, G.tijd);
   if (G.plassen.length) tekenPlassen(g, G.tijd);
+  if (G.dicht.length) tekenVersperringen(g);
   if (G.coop) for (const p of G.plekken) { g.strokeStyle = SPELER[p.eig]; g.lineWidth = 3; ell(g, p.x, p.y, 28, 15); g.stroke(); }
   const sel = G.menu && G.menu.plek;
   if (sel) {
@@ -698,7 +716,7 @@ function tekenHud(g) {
     icoon(g, 'munt', x0 + (G.coop ? 30 : 22), 30, 1.1); g.fillStyle = ROOM; g.font = LETTER(22); g.fillText(String(Math.floor(G.goud[i])), x0 + (G.coop ? 46 : 40), 31);
   });
   beurs(0); if (G.coop) beurs(1);
-  const eind = G.L.eindeloos, wtxt = eind ? 'Wave ' + Math.max(1, G.wave) : 'Wave ' + Math.max(1, G.wave) + '/' + G.waves.length;
+  const eind = G.L.eindeloos, wtxt = eind ? 'Wave ' + Math.max(1, G.wave) : G.proef === 5 ? 'Lange wave ' + Math.round(100 * (G.wave ? proefVoortgang() : 0)) + '%' : 'Wave ' + Math.max(1, G.wave) + '/' + G.waves.length;
   g.font = LETTER(20); const ww = g.measureText(wtxt).width + 26 + (eind ? 78 : 0);
   vak(ww, x0 => {
     g.fillStyle = ROOM; g.font = LETTER(20); g.fillText(wtxt, x0 + 13, 31);
@@ -719,11 +737,11 @@ function tekenHud(g) {
     }
   }
   tekenHeldHud(g);
-  if (G.wave === 0 || G.volgendeIn != null) {
+  if (G.wave === 0 || G.volgendeIn != null && G.proef !== 5) {
     const r = HUD.wave, puls = G.wave === 0 ? Math.sin(G.tijd * 5) > 0 : false;
     knop(g, r, G.wave === 0 && puls);
     g.textAlign = 'center'; g.fillStyle = INKT;
-    if (G.wave === 0) { g.font = LETTER(22); g.fillText('Start wave 1', r.x + r.w / 2, r.y + r.h / 2 + 1); }
+    if (G.wave === 0) { g.font = LETTER(22); g.fillText(G.proef === 5 ? 'Laat ze komen' : 'Start wave 1', r.x + r.w / 2, r.y + r.h / 2 + 1); }
     else {
       const mag = magRoepen(); if (!mag) { rr(g, r.x + 3, r.y + 3, r.w - 6, r.h - 6, 10); g.fillStyle = 'rgba(150,145,135,.55)'; g.fill(); g.fillStyle = '#4a463e'; }
       g.font = LETTER(18); g.fillText(mag ? 'Roep wave ' + (G.wave + 1) : 'Wave ' + (G.wave + 1), r.x + r.w / 2, r.y + 20);
@@ -742,7 +760,7 @@ function tekenHud(g) {
 function openMenu(plek) {
   const kn = [], t = plek.toren, voeg = (dx, dy, soort, kost, actie, label, extra) => { const k = Object.assign({ x: klem(plek.x + dx, 36, W - 36), y: klem(plek.y - 6 + dy, 96, H - 40), r: 28, soort, kost, actie, label }, extra); kn.push(k); };
   if (!t) {
-    [[-48, -50], [48, -50], [-48, 50], [48, 50]].forEach((o, i) => { const s = TORENVOLGORDE[i]; voeg(o[0], o[1], s, bouwPrijs(s), () => bouw(plek, s), TORENS[s].naam); });
+    [[-48, -50], [48, -50], [-48, 50], [48, 50]].forEach((o, i) => { const s = TORENVOLGORDE[i]; if (torenOpen(s)) voeg(o[0], o[1], s, bouwPrijs(s), () => bouw(plek, s), TORENS[s].naam); });
   } else {
     if (t.niv < 2) voeg(0, -66, 'op', TORENS[t.soort].kost[t.niv + 1], () => verbeter(plek), 'Verbeter');
     else if (t.niv === 2) for (const [k, dx] of [['a', -58], ['b', 58]]) { const d = SPEC[t.soort][k]; voeg(dx, -64, k === 'a' ? 'specA' : 'specB', SPEC[t.soort].kost, () => specialiseer(plek, k), d.naam, { slot: !vrijSpec(t.soort, k), uitleg: d.wat + '. Krachten: ' + KRACHTEN[t.soort][k].map(q => q.naam.toLowerCase()).join(', ') }); }

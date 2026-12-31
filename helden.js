@@ -28,9 +28,9 @@ function maakHeld() {
 }
 function werkHeldBij(h, stijg) {
   const oud = h.max, n = h.niv - 1;
-  h.km = 1 + .05 * HU(h.id, 'schade');      // heldupgrades uit de werkplaats: schade (ook van de kracht), levens, afteltijd van de kracht, terugkeertijd
-  h.max = Math.round(h.d.hp * (1 + .12 * n) * (1 + .05 * HU(h.id, 'hp'))); h.m = (1 + .1 * n) * h.km; h.pantser = Math.min(.7, h.d.pantser + .012 * n);
-  h.krachtMax = h.d.kracht.cd * (1 - .03 * HU(h.id, 'kracht')); h.terugtijd = 16 * (1 - .04 * HU(h.id, 'terug'));
+  h.km = 1 + .1 * HU(h.id, 'schade');      // heldupgrades uit de werkplaats: schade (ook van de kracht), levens, afteltijd van de kracht, terugkeertijd
+  h.max = Math.round(h.d.hp * (1 + .12 * n) * (1 + .1 * HU(h.id, 'hp'))); h.m = (1 + .1 * n) * h.km; h.pantser = Math.min(.7, h.d.pantser + .012 * n);
+  h.krachtMax = h.d.kracht.cd * (1 - .06 * HU(h.id, 'kracht')); h.terugtijd = 16 * (1 - .08 * HU(h.id, 'terug'));
   h.hp = stijg ? Math.min(h.max, h.hp + h.max - oud) : h.max; h.vorigHp = h.hp;
 }
 

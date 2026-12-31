@@ -145,11 +145,7 @@ const ALGEMEEN = [
   { id: 'algGoud', naam: 'Gevulde schatkist', per: 15, eenh: ' extra startgoud', max: 10 },
   { id: 'algBuit', naam: 'Rijke buit', per: 2, eenh: '% meer goud per vijand', max: 10 },
   { id: 'algLevens', naam: 'Hogere dijk', per: 1, eenh: ' extra levens', max: 10 },
-  { id: 'algKroon', naam: 'Goede naam', per: 4, eenh: '% meer kronen', max: 10 },
-  { id: 'algVersterking', naam: 'Geharde boeren', per: 10, eenh: '% sterkere versterking', max: 10 },
-  { id: 'algVuur', naam: 'Krachtiger spreuk', per: 8, eenh: '% sterkere tweede spreuk', max: 10 },
-  { id: 'algSpreuk', naam: 'Kalme geest', per: 3, eenh: '% kortere afteltijd van spreuken', max: 10 },
-  { id: 'algBond', naam: 'Vriend van het wild', per: 5, eenh: '% sterkere opgeroepen wezens', max: 10 }
+  { id: 'algKroon', naam: 'Goede naam', per: 4, eenh: '% meer kronen', max: 10 }
 ];
 /* Moeilijkheid van de veldtocht: levenspunten van vijanden, startgoud en kronen. De snelle ronde is altijd gelijk, zodat records eerlijk blijven. */
 const GRADEN = [
@@ -157,15 +153,15 @@ const GRADEN = [
   { naam: 'Normaal', wat: 'Zoals het bedoeld is', hp: 1, goud: 1, kr: 1 },
   { naam: 'Zwaar', wat: 'Taaie vijanden, minder goud, veel meer kronen', hp: 1.3, goud: .9, kr: 1.5, hpPer: .035, hpMax: 1.75 }
 ];
-/* Heldupgrades: vier sporen van tien stappen per held. In de savegame staan ze in S.up onder 'held-<held>-<spoor>'. */
-const HELDSTAPPEN = 10;
+/* Heldupgrades: vier sporen van vijf rangen per held, te koop met sterren (sterren.js). In de savegame staan ze in S.st onder 'held-<held>-<spoor>'. */
+const HELDSTAPPEN = 5;
 const HELDSPOREN = [
-  { id: 'hp', naam: 'Taai gestel', per: 5, eenh: '% levenspunten' },
-  { id: 'schade', naam: 'Harde hand', per: 5, eenh: '% schade' },
-  { id: 'kracht', naam: 'Vlotte kracht', per: 3, eenh: '% kortere afteltijd van de kracht' },
-  { id: 'terug', naam: 'Snel herstel', per: 4, eenh: '% sneller weer op de been' }
+  { id: 'hp', naam: 'Taai gestel', per: 10, eenh: '% levenspunten' },
+  { id: 'schade', naam: 'Harde hand', per: 10, eenh: '% schade' },
+  { id: 'kracht', naam: 'Vlotte kracht', per: 6, eenh: '% kortere afteltijd van de kracht' },
+  { id: 'terug', naam: 'Snel herstel', per: 8, eenh: '% sneller weer op de been' }
 ];
-const kostHeld = l => 25 + 15 * l + 3 * l * l;
+const kostHeldOud = l => 25 + 15 * l + 3 * l * l;      // wat een heldstap vroeger in kronen kostte, voor de teruggave in schoonSave
 const heldSpoorId = (held, spoor) => 'held-' + held + '-' + spoor;
 /* Spreuken: boeren roepen kan altijd; de tweede spreuk kies je zelf. eis = level dat je eerst moet winnen (-1 = meteen). */
 const SPREUKEN = {
@@ -221,25 +217,15 @@ const EIEREN = [
   { id: 'kabR0', naam: 'de kabouter van de Groene Heuvels' }, { id: 'kabR1', naam: 'de kabouter van de Zilverkust' }, { id: 'kabR2', naam: 'de kabouter van het Oude Woud' }, { id: 'kabR3', naam: 'de kabouter van de Zeven Dorpen' },
   { id: 'kabR4', naam: 'de kabouter van de Smaragdwildernis' }, { id: 'kabR5', naam: 'de kabouter van de IJspieken' }, { id: 'kabR6', naam: 'de kabouter van Oudburg' }, { id: 'kabR7', naam: 'de kabouter van het Asland' }, { id: 'kabE', naam: 'de kabouter van de Koningsbrug' }
 ];
-/* Uitdagingen: per level een extra opdracht die een keer kronen oplevert (de helft van de levelbeloning). */
-const UITDAGINGEN = [
-  { id: 'heel', tekst: () => 'Win zonder een leven te verliezen' },
-  { id: 'torens', tekst: L => 'Win met hooguit ' + uitdagingTorens(L) + ' torens tegelijk' },
-  { id: 'spreuk', tekst: () => 'Win zonder een spreuk te gebruiken' }
-];
-const uitdagingVan = i => UITDAGINGEN[i % UITDAGINGEN.length];
-const uitdagingTorens = L => Math.max(4, Math.round(L.plekken * .6));
-const uitdagingKronen = L => Math.round(L.kronen * .5);
 /* Prestaties: stand() geeft [nu, doel]; behaald zodra nu >= doel. Elke prestatie levert een keer kronen op. */
-const sterrenTotaal = () => S.sterren.reduce((a, b) => a + b, 0);
 const besteHeld = () => Math.max(...HELDVOLGORDE.map(id => typeof heldNiveau === 'function' ? heldNiveau(S.helden[id] || 0) : 1));
 const bits = n => { let c = 0; for (; n; n >>= 1) c += n & 1; return c; };
 const PRESTATIES = [
   { id: 'eerste', naam: 'Eerste wacht', wat: 'Win je eerste level', kr: 20, stand: () => [S.sterren.filter(s => s > 0).length, 1] },
   { id: 'veldheer', naam: 'Veldheer geveld', wat: 'Versla een veldheer in de veldtocht', kr: 30, stand: () => [LEVELS.filter((L, i) => L.baas && S.sterren[i] > 0).length, 1] },
   { id: 'ster15', naam: 'Sterrenjager', wat: 'Verzamel 15 sterren', kr: 40, stand: () => [sterrenTotaal(), 15] },
-  { id: 'ster36', naam: 'Halverwege de hemel', wat: 'Verzamel 75 sterren', kr: 80, stand: () => [sterrenTotaal(), 75] },
-  { id: 'ster72', naam: 'Smetteloos', wat: 'Haal alle 150 sterren', kr: 250, stand: () => [sterrenTotaal(), AANTAL_LEVELS * 3] },
+  { id: 'ster36', naam: 'Halverwege de hemel', wat: 'Verzamel 125 sterren', kr: 80, stand: () => [sterrenTotaal(), 125] },
+  { id: 'ster72', naam: 'Smetteloos', wat: 'Haal alle 250 sterren', kr: 200, stand: () => [sterrenTotaal(), AANTAL_LEVELS * 5] },
   { id: 'einde', naam: 'Het licht keert terug', wat: 'Versla de Schaduwvorst', kr: 150, stand: () => [S.sterren[AANTAL_LEVELS - 1] > 0 ? 1 : 0, 1] },
   { id: 'snel20', naam: 'Volhouder', wat: 'Houd 20 waves stand in de snelle ronde', kr: 50, stand: () => [S.bestSnel, 20] },
   { id: 'snel40', naam: 'Onwrikbaar', wat: 'Houd 40 waves stand in de snelle ronde', kr: 120, stand: () => [S.bestSnel, 40] },
@@ -251,8 +237,8 @@ const PRESTATIES = [
   { id: 'bouwmeester', naam: 'Bouwmeester', wat: 'Bouw alle acht specialisaties een keer', kr: 80, stand: () => [bits(S.tel.spec & 255), 8] },
   { id: 'speurder', naam: 'Speurneus', wat: 'Vind 10 geheimen', kr: 60, stand: () => [Object.keys(S.eieren).length, 10] },
   { id: 'kenner', naam: 'Kenner van het kwaad', wat: 'Vul het hele Vijandenboek', kr: 80, stand: () => { const l = boekTypes(); return [l.filter(t => S.gezien[t]).length, l.length]; } },
-  { id: 'uitdager', naam: 'Uitdager', wat: 'Haal 8 uitdagingen', kr: 80, stand: () => [S.uitd.filter(Boolean).length, 8] },
-  { id: 'uitd24', naam: 'Meester van de dijk', wat: 'Haal alle 50 uitdagingen', kr: 250, stand: () => [S.uitd.filter(Boolean).length, AANTAL_LEVELS] }
+  { id: 'uitdager', naam: 'Uitdager', wat: 'Haal 8 keer de vierde ster', kr: 80, stand: () => [S.proef[4].filter(Boolean).length, 8] },
+  { id: 'uitd24', naam: 'Meester van de dijk', wat: 'Haal alle 50 keer de vijfde ster', kr: 200, stand: () => [S.proef[5].filter(Boolean).length, AANTAL_LEVELS] }
 ];
 function controleerPrestaties() {      // boekt nieuwe prestaties bij (kronen erbij) en geeft ze terug; bewaren doet de aanroeper
   const nieuw = [];
@@ -263,16 +249,17 @@ function controleerPrestaties() {      // boekt nieuwe prestaties bij (kronen er
   }
   return nieuw;
 }
-const kronenVoorWave = w => Math.round(6 + 2 * Math.min(w, 40));
+const kronenVoorWave = w => Math.round(5 + 1.8 * Math.min(w, 60));      // de snelle ronde is de geldmotor: hoe verder je komt, hoe meer elke wave oplevert
 const KISTNAAM = { hout: 'Houten kist', zilver: 'Zilveren kist', goud: 'Gouden kist' };
-const KISTINHOUD = { hout: { kr: [40, 80], gratis: 1 }, zilver: { kr: [120, 200], gratis: 2 }, goud: { kr: [300, 450], gratis: 4 } };
+const KISTINHOUD = { hout: { kr: [20, 40], gratis: 0 }, zilver: { kr: [60, 100], gratis: 1 }, goud: { kr: [140, 200], gratis: 2 } };
+const gratisSporen = () => { const l = alleSporen().filter(s => U(s.id) < s.max).sort((a, b) => a.kost(U(a.id)) - b.kost(U(b.id))); return l.slice(0, Math.max(3, Math.ceil(l.length / 3))); };      // een gratis upgrade zit altijd bij de goedkoopste stappen
 
 /* ---------- savegame ---------- */
 const SLEUTEL = 'dijkwacht-save-v1';
 const HELDVOLGORDE = ['wolter', 'ylva', 'morrin'];      // de helden zelf staan in helden.js
 function nieuwSave() {
   return { v: 1, kronen: 0, up: {}, sterren: new Array(AANTAL_LEVELS).fill(0), kisten: { hout: 0, zilver: 0, goud: 0 }, bestSnel: 0, bestCoop: 0, geluid: true, muziek: true, eieren: {}, helden: {}, held: HELDVOLGORDE[0],
-    gezien: {}, uitleg: 0, spreuk: SPREUKVOLGORDE[0], graad: 1, uitd: new Array(AANTAL_LEVELS).fill(0), prestaties: {}, vrij: {}, tel: { dood: 0, vroeg: 0, spec: 0 }, sporen: {}, tas: {}, t: 0 };      // sporen en tas: de zestig geheimen (geheimen.js)
+    gezien: {}, uitleg: 0, spreuk: SPREUKVOLGORDE[0], graad: 1, uitd: new Array(AANTAL_LEVELS).fill(0), prestaties: {}, vrij: {}, tel: { dood: 0, vroeg: 0, spec: 0 }, sporen: {}, tas: {}, st: {}, proef: { 4: new Array(AANTAL_LEVELS).fill(0), 5: new Array(AANTAL_LEVELS).fill(0) }, t: 0 };      // sporen en tas: de zestig geheimen (geheimen.js)
 }
 /* Velden van latere datum (gezien, uitleg, spreuk, uitd, prestaties, tel en de heldsporen in up) ontbreken in oude saves; schoonSave vult ze aan. */
 function schoonSave(d) {
@@ -290,7 +277,12 @@ function schoonSave(d) {
   for (const v of ['sleutel', 'zaadje', 'kaas', 'ei']) if (d.tas && d.tas[v]) s.tas[v] = 1;
   for (const id of HELDVOLGORDE) { const xp = getal(d.helden && d.helden[id], 1e7); if (xp) s.helden[id] = xp; }
   if (HELDVOLGORDE.includes(d.held)) s.held = d.held;
-  for (const id of HELDVOLGORDE) for (const sp of HELDSPOREN) { const k = heldSpoorId(id, sp.id), l = getal(d.up && d.up[k], HELDSTAPPEN); if (l) s.up[k] = l; }
+  if (d.st && typeof d.st === 'object') for (const id of sterIds()) { const r = getal(d.st[id], 5); if (r) s.st[id] = r; }
+  else {      // helden, boeren en spreuken koop je nu met sterren: wat er aan kronen in zat komt terug
+    for (const id of HELDVOLGORDE) for (const sp of HELDSPOREN) { const l = getal(d.up && d.up[heldSpoorId(id, sp.id)], 10); for (let i = 0; i < l; i++) s.kronen += kostHeldOud(i); }
+    for (const id of ['algVersterking', 'algVuur', 'algSpreuk', 'algBond']) { const l = getal(d.up && d.up[id], 10); for (let i = 0; i < l; i++) s.kronen += kostAlg(i); }
+  }
+  for (const p of [4, 5]) if (d.proef && Array.isArray(d.proef[p])) s.proef[p] = s.proef[p].map((_, i) => d.proef[p][i] ? 1 : 0);
   for (const t of Object.keys(VIJ)) if (d.gezien && d.gezien[t]) s.gezien[t] = 1;
   if (!d.gezien && typeof LEVELS !== 'undefined') {      // oude save: wie een level won, heeft de vijanden daarvan gezien
     const zie = t => { const v = VIJ[t]; if (!v || s.gezien[t]) return; s.gezien[t] = 1; if (v.kroost) zie(v.kroost.t); if (v.roept) zie(v.roept.t); };
@@ -326,7 +318,7 @@ function vrijLijst(t) {      // wat er voor deze toren nu te ontgrendelen valt: 
   return u;
 }
 function ontgrendel(q) { if (!q.mag || S.kronen < q.prijs) return false; S.kronen -= q.prijs; S.vrij[q.id] = (S.vrij[q.id] | 0) + 1; return true; }
-const HU = (held, spoor) => S.up[heldSpoorId(held, spoor)] | 0;      // niveau van een heldspoor
+const HU = (held, spoor) => S.st[heldSpoorId(held, spoor)] | 0;      // niveau van een heldspoor
 const spreukOpen = id => !!SPREUKEN[id] && (SPREUKEN[id].eis < 0 || S.sterren[SPREUKEN[id].eis] > 0);
 const gekozenSpreuk = () => spreukOpen(S.spreuk) ? S.spreuk : SPREUKVOLGORDE[0];
 function laadLokaal() {

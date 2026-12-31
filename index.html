@@ -92,7 +92,7 @@ button.tegel:active{transform:translateY(3px);box-shadow:inset 0 0 0 3px var(--d
       <p>Verdedig het rijk, van de groene heuvels tot het hart van de vulkaan</p>
     </header>
     <div class="balk">
-      <div class="beurs"><span class="kroon"></span><span id="h-kronen">0</span> <span class="klein">kronen</span></div>
+      <div class="beurs"><span class="kroon"></span><span id="h-kronen">0</span> <span class="klein">kronen</span> <span class="ster aan"></span><span id="h-ster">0</span></div>
       <button class="klein" id="h-geheim" data-naar="geheimen">Geheimenboek: 0 van 60</button>
       <div class="klein" id="h-wolk">Voortgang staat op dit toestel</div>
     </div>
@@ -146,7 +146,7 @@ button.tegel:active{transform:translateY(3px);box-shadow:inset 0 0 0 3px var(--d
   #k-info{width:100%;height:auto;flex:1 1 0;box-shadow:inset 0 3px 0 var(--delfts);padding:14px 16px calc(14px + var(--vb,env(safe-area-inset-bottom,0px)))}
   #k-prent{display:none}
 }
-@media (orientation:landscape) and (max-height:560px){#k-prent{float:right;width:36%;margin:2px 0 8px 12px}#k-info .balk{display:block}#k-info .sterren{margin:6px 0}#k-info .ster{width:18px;height:18px}#k-naam{font-size:24px!important}#k-details{font-size:14px;line-height:1.3}#k-uitdaging{font-size:14px;line-height:1.25;clear:both}#k-speel{display:none}#k-info{padding-bottom:0}#k-speel2{padding:8px 12px;box-shadow:0 0 0 10px var(--room),0 24px 0 10px var(--room);position:sticky;bottom:calc(8px + var(--vb,env(safe-area-inset-bottom,0px)));margin:10px 0 calc(8px + var(--vb,env(safe-area-inset-bottom,0px)));z-index:2}}
+@media (orientation:landscape) and (max-height:560px){#k-prent{float:right;width:36%;margin:2px 0 8px 12px}#k-info .balk{display:block}#k-info .sterren{margin:6px 0}#k-info .ster{width:18px;height:18px}#k-naam{font-size:24px!important}#k-details{font-size:14px;line-height:1.3}#k-speel{display:none}#k-info{padding-bottom:0}#k-speel2{padding:8px 12px;box-shadow:0 0 0 10px var(--room),0 24px 0 10px var(--room);position:sticky;bottom:calc(8px + var(--vb,env(safe-area-inset-bottom,0px)));margin:10px 0 calc(8px + var(--vb,env(safe-area-inset-bottom,0px)));z-index:2}}
 @media (orientation:landscape) and (min-height:561px){#k-speel2{display:none}}
 /* de knoppenbalk van de app ligt over de pagina: Terug komt ernaast */
 .waas .scherm:not(#s-home,#s-kaart,#s-spel){padding-top:calc(4px + var(--vt))}.waas #s-home .thuis{padding-top:calc(4px + var(--vt))}.waas #k-boven{padding-top:calc(2px + var(--vt))}
@@ -159,7 +159,7 @@ button.tegel:active{transform:translateY(3px);box-shadow:inset 0 0 0 3px var(--d
 .knoop.dicht{background:#b9ad8c;color:#7a6f55;box-shadow:0 0 0 3px #8a7f66}
 .knoop.gekozen{outline:4px solid var(--oranje);outline-offset:5px}
 .knoop .mini{position:absolute;left:50%;top:100%;transform:translateX(-50%);display:flex;gap:1px;padding-top:6px}
-.knoop .mini i{width:10px;height:10px;background:rgba(60,40,20,.3);clip-path:polygon(50% 0,62% 35%,100% 38%,70% 60%,80% 100%,50% 78%,20% 100%,30% 60%,0 38%,38% 35%)}
+.knoop .mini i{width:9px;height:9px;flex:none;background:rgba(60,40,20,.3);clip-path:polygon(50% 0,62% 35%,100% 38%,70% 60%,80% 100%,50% 78%,20% 100%,30% 60%,0 38%,38% 35%)}
 .knoop .mini i.aan{background:var(--oranje)}
 .knoop.dicht .mini{display:none}
 .level.dicht{opacity:.55}
@@ -190,11 +190,24 @@ button.tegel:active{transform:translateY(3px);box-shadow:inset 0 0 0 3px var(--d
 .spreukknop.dicht canvas{filter:grayscale(1)}
 .vaste{display:flex;align-items:center;gap:10px;flex:1 1 210px;padding:6px 10px;font-size:14px;line-height:1.2;color:#3b4a6e}
 .kopje{font-weight:800;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--delfts);margin:0 0 6px}
-#k-uitdaging{display:flex;align-items:center;gap:8px;margin:0 0 12px;font-weight:700;color:#7a4a08}
-#k-uitdaging.gehaald{color:#2f6a3a}
+#k-proeven{display:flex;flex-direction:column;gap:7px;margin:0 0 12px}
+.proefknop{display:flex;align-items:center;gap:10px;text-align:left;background:#fbf6e8;color:var(--inkt);border-radius:6px;padding:7px 10px;box-shadow:inset 0 0 0 2px rgba(31,63,122,.45)}
+.proefknop.gekozen{background:#ffe9c4;box-shadow:inset 0 0 0 3px var(--oranje),0 3px 0 #9a5506}
+.proefknop.dicht{opacity:.6}
+.proefknop b{display:block;font-size:17px;line-height:1.1}.proefknop span i{font-style:normal;font-size:14px;line-height:1.2;color:#3b4a6e}
+.proefster{flex:none;width:50px;display:flex;justify-content:center;gap:1px}
+.proefster i{width:16px;height:16px;background:#c9c2b0;clip-path:polygon(50% 0,62% 35%,100% 38%,70% 60%,80% 100%,50% 78%,20% 100%,30% 60%,0 38%,38% 35%)}
+.proefster i:only-child{width:28px;height:28px}.proefster i.aan{background:var(--oranje)}
+.sterkop{display:flex;align-items:center;gap:12px}.sterkop canvas{flex:none;width:44px;height:44px;border-radius:50%;background:#fbf6e8;box-shadow:inset 0 0 0 2px rgba(31,63,122,.45)}
+.stertekst{flex:1 1 0;min-width:0}.stertekst .onder{margin:3px 0 0}.sterkaart .mijlen{margin-top:12px}
+.koop .ster{width:17px;height:17px;display:inline-block;vertical-align:-2px;margin-right:5px;background:#fff!important}
+.rangbalk{display:flex;gap:5px;margin:12px 0 6px}.rangbalk i{flex:1;height:9px;border-radius:5px;background:rgba(31,63,122,.2)}.rangbalk i.aan{background:var(--oranje)}
+.tab.stertab{box-shadow:inset 0 0 0 2px var(--oranje)}.tab.stertab::before{content:"";display:inline-block;width:14px;height:14px;margin-right:6px;vertical-align:-1px;background:var(--oranje);clip-path:polygon(50% 0,62% 35%,100% 38%,70% 60%,80% 100%,50% 78%,20% 100%,30% 60%,0 38%,38% 35%)}
 .lint{display:inline-block;flex:none;width:16px;height:20px;background:var(--oranje);clip-path:polygon(0 0,100% 0,100% 100%,50% 72%,0 100%)}
 .gehaald .lint{background:#3f8f4f}
 .knoop .vaan{position:absolute;right:-7px;top:-8px;width:12px;height:15px;background:var(--oranje);clip-path:polygon(0 0,100% 0,100% 100%,50% 72%,0 100%)}
+.knoop .mini{top:calc(100% + 5px);padding:2px 5px;border-radius:7px;background:rgba(15,26,60,.88)}.knoop .mini i{background:rgba(244,236,216,.28)}.knoop.open .mini:not(:has(.aan)){display:none}
+#w-terug{background:none;color:var(--room);box-shadow:inset 0 0 0 2px rgba(244,236,216,.45)}
 </style>
 <section id="s-kaart" class="scherm" hidden>
   <div id="k-links">
@@ -208,7 +221,7 @@ button.tegel:active{transform:translateY(3px);box-shadow:inset 0 0 0 3px var(--d
       <div class="sterren" id="k-sterren"></div>
     </div>
     <p class="info" id="k-details" style="margin:6px 0 8px"></p>
-    <p id="k-uitdaging"></p>
+    <div id="k-proeven" role="group" aria-label="Kies voor welke ster je speelt"></div>
     <button class="koop speel" id="k-speel">Speel</button>
     <div id="k-plek">
       <div id="uitrusting">
@@ -305,10 +318,11 @@ button.tegel:active{transform:translateY(3px);box-shadow:inset 0 0 0 3px var(--d
     <button class="terug" data-naar="home">Terug</button>
     <div class="balk plak">
       <h2 style="font-size:52px">Werkplaats</h2>
-      <div class="beurs"><span class="kroon"></span><span id="w-kronen">0</span></div>
+      <div class="beurs"><span class="kroon"></span><span id="w-kronen">0</span><span class="ster aan" style="margin-left:10px"></span><span id="w-sterren">0</span></div>
     </div>
     <p id="w-uitleg">Honderd stappen per toren. Op stap 5, 15 en 25 van een spoor krijgt de toren er een nieuwe eigenschap bij.</p>
     <div id="w-tabs" role="group" aria-label="Kies wat je wilt verbeteren"></div>
+    <button class="koop rustig" id="w-terug" hidden style="align-self:flex-start">Neem alle sterren terug</button>
     <div id="w-lijst" class="kolom" style="max-width:none;margin:0;width:100%"></div>
   </div>
 </section>
@@ -443,6 +457,11 @@ textarea{font:15px/1.3 ui-monospace,Menlo,monospace;width:100%;box-sizing:border
       <textarea id="bk-in" placeholder="Plak hier een eerder gekopieerde code"></textarea>
       <div><button class="koop" id="bk-laad">Zet voortgang terug</button> <span id="bk-laad-uit" class="eff"></span></div>
     </div>
+    <div class="tegel vorm">
+      <b>Opnieuw beginnen</b>
+      <span>Alle levels, sterren, kronen en upgrades gaan terug naar nul. Kopieer eerst je code als je later terug wilt kunnen.</span>
+      <div><button class="koop rustig" id="bk-nul">Begin helemaal opnieuw</button> <span id="bk-nul-uit" class="eff"></span></div>
+    </div>
   </div>
 </section>
 
@@ -507,6 +526,7 @@ textarea{font:15px/1.3 ui-monospace,Menlo,monospace;width:100%;box-sizing:border
       </div>
       <div class="knoppen">
         <button class="koop" id="u-volgende">Volgende level</button>
+          <button class="koop" id="u-proef" hidden>Extra sterren</button>
         <button class="koop rustig" id="u-opnieuw">Nog een keer</button>
         <button class="koop rustig" id="u-kaart">Naar de reiskaart</button>
         <button class="koop rustig" id="u-kisten">Kisten openen</button>
@@ -527,6 +547,7 @@ textarea{font:15px/1.3 ui-monospace,Menlo,monospace;width:100%;box-sizing:border
 <script src="vijanden.js"></script>
 <script src="helden.js"></script>
 <script src="krachten.js"></script>
+<script src="sterren.js"></script>
 <script src="paden.js"></script>
 <script src="kaarten/lijst.js"></script>
 <script src="kaarten.js"></script>
