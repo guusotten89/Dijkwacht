@@ -17,7 +17,7 @@ function koopKracht(plek, i) {
   stof(plek.x, plek.y - 24, '#ffe27a', 16); piep(587, .1, 'triangle', .06); setTimeout(() => piep(880, .22, 'triangle', .06), 90);
   return true;
 }
-const levend = e => !e.dood && !(e.rust > 0);
+const levend = e => !e.dood && !(e.rust > 0) && !e.weggedoken;
 const bijPunt = (x, y, r, ookVlieg) => G.vijanden.filter(e => levend(e) && (ookVlieg || !e.d.vlieg) && (e.x - x) ** 2 + (e.y - y) ** 2 <= r * r);
 const voorste = (x, y, r, ookVlieg) => { let b = null, rest = 1e9; for (const e of G.vijanden) { if (!levend(e) || (!ookVlieg && e.d.vlieg) || (e.x - x) ** 2 + (e.y - y) ** 2 > r * r) continue; const q = e.pad.len - e.afst; if (q < rest) { rest = q; b = e; } } return b; };
 function verlam(e, s) {      // na een verlamming is een vijand een tijdje ongevoelig, zodat torens hem niet eindeloos vast kunnen houden

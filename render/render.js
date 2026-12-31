@@ -9,12 +9,12 @@
 const fs = require('fs'), path = require('path');
 const { chromium } = require('/opt/npm-tools/node_modules/playwright');
 const sharp = require('/opt/npm-tools/node_modules/sharp');
-const HIER = __dirname, SPEL = path.join(HIER, '..', 'dijkwacht'), UIT = path.join(SPEL, 'sprites'), BOEK = path.join(HIER, 'manifest.json');
+const HIER = __dirname, SPEL = path.join(HIER, '..', 'dijkwacht'), UIT = path.join(SPEL, 'sprites'), MOD = (process.argv.find(a => a.startsWith('--mod=')) || '').slice(6), BOEK = MOD ? path.join(HIER, 'boek', MOD + '.json') : path.join(HIER, 'manifest.json');      // --mod=m-gras: alleen figuren/m-gras.js laden en een eigen manifest bijhouden (daarna node samen.js)
 const KWALITEIT = 80, ALFA = 70, SUPER = 3;
 
 async function main() {
   const arg = process.argv.slice(2), vlag = new Set(arg.filter(a => a.startsWith('--'))), wens = arg.filter(a => !a.startsWith('--'));
-  const modules = fs.readdirSync(path.join(HIER, 'figuren')).filter(f => f.endsWith('.js') && !f.startsWith('_')).sort();
+  const modules = fs.readdirSync(path.join(HIER, 'figuren')).filter(f => MOD ? f === MOD + '.js' : f.endsWith('.js') && !f.startsWith('_') && !f.startsWith('m-')).sort();
   const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome', headless: true, args: ['--no-sandbox', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--allow-file-access-from-files'] });
   const page = await browser.newPage(); let fout = false;
   page.on('pageerror', e => { fout = true; console.error('PAGINAFOUT', e.message, (e.stack || '').split('\n').slice(1, 3).join(' ')); });
@@ -61,9 +61,8 @@ async function main() {
   }
   await browser.close();
   for (const id of Object.keys(boek)) if (!fs.existsSync(path.join(SPEL, boek[id].src))) delete boek[id];
-  fs.writeFileSync(BOEK, JSON.stringify(boek, null, 1));
-  const regels = Object.keys(boek).sort().map(id => "  '" + id + "': " + JSON.stringify(boek[id]).replace(/"(\w+)":/g, '$1:').replace(/"/g, "'"));
-  fs.writeFileSync(path.join(SPEL, 'sprites.js'), "'use strict';\n/* Dijkwacht: manifest van de gerenderde figuren. Gemaakt door render/render.js, niet met de hand bewerken.\n   anim: naam -> [rij, aantal beelden, beelden per seconde]. eens: animaties die een keer spelen, met het raakbeeld (het beeld waarop de klap valt; raaktijd = raakbeeld / fps).\n   anker: het punt tussen de voeten in de cel. schaal: veldpunten per beeldpunt. hoog: hoogte van de figuur in rust boven het anker (beeldpunten). */\nconst SPRITES = {\n" + regels.join(',\n') + '\n};\n');
+  fs.writeFileSync(BOEK, JSON.stringify(boek, null, 1)); if (MOD) { if (fout) process.exit(1); return; }
+  require('./samen.js');
   if (fout) process.exit(1);
 }
 main().catch(e => { console.error(e); process.exit(1); });

@@ -104,7 +104,7 @@ export class Kaart {
   /** instanties: zet modellen neer op een gegeven lijst [x, y, schaal, soort, draai?] */
   instanties(modellen, lijst, o = {}) {
     const r = this.r, per = modellen.map(() => []); for (const q of lijst) { const p = this.punt(q[0], q[1], o.dy ?? 0), e = new THREE.Euler(o.kantel ? (r() - .5) * 2 * o.kantel : 0, q[4] ?? (o.draai === false ? 0 : r() * TAU), o.kantel ? (r() - .5) * 2 * o.kantel : 0), s = q[2]; per[q[3] || 0].push(new THREE.Matrix4().compose(p, new THREE.Quaternion().setFromEuler(e), new THREE.Vector3(s, s, s))); }
-    modellen.forEach((m, i) => { if (!per[i].length) return; m.updateMatrixWorld(true); m.traverse(x => { if (!x.isMesh) return; const t = new THREE.InstancedMesh(x.geometry, x.material, per[i].length); t.castShadow = x.castShadow; t.receiveShadow = x.receiveShadow; t.layers.mask = x.layers.mask; t.frustumCulled = false; const M = new THREE.Matrix4(); per[i].forEach((p, j) => t.setMatrixAt(j, M.multiplyMatrices(p, x.matrixWorld))); this.scene.add(t); }); });
+    modellen.forEach((m, i) => { if (!per[i].length) return; m.updateMatrixWorld(true); const wind = o.wind ?? windvan(m); m.traverse(x => { if (!x.isMesh) return; const t = new THREE.InstancedMesh(x.geometry, x.material, per[i].length); t.castShadow = x.castShadow; t.receiveShadow = x.receiveShadow; t.layers.mask = x.layers.mask; t.frustumCulled = false; t.userData.wind = wind; const M = new THREE.Matrix4(); per[i].forEach((p, j) => t.setMatrixAt(j, M.multiplyMatrices(p, x.matrixWorld))); this.scene.add(t); }); });
   }
   /** een warm of koud licht in het landschap: gloed plus (op verzoek) een echte puntlamp. hoog = veldpunten boven de grond. Houd het aantal echte lampen onder de 8 */
   licht(x, y, hoog, kl, maat = 3, sterkte = .5, echt = 0) { const p = this.punt(x, y, hoog), g = gloed(kl, maat, sterkte, { kern: .001 }); g.position.copy(p); this.scene.add(g); if (echt) { const l = new THREE.PointLight(kl, echt, maat * 3, 1.6); l.position.copy(p); this.scene.add(l); } }
@@ -114,6 +114,9 @@ export class Kaart {
     return uit;
   }
 }
+
+/** beweegt dit model in de wind? Alles met blad, halm of sprietvormen (dubbelzijdige vlakken) wel, stenen en hout niet. Zelf bepalen kan met model.userData.wind of strooi({ wind: 0 }) */
+export function windvan(m) { if (m.userData.wind != null) return m.userData.wind; let d = 0, n = 0; m.traverse(x => { if (!x.isMesh || x.layers.mask === 1 << FX) return; const c = x.geometry.attributes.position.count; n += c; if (x.material.side === THREE.DoubleSide && !x.material.transparent) d += c; }); return n && d / n > .12 ? 1 : 0; }
 
 /* ---------- grond en water ---------- */
 const PX = 2.4;      // beeldpunten van het grondschilderij per veldpunt
@@ -181,7 +184,19 @@ export class Plaat {
     const zon = new THREE.DirectionalLight(l.zon ?? 0xfff0d2, l.sterkte ?? 2.7); zon.position.set(cx, 0, cz).addScaledVector(ri, 80); zon.target.position.set(cx, 0, cz); zon.castShadow = true; zon.shadow.mapSize.set(6144, 6144); Object.assign(zon.shadow.camera, { left: -48, right: 48, top: 48, bottom: -48, near: 5, far: 170 }); zon.shadow.bias = -.0009; zon.shadow.normalBias = .06; zon.shadow.radius = l.zacht ?? 2.4;
     const vul = new THREE.DirectionalLight(l.vul ?? 0x9db8ff, l.vulSterkte ?? .55); vul.position.set(cx + 60, 30, cz + 40); vul.target.position.set(cx, 0, cz); const rand = new THREE.DirectionalLight(l.rand ?? 0xd6e4ff, l.randSterkte ?? .9); rand.position.set(cx + 40, 50, cz - 60); rand.target.position.set(cx, 0, cz);
     s.add(zon, zon.target, vul, vul.target, rand, rand.target, new THREE.HemisphereLight(l.lucht ?? 0xdcebff, l.bodem ?? 0x6a7a4a, l.hemel ?? 1.05));
-    const n = k.thema.nabewerking || {}, u = this.pass.uniforms; u.lijn.value = n.lijn ?? .55; u.ao.value = n.ao ?? .7; if (n.aoKleur) u.aoKleur.value.set(...n.aoKleur); else u.aoKleur.value.set(.2, .22, .36); const m = n.mist ?? [.85, .93, 1, .16]; u.mist.value.set(...m); u.verz.value = n.verzadiging ?? 1.1; u.contrast.value = n.contrast ?? 1.05; u.tint.value.set(...(n.tint ?? [1, 1, 1])); u.zonhoek.value.set(...(n.zon ?? [1, .9, .66, .28]));
+    const n = k.thema.nabewerking || {}, u = this.pass.uniforms; u.lijn.value = Math.min(1, (n.lijn ?? .55) * 1.3); u.ao.value = n.ao ?? .7; if (n.aoKleur) u.aoKleur.value.set(...n.aoKleur); else u.aoKleur.value.set(.2, .22, .36); const m = n.mist ?? [.85, .93, 1, .16]; u.mist.value.set(...m); u.verz.value = n.verzadiging ?? 1.1; u.contrast.value = n.contrast ?? 1.05; u.tint.value.set(...(n.tint ?? [1, 1, 1])); u.zonhoek.value.set(...(n.zon ?? [1, .9, .66, .28]));
+  }
+  /** het bewegingsmasker, zelfde beeld als de plaat: rood = hoe ver dit punt meezwaait, groen = eigen maat per plant, blauw = water of lava */
+  masker(k) {
+    const r = this.renderer, wis = [], vert = `varying float h; varying float f; varying vec2 u; void main(){ vec4 q = vec4(position, 1.); vec3 o = vec3(0.);
+      #ifdef USE_INSTANCING
+        q = instanceMatrix * q; o = instanceMatrix[3].xyz;
+      #endif
+      h = (q.y - o.y) * ${(E * COS).toFixed(4)}; f = fract(sin(dot(floor(o.xz * 8.), vec2(12.9898, 78.233))) * 43758.5453); u = uv; gl_Position = projectionMatrix * modelViewMatrix * q; }`;
+    const maak = (frag, side, map) => { const m = new THREE.ShaderMaterial({ side, uniforms: { t: { value: map || null } }, vertexShader: vert, fragmentShader: 'varying float h; varying float f; varying vec2 u; uniform sampler2D t; void main(){ ' + frag + ' }' }); wis.push(m); return m; };
+    const stil = maak('gl_FragColor = vec4(0., 0., 0., 1.);', THREE.DoubleSide), wind = maak('gl_FragColor = vec4(1. - exp(-max(h, 0.) / 22.), f, 0., 1.);', THREE.DoubleSide), nat = k.waterVlak ? maak('if (texture2D(t, u).a < .3) discard; gl_FragColor = vec4(0., 0., 1., 1.);', THREE.FrontSide, k.waterVlak.material.map) : null, oud = [];
+    k.scene.traverse(o => { if (o.isLight || o.isSprite) { oud.push([o, 'visible', o.visible]); if (o.isSprite) o.visible = false; return; } if (!o.isMesh) return; oud.push([o, 'material', o.material]); if (o === k.waterVlak) { o.material = nat; return; } if (o.material.transparent) { oud.push([o, 'visible', o.visible]); o.visible = false; return; } o.material = o.userData.wind ? wind : stil; });
+    const om = k.scene.environment, sh = r.shadowMap.enabled; k.scene.environment = null; r.shadowMap.enabled = false; this.cam.layers.set(0); r.setRenderTarget(null); r.setClearColor(0x000000, 1); r.outputColorSpace = THREE.LinearSRGBColorSpace; r.clear(); r.render(k.scene, this.cam); r.outputColorSpace = THREE.SRGBColorSpace; r.shadowMap.enabled = sh; k.scene.environment = om; for (const [o, n, v] of oud.reverse()) o[n] = v; wis.forEach(m => m.dispose());
   }
   render(k) {
     const r = this.renderer; k.scene.updateMatrixWorld(true); const q = new THREE.Quaternion(); k.scene.traverse(o => { if (o.userData.bord) { o.parent.getWorldQuaternion(q); o.quaternion.copy(q.invert().multiply(this.cam.quaternion)); } });

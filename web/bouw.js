@@ -2,6 +2,7 @@
 const fs = require('fs'), path = require('path'), crypto = require('crypto'); const BRON = path.join(__dirname, '../dijkwacht'), UIT = path.join(__dirname, 'uit');
 fs.mkdirSync(UIT, { recursive: true }); for (const f of fs.readdirSync(UIT)) if (f !== '.git') fs.rmSync(path.join(UIT, f), { recursive: true }); fs.cpSync(BRON, UIT, { recursive: true });
 for (const f of ['icoon-180.png', 'icoon-192.png', 'icoon-512.png', 'web.js']) fs.copyFileSync(path.join(__dirname, f), path.join(UIT, f)); fs.writeFileSync(path.join(UIT, '.nojekyll'), '');
+{ const tel = d => fs.readdirSync(d).reduce((n, f) => { if (f === '.git') return n; const p = path.join(d, f), t = fs.statSync(p); return n + (t.isDirectory() ? tel(p) : t.size); }, 0), GROOTTE = Math.round(tel(UIT) / 1048576), w = path.join(UIT, 'web.js'); fs.writeFileSync(w, fs.readFileSync(w, 'utf8').replace('45 MB', GROOTTE + ' MB')); }
 let h = fs.readFileSync(path.join(UIT, 'index.html'), 'utf8'); const zet = (a, b) => { if (h.split(a).length !== 2) throw new Error('niet gevonden: ' + a); h = h.replace(a, b); };
 h = h.replace(/<meta name="claude:search"[^>]*>\n/, ''); zet('<title>Dijkwacht</title>', `<title>Dijkwacht</title>
 <meta name="description" content="Dijkwacht, een eigen tower defense spel met 50 levels.">

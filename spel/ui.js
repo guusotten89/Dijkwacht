@@ -198,19 +198,25 @@ function vijTrekjes(d) {      // eigenschappen in gewone woorden
   if (d.herrijs) uit.push(['staat weer op']);
   if (d.kroost) uit.push(['laat kroost achter']);
   if (d.roept) uit.push(['roept hulp op']);
+  for (const [k, txt] of [['graaf', 'graaft onder je torens door'], ['onzichtbaar', 'onzichtbaar tot hij dichtbij is'], ['storm', 'ramt je voorste soldaat'], ['klimt', 'slaat bochten over'], ['schildmuur', 'halveert pijlen'], ['schild', 'vangt eerst een paar treffers op'], ['spuug', 'raakt van afstand'], ['verdoof', 'laat torens inslapen'], ['bevries', 'bevriest torens'], ['trek', 'sleurt soldaten weg'], ['ontplof', 'ontploft'], ['woede', 'wordt razend'], ['splitst', 'splitst zich'], ['regenereert', 'herstelt zich'], ['wissel', 'wisselt van zwakke plek'], ['dut', 'valt soms in slaap'], ['lokaas', 'trekt al het vuur aan'], ['dief', 'steelt goud'], ['steelt', 'pakt je soldaat zijn schild af']]) if (d[k]) uit.push([txt]);
+  if (d.aura) uit.push([d.aura === 'snel' ? 'maakt anderen sneller' : 'beschermt anderen']);
   return uit;
 }
 function tekenBoek() {
-  const lijst = $('bo-lijst'), types = Object.keys(VIJ); lijst.textContent = ''; let n = 0;
+  const lijst = $('bo-lijst'), types = Object.keys(VIJ), n = types.filter(t => S.gezien[t]).length, deel = t => VIJ[t].baas ? 'baas' : VIJ[t].land || 'zwerf'; lijst.textContent = '';
+  const namen = Object.assign({ zwerf: 'De Zwervers' }, VOLKEN, { baas: 'De Veldheren' }); if (!namen[tekenBoek.deel]) tekenBoek.deel = G && G.L && G.L.thema && VOLKEN[G.L.thema] ? G.L.thema : THEMAVOLGORDE[Math.min(7, LEVELS[Math.max(0, S.sterren.findIndex(v => !v))].regio)];
+  const tabs = $('bo-tabs'); tabs.textContent = ''; for (const [id, naam] of Object.entries(namen)) { const l = types.filter(t => deel(t) === id), z = l.filter(t => S.gezien[t]).length, b = el('button', id === tekenBoek.deel ? 'nu' : ''); b.append(el('b', '', naam), el('span', '', z + ' van ' + l.length)); b.setAttribute('aria-pressed', id === tekenBoek.deel); b.addEventListener('click', () => { tekenBoek.deel = id; tekenBoek(); }); tabs.append(b); }
+  $('bo-volk').textContent = VOLKVERHAAL[tekenBoek.deel];
   for (const t of types) {
-    const d = VIJ[t], gezien = !!S.gezien[t]; if (gezien) n++;
+    if (deel(t) !== tekenBoek.deel) continue;
+    const d = VIJ[t], gezien = !!S.gezien[t];
     const k = el('div', 'tegel vijkaart' + (gezien ? '' : ' onbekend')), cv = el('canvas'), tekst = el('div', 'tekst');
     cv.width = 208; cv.height = 208; cv.dataset.vij = t; cv.dataset.gezien = gezien ? '1' : '';
     cv.setAttribute('role', 'img'); cv.setAttribute('aria-label', gezien ? d.naam : 'Schim van een onbekende vijand');
     if (gezien) {
       const tr = el('div', 'trekjes'); for (const [txt, klas] of vijTrekjes(d)) tr.append(el('span', klas || '', txt));
       tekst.append(el('h3', '', d.naam)); if (tr.children.length) tekst.append(tr);
-      tekst.append(el('span', 'cijfers', (d.baas ? '' : d.hp + ' levenspunten · ') + 'kost je ' + d.levens + (d.levens === 1 ? ' leven' : ' levens') + ' · ' + d.goud + ' goud'), el('span', 'tip', d.tip));
+      tekst.append(el('span', 'cijfers', (d.baas ? '' : d.hp + ' levenspunten · ') + 'kost je ' + d.levens + (d.levens === 1 ? ' leven' : ' levens') + ' · ' + d.goud + ' goud'), el('span', 'tip', d.tip)); if (d.zin) tekst.append(el('span', 'zin', d.zin));
     } else tekst.append(el('h3', '', 'Onbekend'), el('span', 'tip', d.baas ? 'Een veldheer die je nog niet hebt ontmoet.' : 'Deze vijand ben je nog niet tegengekomen.'));
     k.append(cv, tekst); lijst.append(k);
   }

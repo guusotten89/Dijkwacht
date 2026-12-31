@@ -153,7 +153,7 @@ function stapHeld(h, dt) {
     for (const e of G.vijanden) { if (e.dood || e.d.vlieg || e.d.ijl || e.rust > 0 || e.blok) continue; const d = (e.x - h.hx) ** 2 + (e.y - h.hy) ** 2; if (d < bd) { bd = d; best = e; } }
     if (best) { h.doel = best; best.blok = h; h.hulp = false; }
     else if (!h.d.bereik) {      // niemand vrij: help een soldaat of boer die al iemand tegenhoudt
-      for (const e of G.vijanden) { if (e.dood || e.d.vlieg || e.d.ijl || e.rust > 0 || !e.blok || e.blok === h) continue; const d = (e.x - h.hx) ** 2 + (e.y - h.hy) ** 2; if (d < bd) { bd = d; best = e; } }
+      for (const e of G.vijanden) { if (e.dood || e.d.vlieg || e.d.ijl || e.rust > 0 || e.weggedoken || !e.blok || e.blok === h) continue; const d = (e.x - h.hx) ** 2 + (e.y - h.hy) ** 2; if (d < bd) { bd = d; best = e; } }
       if (best) { h.doel = best; h.hulp = true; }
     }
   }

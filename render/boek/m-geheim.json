@@ -1,0 +1,718 @@
+{
+ "geh-vogelverschrikker": {
+  "src": "sprites/geh-vogelverschrikker.webp",
+  "cel": 128,
+  "anker": [
+   64,
+   112
+  ],
+  "schaal": 0.2881,
+  "hoog": 97,
+  "anim": {
+   "rust": [
+    0,
+    1,
+    1
+   ],
+   "kijk": [
+    1,
+    7,
+    8
+   ],
+   "buig": [
+    2,
+    9,
+    9
+   ],
+   "wuif": [
+    3,
+    8,
+    7
+   ]
+  },
+  "eens": {
+   "kijk": 4,
+   "buig": 5
+  }
+ },
+ "geh-muisridder": {
+  "src": "sprites/geh-muisridder.webp",
+  "cel": 128,
+  "anker": [
+   56,
+   106
+  ],
+  "schaal": 0.2591,
+  "hoog": 93,
+  "anim": {
+   "rust": [
+    0,
+    8,
+    6
+   ],
+   "groet": [
+    1,
+    7,
+    10
+   ],
+   "kniel": [
+    2,
+    8,
+    9
+   ]
+  },
+  "eens": {
+   "groet": 3,
+   "kniel": 4
+  }
+ },
+ "geh-mol": {
+  "src": "sprites/geh-mol.webp",
+  "cel": 128,
+  "anker": [
+   64,
+   93
+  ],
+  "schaal": 0.2102,
+  "hoog": 15,
+  "anim": {
+   "bol": [
+    0,
+    8,
+    10
+   ],
+   "kijk": [
+    1,
+    9,
+    9
+   ],
+   "duik": [
+    2,
+    7,
+    11
+   ]
+  },
+  "eens": {
+   "bol": 4,
+   "kijk": 4,
+   "duik": 3
+  }
+ },
+ "geh-sliert": {
+  "src": "sprites/geh-sliert.webp",
+  "cel": 192,
+  "anker": [
+   108,
+   165
+  ],
+  "schaal": 0.2834,
+  "hoog": 118,
+  "anim": {
+   "op": [
+    0,
+    8,
+    6
+   ],
+   "kijk": [
+    1,
+    8,
+    6
+   ],
+   "schrik": [
+    2,
+    7,
+    10
+   ]
+  },
+  "eens": {
+   "schrik": 3
+  }
+ },
+ "geh-schildpad": {
+  "src": "sprites/geh-schildpad.webp",
+  "cel": 192,
+  "anker": [
+   100,
+   134
+  ],
+  "schaal": 0.3148,
+  "hoog": 105,
+  "anim": {
+   "rust": [
+    0,
+    1,
+    1
+   ],
+   "knipper": [
+    1,
+    10,
+    7
+   ],
+   "duik": [
+    2,
+    8,
+    9
+   ],
+   "palm": [
+    3,
+    1,
+    1
+   ]
+  },
+  "eens": {
+   "knipper": 4,
+   "duik": 4
+  }
+ },
+ "geh-flessenpost": {
+  "src": "sprites/geh-flessenpost.webp",
+  "cel": 128,
+  "anker": [
+   54,
+   110
+  ],
+  "schaal": 0.2593,
+  "hoog": 46,
+  "anim": {
+   "rust": [
+    0,
+    8,
+    6
+   ],
+   "open": [
+    1,
+    8,
+    9
+   ]
+  },
+  "eens": {
+   "open": 4
+  }
+ },
+ "geh-voorwerpen": {
+  "src": "sprites/geh-voorwerpen.webp",
+  "cel": 128,
+  "anker": [
+   64,
+   95
+  ],
+  "schaal": 0.1505,
+  "hoog": 59,
+  "anim": {
+   "sleutel": [
+    0,
+    1,
+    1
+   ],
+   "zaadje": [
+    1,
+    4,
+    4
+   ],
+   "kaas": [
+    2,
+    1,
+    1
+   ],
+   "ei": [
+    3,
+    4,
+    4
+   ]
+  },
+  "eens": {}
+ },
+ "geh-kistje": {
+  "src": "sprites/geh-kistje.webp",
+  "cel": 128,
+  "anker": [
+   64,
+   100
+  ],
+  "schaal": 0.2222,
+  "hoog": 52,
+  "anim": {
+   "dicht": [
+    0,
+    1,
+    1
+   ],
+   "open": [
+    1,
+    7,
+    11
+   ]
+  },
+  "eens": {
+   "open": 3
+  }
+ },
+ "geh-schelp": {
+  "src": "sprites/geh-schelp.webp",
+  "cel": 128,
+  "anker": [
+   64,
+   95
+  ],
+  "schaal": 0.2381,
+  "hoog": 34,
+  "anim": {
+   "dicht": [
+    0,
+    1,
+    1
+   ],
+   "gaap": [
+    1,
+    9,
+    8
+   ]
+  },
+  "eens": {
+   "gaap": 4
+  }
+ },
+ "geh-ogen": {
+  "src": "sprites/geh-ogen.webp",
+  "cel": 128,
+  "anker": [
+   64,
+   90
+  ],
+  "schaal": 0.1768,
+  "hoog": 25,
+  "anim": {
+   "knipper": [
+    0,
+    10,
+    10
+   ]
+  },
+  "eens": {
+   "knipper": 4
+  }
+ },
+ "geh-luik": {
+  "src": "sprites/geh-luik.webp",
+  "cel": 128,
+  "anker": [
+   64,
+   90
+  ],
+  "schaal": 0.2604,
+  "hoog": 26,
+  "anim": {
+   "dicht": [
+    0,
+    1,
+    1
+   ],
+   "kier": [
+    1,
+    10,
+    9
+   ],
+   "open": [
+    2,
+    6,
+    11
+   ]
+  },
+  "eens": {
+   "kier": 4,
+   "open": 3
+  }
+ },
+ "geh-lantaarn": {
+  "src": "sprites/geh-lantaarn.webp",
+  "cel": 128,
+  "anker": [
+   64,
+   119
+  ],
+  "schaal": 0.3086,
+  "hoog": 100,
+  "anim": {
+   "uit": [
+    0,
+    1,
+    1
+   ],
+   "aan": [
+    1,
+    4,
+    6
+   ]
+  },
+  "eens": {}
+ },
+ "geh-ton": {
+  "src": "sprites/geh-ton.webp",
+  "cel": 128,
+  "anker": [
+   64,
+   105
+  ],
+  "schaal": 0.2288,
+  "hoog": 72,
+  "anim": {
+   "rust": [
+    0,
+    1,
+    1
+   ],
+   "hik": [
+    1,
+    8,
+    11
+   ],
+   "loop": [
+    2,
+    8,
+    12
+   ]
+  },
+  "eens": {
+   "hik": 3
+  },
+  "pas": 16.97
+ },
+ "geh-ontdekker": {
+  "src": "sprites/geh-ontdekker.webp",
+  "cel": 128,
+  "anker": [
+   61,
+   115
+  ],
+  "schaal": 0.2579,
+  "hoog": 101,
+  "anim": {
+   "rust": [
+    0,
+    6,
+    5
+   ],
+   "teken": [
+    1,
+    8,
+    8
+   ],
+   "schrik": [
+    2,
+    7,
+    10
+   ]
+  },
+  "eens": {
+   "schrik": 3
+  }
+ },
+ "geh-sneeuwpop": {
+  "src": "sprites/geh-sneeuwpop.webp",
+  "cel": 128,
+  "anker": [
+   61,
+   108
+  ],
+  "schaal": 0.2593,
+  "hoog": 94,
+  "anim": {
+   "rust": [
+    0,
+    1,
+    1
+   ],
+   "kijk": [
+    1,
+    7,
+    9
+   ],
+   "loop": [
+    2,
+    8,
+    10
+   ],
+   "plas": [
+    3,
+    8,
+    7
+   ]
+  },
+  "eens": {
+   "kijk": 3
+  }
+ },
+ "geh-windhaan": {
+  "src": "sprites/geh-windhaan.webp",
+  "cel": 128,
+  "anker": [
+   64,
+   115
+  ],
+  "schaal": 0.2469,
+  "hoog": 84,
+  "anim": {
+   "draai": [
+    0,
+    16,
+    8
+   ]
+  },
+  "eens": {}
+ },
+ "geh-beeldje": {
+  "src": "sprites/geh-beeldje.webp",
+  "cel": 128,
+  "anker": [
+   64,
+   109
+  ],
+  "schaal": 0.233,
+  "hoog": 101,
+  "anim": {
+   "achter": [
+    0,
+    1,
+    1
+   ],
+   "zij": [
+    1,
+    1,
+    1
+   ],
+   "schuin": [
+    2,
+    1,
+    1
+   ],
+   "voor": [
+    3,
+    1,
+    1
+   ],
+   "knipoog": [
+    4,
+    8,
+    9
+   ]
+  },
+  "eens": {
+   "knipoog": 3
+  }
+ },
+ "geh-puntmuts": {
+  "src": "sprites/geh-puntmuts.webp",
+  "cel": 128,
+  "anker": [
+   58,
+   97
+  ],
+  "schaal": 0.1235,
+  "hoog": 58,
+  "anim": {
+   "rust": [
+    0,
+    1,
+    1
+   ],
+   "tril": [
+    1,
+    8,
+    12
+   ]
+  },
+  "eens": {
+   "tril": 3
+  }
+ },
+ "geh-kabouter": {
+  "src": "sprites/geh-kabouter.webp",
+  "cel": 128,
+  "anker": [
+   64,
+   118
+  ],
+  "schaal": 0.2564,
+  "hoog": 114,
+  "anim": {
+   "gras": [
+    0,
+    8,
+    7
+   ],
+   "zee": [
+    1,
+    8,
+    7
+   ],
+   "bos": [
+    2,
+    8,
+    7
+   ],
+   "dorp": [
+    3,
+    8,
+    7
+   ],
+   "jungle": [
+    4,
+    8,
+    7
+   ],
+   "ijs": [
+    5,
+    8,
+    7
+   ],
+   "stad": [
+    6,
+    8,
+    7
+   ],
+   "vuur": [
+    7,
+    8,
+    7
+   ]
+  },
+  "eens": {}
+ },
+ "geh-ijsklomp": {
+  "src": "sprites/geh-ijsklomp.webp",
+  "cel": 128,
+  "anker": [
+   64,
+   100
+  ],
+  "schaal": 0.25,
+  "hoog": 83,
+  "anim": {
+   "vol": [
+    0,
+    1,
+    1
+   ],
+   "half": [
+    1,
+    1,
+    1
+   ],
+   "bijna": [
+    2,
+    1,
+    1
+   ]
+  },
+  "eens": {}
+ },
+ "geh-mossteen": {
+  "src": "sprites/geh-mossteen.webp",
+  "cel": 128,
+  "anker": [
+   64,
+   105
+  ],
+  "schaal": 0.25,
+  "hoog": 58,
+  "anim": {
+   "gewoon": [
+    0,
+    1,
+    1
+   ],
+   "rust": [
+    1,
+    1,
+    1
+   ],
+   "oog": [
+    2,
+    9,
+    7
+   ],
+   "wakker": [
+    3,
+    10,
+    8
+   ]
+  },
+  "eens": {
+   "oog": 3,
+   "wakker": 5
+  }
+ },
+ "geh-klokbloem": {
+  "src": "sprites/geh-klokbloem.webp",
+  "cel": 128,
+  "anker": [
+   51,
+   113
+  ],
+  "schaal": 0.2252,
+  "hoog": 67,
+  "anim": {
+   "rood": [
+    0,
+    8,
+    10
+   ],
+   "oranje": [
+    1,
+    8,
+    10
+   ],
+   "geel": [
+    2,
+    8,
+    10
+   ],
+   "wit": [
+    3,
+    8,
+    10
+   ],
+   "blauw": [
+    4,
+    8,
+    10
+   ],
+   "paars": [
+    5,
+    8,
+    10
+   ]
+  },
+  "eens": {
+   "rood": 2,
+   "oranje": 2,
+   "geel": 2,
+   "wit": 2,
+   "blauw": 2,
+   "paars": 2
+  }
+ },
+ "geh-wolkenwalvis": {
+  "src": "sprites/geh-wolkenwalvis.webp",
+  "cel": 256,
+  "anker": [
+   154,
+   189
+  ],
+  "schaal": 0.6381,
+  "hoog": 114,
+  "anim": {
+   "zwem": [
+    0,
+    8,
+    5
+   ],
+   "zing": [
+    1,
+    8,
+    5
+   ]
+  },
+  "eens": {}
+ }
+}

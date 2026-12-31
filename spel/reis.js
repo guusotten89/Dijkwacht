@@ -7,18 +7,18 @@ const TUSSENBAAS = { 28: 'b6' };      // level 28: de Moerasheks halverwege de j
 const EIGEN = { bos: ['sp', 4], dorp: ['ru', 3], jungle: ['sp', 2], ijs: ['wo', 2], stad: ['gh', 3], vuur: ['ak', 2] };      // vijand die bij het land hoort
 /* z = plaats op de oude schaal van 0 tot 23: zo houden soorten, goud en zwaarte hun opbouw, uitgesmeerd over 50 levels */
 const zwaarte = i => i * 23 / (PADEN.length - 1);
-function levelTypes(z, thema) {
-  const T = [];
-  if (z < 10) T.push(['k', 1]);
-  T.push(['v', z < 1 ? 3 : 1], ['r', z < 1 ? 5 : z < 3 ? 2 : 1]);
-  if (z >= 1) T.push(['kev', z < 4 ? 4 : 2]);
-  if (z >= 3) T.push(['vl', z < 6 ? 3 : 2]);
-  if (z >= 2) T.push(['sj', z < 5 ? 6 : 4]);
-  if (z >= 5) T.push(['dw', z < 8 ? 5 : 3]);
-  if (z >= 8) T.push(['tr', z < 14 ? 8 : 6]);
-  if (EIGEN[thema]) T.push(EIGEN[thema]);
-  if (thema === 'stad' || thema === 'vuur') T.push(['sk', 4]);
-  return T;
+/* Wie er in een level meedoet: wie hier voor het eerst verschijnt, een paar bekenden van het eigen volk en twee of drie zwervers uit de rest van de wereld. Geeft [type, eerste wave, minibaas?]. */
+function heeftBeeld(t) { const d = VIJ[t]; return typeof SPRITES === 'undefined' || !!SPRITES['vij-' + t] && [d.kroost, d.roept].every(q => !q || !VIJ[q.t].land || SPRITES['vij-' + q.t]); }      // een monster doet pas mee als zijn beeld (en dat van zijn kroost) er is
+function levelTypes(z, thema, i, waves, zaad) {
+  const T = [], nr = i + 1, r = zaadRng(zaad * 7 + 3), schud = l => l.map(v => [r(), v]).sort((a, b) => a[0] - b[0]).map(v => v[1]);
+  if (z < 10) T.push('k'); T.push('v', 'r'); if (z >= 1) T.push('kev'); if (z >= 3) T.push('vl'); if (z >= 2) T.push('sj'); if (z >= 5) T.push('dw'); if (z >= 8) T.push('tr');
+  if (EIGEN[thema]) T.push(EIGEN[thema][0]); if (thema === 'stad' || thema === 'vuur') T.push('sk');
+  const volk = Object.keys(VIJ).filter(t => VIJ[t].land === thema && VIJ[t].vanaf <= nr && heeftBeeld(t)), nieuw = volk.filter(t => VIJ[t].vanaf === nr), baas = volk.filter(t => VIJ[t].rol === 'minibaas'), oud = schud(volk.filter(t => !nieuw.includes(t) && !baas.includes(t)));
+  const kies = nieuw.filter(t => !baas.includes(t)).concat(oud.slice(0, Math.max(3, 9 - nieuw.length))), zwerf = schud(T).slice(0, i < 2 ? 1 : 2);
+  if (i < 3 && !zwerf.includes('k')) zwerf[0] = 'k'; const alle = [...new Set(kies.concat(zwerf))].sort((a, b) => VIJ[a].kost - VIJ[b].kost), laatst = Math.max(3, waves - 2);
+  if (VIJ[alle[0]].vlieg || VIJ[alle[0]].ijl) { const g = alle.findIndex(t => !VIJ[t].vlieg && !VIJ[t].ijl); if (g > 0) alle.unshift(alle.splice(g, 1)[0]); }      // de eerste wave loopt gewoon over de grond
+  const uit = alle.map((t, k) => [t, k < 2 ? 1 : Math.min(laatst, 1 + Math.ceil((k - 1) / Math.max(1, alle.length - 2) * (laatst - 1)))]); for (const b of baas) uit.push([b, Math.max(4, waves - 1), true]);
+  return uit;
 }
 const LICHT = { 34: .9, 36: .9, 39: .92, 42: .92, 50: .88 };      // levelnummer: minder of meer vijanden waar de simulaties een kaart te zwaar of te licht vonden
 function maakReis() {
@@ -26,7 +26,7 @@ function maakReis() {
   return PADEN.map((P, i) => {
     const z = zwaarte(i), licht = LICHT[i + 1] || 1, regio = THEMAVOLGORDE.indexOf(P.thema), eind = i === laatste || PADEN[i + 1].thema !== P.thema;
     const L = { naam: P.naam, thema: P.thema, regio, palet: THEMAS[P.thema].palet, zaad: 101 + i * 17, wereld: {}, blikvangers: P.blikvangers, goud: Math.round((300 + 30 * z) / 5) * 5, buit: (1 + .085 * z) / Math.min(1, licht),
-      waves: Math.min(15, 7 + Math.floor(z / 2.8)), b0: (24 + 4 * z) * licht, b1: (14 + 1.75 * z) * licht, hp: (.86 + .02 * z + .0078 * z * z) * (1 + 1.05 * Math.pow(z / 23, 1.25)), kronen: 80 + 13 * i, types: levelTypes(z, P.thema) };
+      waves: Math.min(15, 7 + Math.floor(z / 2.8)), b0: (24 + 4 * z) * licht, b1: (14 + 1.75 * z) * licht, hp: (.86 + .02 * z + .0078 * z * z) * (1 + 1.05 * Math.pow(z / 23, 1.25)), kronen: 80 + 13 * i, types: levelTypes(z, P.thema, i, Math.min(15, 7 + Math.floor(z / 2.8)), 101 + i * 17) };
     const baas = eind ? BAZEN[P.thema] : TUSSENBAAS[i + 1];
     if (baas) { L.baas = true; L.baasType = baas; L.baasHp = i === laatste ? .55 : .15 + .022 * z; L.baasLevens = i === laatste ? 20 : 6; }
     return metPaden(L, P);
@@ -35,6 +35,7 @@ function maakReis() {
 const LEVELS = maakReis();
 EINDELOOS.thema = 'stad'; EINDELOOS.blikvangers = ['kasteel', 'stadspoort'];
 metPaden(EINDELOOS, KONINGSBRUG);
+{ const l = Object.keys(VIJ).filter(t => VIJ[t].land && VIJ[t].rol !== 'minibaas' && heeftBeeld(t)).sort((a, b) => VIJ[a].kost - VIJ[b].kost), n = l.length; l.forEach((t, i) => { const w = 2 + Math.floor(Math.pow(i / n, 1.15) * 40); if (i % 3 === 0 || w > 6) EINDELOOS.types.push([t, w + (i % 3)]); }); }      // de Koningsbrug ziet alle volken langskomen
 
 /* ---------- de reiskaart: acht platen naast elkaar die in elkaar overlopen, met een doorlopende weg ---------- */
 const REGIOBREED = 960;

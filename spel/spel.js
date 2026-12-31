@@ -36,9 +36,9 @@ function dichtstOpPad(x, y) {
 /* ---------- waves ---------- */
 function maakWave(n, L, rng, aantalPaden, factor) {
   const budget = (L.b0 + L.b1 * n + (L.b2 || 0) * n * n) * (factor || 1);
-  const kan = L.types.filter(t => n >= t[1]).map(t => t[0]);
+  let kan = L.types.filter(t => n >= t[1] && !t[2] && VIJ[t[0]].kost <= budget * .8).map(t => t[0]); if (!kan.length) kan = L.types.filter(t => n >= t[1] && !t[2]).map(t => t[0]);      // t[2]: een minibaas, komt alleen op zijn eigen wave
   const keuze = L.types.filter(t => t[1] === n && n > 1).map(t => t[0]);
-  const soorten = Math.min(kan.length, n < 3 ? 1 : n < 6 ? 2 : 3);
+  const soorten = Math.min(kan.length, n < 2 ? 1 : n < 5 ? 2 : n < 9 ? 3 : 4);
   let pogingen = 0;
   while (keuze.length < soorten && pogingen++ < 60) {
     const t = kan[Math.floor(Math.max(rng(), rng()) * kan.length)];
@@ -46,8 +46,8 @@ function maakWave(n, L, rng, aantalPaden, factor) {
   }
   const open = openPaden(L, n, aantalPaden), nieuw = (L.openingen || []).find(o => o.wave === n);      // alleen paden die op deze wave open zijn
   let groepen = keuze.map((t, i) => {
-    const aantal = Math.max(1, Math.round(budget / keuze.length / VIJ[t].kost));
-    return { t, n: aantal, gat: Math.min(VIJ[t].gat, 24 / aantal), start: i * 3.5, pad: open[(i + n) % open.length] };
+    const deel = budget / keuze.length, aantal = Math.max(1, Math.round(deel / VIJ[t].kost)), hp = Math.max(.4, Math.min(1, deel * 1.7 / VIJ[t].kost));      // een zwaargewicht die eigenlijk te duur is voor deze wave komt alleen, en wat zwakker
+    return { t, n: aantal, gat: Math.min(VIJ[t].gat, 24 / aantal), start: i * 3.5, pad: open[(i + n) % open.length], hp };
   });
   if (nieuw) groepen[0].pad = nieuw.pad;      // wat net opengaat wordt meteen gebruikt
   if (n >= 9 && open.length > 2) groepen = groepen.flatMap(gr => {      // later in een kaart met veel ingangen komt een grote groep over twee wegen tegelijk
@@ -226,7 +226,7 @@ function verkoop(plek) {
 function maakVijand(t, padIdx, hpM, levens, afst, golf) {
   const d = VIJ[t], e = { t, d, hpM, golf: golf || G.wave, zwak: 0, hp: d.hp * hpM, max: d.hp * hpM, pad: typeof padIdx === 'number' ? G.paden[padIdx] : padIdx, afst: afst || 0, roep: d.roept ? d.roept.elke : 0, rust: 0, seg: 0, x: 0, y: 0, dx: 1, dy: 0,
     zij: rnd(-9, 9), kostLevens: levens || d.levens, blok: null, traag: 0, brand: 0, brandDps: 0, aanval: .6, heel: 2.5, dood: false, wiebel: Math.random() * TAU, wit: 0 };
-  zetVijand(e); G.vijanden.push(e);
+  zetVijand(e); monsterBegin(e); G.vijanden.push(e);
   if (!G.gezien[t]) { G.gezien[t] = true; S.gezien[t] = 1; if (G.wave > 1 || t !== 'k') meld(d.naam + ': ' + d.tip, 4.5); }
 }
 function zetVijand(e) {
@@ -234,12 +234,13 @@ function zetVijand(e) {
   e.seg = q.seg; e.dx = q.dx; e.dy = q.dy; e.x = q.x - q.dy * e.zij; e.y = q.y + q.dx * e.zij;
 }
 function raak(e, schade, soort, bron, door) {      // door = deel van pantser of magieweerstand dat genegeerd wordt (0 tot 1)
-  if (e.dood || e.rust > 0) return;
-  const d = e.d, dicht = 1 - (door || 0);
-  if (soort === 'fys') schade *= 1 - (d.pantser || 0) * dicht;
-  else if (soort === 'mag') schade *= 1 - (d.magie || 0) * dicht;
-  else if (soort === 'exp') schade *= 1 - (d.pantser || 0) / 2 * dicht;
+  if (e.dood || e.rust > 0 || e.weggedoken && soort !== 'waar') return;
+  const d = e.d, dicht = 1 - (door || 0), pz = (e.wisselt ? d.magie : d.pantser) || 0, mg = (e.wisselt ? d.pantser : d.magie) || 0;
+  if (soort === 'fys') schade *= 1 - pz * dicht;
+  else if (soort === 'mag') schade *= 1 - mg * dicht;
+  else if (soort === 'exp') schade *= 1 - pz / 2 * dicht;
   if (e.zwak > 0) schade *= 1.12;
+  schade = monsterSchade(e, schade, soort);
   e.hp -= schade; e.wit = .08;
   if (e.hp <= 0 && d.herrijs && !e.herrezen) {      // staat een keer weer op
     e.herrezen = true; e.hp = e.max * .5; e.rust = 2.2; e.brand = 0; if (e.blok) { e.blok.doel = null; e.blok = null; }
@@ -248,8 +249,8 @@ function raak(e, schade, soort, bron, door) {      // door = deel van pantser of
   if (e.hp <= 0) {
     e.dood = true; if (e.blok) { e.blok.doel = null; e.blok = null; }
     if (d.kroost) for (let i = 0; i < d.kroost.n; i++) maakVijand(d.kroost.t, e.pad, e.hpM, null, Math.max(0, e.afst - i * 9), e.golf);
-    const buit = d.goud * G.buit * (1 + V('algBuit') / 100);
-    geefGoud(buit); S.tel.dood++; valNa(e); laatRest(e, true);
+    const buit = d.goud * (e.deel ? .3 : 1) * G.buit * (1 + V('algBuit') / 100);
+    geefGoud(buit); S.tel.dood++; valNa(e); laatRest(e, true); monsterDood(e);
     G.teksten.push({ x: e.x, y: e.y - d.r * 2 - 6, txt: '+' + Math.round(buit), kleur: '#ffd24a', leven: .9 });
     stof(e.x, e.y - d.r, e.t === 'dw' ? '#9ffff0' : '#cfd8a8', d.baas ? 26 : 7);
     if (d.baas) { G.schud = .5; piep(90, .6, 'sawtooth', .08, 40); } else piepSoms('dood', 520, .06, 'triangle', .03, 260);
@@ -261,7 +262,7 @@ function stof(x, y, kleur, n) {
 function knal(x, y, straal) {
   G.deeltjes.push({ soort: 'ring', x, y, r: straal, kleur: '#fff2c0', leven: .35, max: .35, vx: 0, vy: 0 });
   for (let i = 0; i < 6; i++) G.deeltjes.push({ soort: 'rook', x: x + rnd(-14, 14), y: y + rnd(-8, 4), vx: rnd(-12, 12), vy: rnd(-34, -12), r: rnd(7, 12), kleur: i % 2 ? '#5a5048' : '#8a7a6a', leven: rnd(.5, .9), max: .9 });
-  stof(x, y, '#ffb03a', 9); G.schud = Math.max(G.schud, .12);
+  stof(x, y, '#ffb03a', 9); G.schud = Math.max(G.schud, .12); if (typeof grondStoot === 'function') grondStoot(x, y, Math.min(1, straal / 100));
 }
 function ontplof(x, y, straal, lo, hi, m, brand, bom) {
   knal(x, y, straal);
@@ -279,15 +280,16 @@ function ontplof(x, y, straal, lo, hi, m, brand, bom) {
 
 function stapToren(t, dt) {
   if (t.flits > 0) t.flits -= dt * 4;
+  if (torenStil(t, dt)) return;
   stapKrachten(t, dt);
   if (t.soort === 'kazerne') { kazerneExtra(t, dt); return; }
   t.cd -= dt * (t.haalUit ? 1 : (t.razend > 0 ? 2 : 1) * (t.moed > 0 ? 1.4 : 1)); if (t.cd > (t.haalUit ? 0 : t.aanloop || 0)) return;      // aanloop: zoveel seconden voor het schot begint de bemanning aan de uithaal (torenHaalUit in torens.js)
   const st = torenStat(t), R2 = st.bereik * st.bereik, x = t.plek.x, y = t.plek.y;
   let doel = null, bestRest = 1e9;
   for (const e of G.vijanden) {
-    if (e.dood || e.rust > 0 || (t.soort === 'mortier' && e.d.vlieg)) continue;
+    if (e.dood || e.rust > 0 || e.weggedoken || (t.soort === 'mortier' && e.d.vlieg)) continue;
     if ((e.x - x) ** 2 + (e.y - y) ** 2 > R2) continue;
-    const rest = e.pad.len - e.afst; if (rest < bestRest) { bestRest = rest; doel = e; }
+    const rest = e.pad.len - e.afst - (e.d.lokaas ? 1e6 : 0); if (rest < bestRest) { bestRest = rest; doel = e; }
   }
   if (!doel) { if (t.haalUit) { t.haalUit = false; t.schotT = -9; } t.cd = (t.aanloop || 0) + .1; return; }
   if (!t.haalUit && torenHaalUit(t, doel, st.tempo, G.tijd)) return;      // de bemanning haalt uit; het schot valt als cd op nul staat (velden haalUit, aanloop, schotT, schotVorig, wie)
@@ -333,7 +335,7 @@ function stapSoldaat(s, dt) {
   if (s.doel && (s.doel.dood || s.doel.weg || s.doel.blok !== s)) s.doel = null;
   if (!s.doel) {
     let best = null, bd = (s.zoek || 52) ** 2;
-    for (const e of G.vijanden) { if (e.dood || e.d.vlieg || e.d.ijl || e.rust > 0 || e.blok) continue; const d = (e.x - s.hx) ** 2 + (e.y - s.hy) ** 2; if (d < bd) { bd = d; best = e; } }
+    for (const e of G.vijanden) { if (e.dood || e.d.vlieg || e.d.ijl || e.rust > 0 || e.blok || e.weggedoken && !e.d.onzichtbaar || e.lucht > 0) continue; const d = (e.x - s.hx) ** 2 + (e.y - s.hy) ** 2; if (d < bd) { bd = d; best = e; } }
     if (best) { s.doel = best; best.blok = s; }
   }
   if (s.moed > 0) s.moed -= dt;
@@ -370,6 +372,7 @@ function stapVijand(e, dt) {
     }
   }
   if (e.verlamd > 0) { e.verlamd -= dt; return; }      // verlamd door een schildstoot
+  const tempo = monsterTempo(e, dt); if (tempo < 0) return;
   if (e.blok) {
     const s = e.blok;
     if (s.dood || s.weg) e.blok = null;
@@ -384,9 +387,9 @@ function stapVijand(e, dt) {
       return;
     }
   }
-  e.afst += e.d.sp * (e.traag > 0 ? .65 : 1) * dt;
+  e.afst += e.d.sp * (e.traag > 0 ? .65 : 1) * tempo * dt;
   if (e.afst >= e.pad.len) {
-    e.dood = true; e.weg = true; G.levens -= e.kostLevens; G.rood = .5; G.schud = Math.max(G.schud, .25);
+    e.dood = true; e.weg = true; monsterDoor(e); G.levens -= e.kostLevens; G.rood = .5; G.schud = Math.max(G.schud, .25);
     piep(140, .3, 'sawtooth', .08, 70);
     return;
   }
@@ -399,6 +402,7 @@ function raakStil(e, schade) {      // schade zonder flits of pantser (brand)
 
 function stapProjectiel(p, dt) {
   if (p.soort === 'raket') { stapRaket(p, dt); return; }
+  if (p.soort === 'spuug') { stapSpuug(p, dt); return; }
   if (p.soort === 'pijl' || p.soort === 'bol') {
     const e = p.doel, ty = e.y - (e.d.vlieg ? 26 : e.d.r);
     if (e.dood) { p.weg = true; return; }
@@ -644,7 +648,7 @@ function teken() {
   }
   for (const t of G.torens) if (t.soort === 'kazerne' && (sel === t.plek || G.rally === t)) { icoon(g, 'vlag', t.rally.x + 6, t.rally.y - 12, .8); }
   const lijst = [];
-  for (const t of G.torens) lijst.push({ y: t.plek.y + 5, f: () => tekenToren(g, t, G.tijd) });
+  for (const t of G.torens) lijst.push({ y: t.plek.y + 5, f: () => { tekenToren(g, t, G.tijd); tekenTorenStil(g, t, G.tijd); } });
   for (const s of G.soldaten) if (!s.dood) lijst.push({ y: s.y, f: () => tekenSoldaat(g, s, G.tijd) });
   if (G.held) lijst.push({ y: G.held.y, f: () => tekenHeld(g, G.held, G.tijd) });
   for (const r of G.resten) lijst.push({ y: r.y - 6, f: () => tekenRest(g, r, G.tijd) });

@@ -56,6 +56,7 @@ const vulZicht = g => g.fillRect(ZICHT.l - 2, ZICHT.t - 2, ZICHT.r - ZICHT.l + 4
 /* De ondergrond: de landschapsplaat van dit level. Valt het scherm nog buiten de plaat (heel brede vensters), dan loopt er een vergrote, donkere kopie achter. */
 function tekenOndergrond(g) {
   const p = G.wereld.plaat ? haalPlaat('k' + plaatNr(G.L)) : null, Z = ZICHT, cover = (beeld, x, y, b, h) => { const f = Math.max((Z.r - Z.l) / b, (Z.b - Z.t) / h, 1) * 1.02, mx = W / 2, my = H / 2; g.drawImage(beeld, mx - (mx - x) * f, my - (my - y) * f, b * f, h * f); g.fillStyle = 'rgba(8,16,36,.45)'; vulZicht(g); };
+  if (p && tekenGrond(g)) { G.plaatKlaar = true; G.levend = true; return; } if (G.levend) { G.levend = false; const d = GROND.doek; if (d) d.hidden = true; }
   if (p) {
     if (Z.l < KADER.x0 || Z.t < KADER.y0) spiegelRanden(g, p);
     g.drawImage(p, KADER.x0, KADER.y0, KADER.b, KADER.h); G.plaatKlaar = true; return;
