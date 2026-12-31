@@ -1,0 +1,95 @@
+'use strict';
+/* Dijkwacht: de grote reis. 50 levels door acht landen, van de Groene Heuvels tot het hart van de vulkaan, en de reiskaart waarop je ze kiest.
+   Naam, thema en padindeling van elk level staan in paden.js (PADEN); hier komen de vijanden, het goud en de zwaarte erbij. */
+const REGIOS = THEMAVOLGORDE.map(t => Object.assign({ id: t }, THEMAS[t]));
+const BAZEN = { gras: 'b1', zee: 'b0', bos: 'b2', dorp: 'b5', jungle: 'b4', ijs: 'b3', stad: 'b7', vuur: 'ko' };      // veldheer aan het eind van elk land
+const TUSSENBAAS = { 28: 'b6' };      // level 28: de Moerasheks halverwege de jungle
+const EIGEN = { bos: ['sp', 4], dorp: ['ru', 3], jungle: ['sp', 2], ijs: ['wo', 2], stad: ['gh', 3], vuur: ['ak', 2] };      // vijand die bij het land hoort
+/* z = plaats op de oude schaal van 0 tot 23: zo houden soorten, goud en zwaarte hun opbouw, uitgesmeerd over 50 levels */
+const zwaarte = i => i * 23 / (PADEN.length - 1);
+function levelTypes(z, thema) {
+  const T = [];
+  if (z < 10) T.push(['k', 1]);
+  T.push(['v', z < 1 ? 3 : 1], ['r', z < 1 ? 5 : z < 3 ? 2 : 1]);
+  if (z >= 1) T.push(['kev', z < 4 ? 4 : 2]);
+  if (z >= 3) T.push(['vl', z < 6 ? 3 : 2]);
+  if (z >= 2) T.push(['sj', z < 5 ? 6 : 4]);
+  if (z >= 5) T.push(['dw', z < 8 ? 5 : 3]);
+  if (z >= 8) T.push(['tr', z < 14 ? 8 : 6]);
+  if (EIGEN[thema]) T.push(EIGEN[thema]);
+  if (thema === 'stad' || thema === 'vuur') T.push(['sk', 4]);
+  return T;
+}
+const LICHT = { 34: .9, 36: .9, 39: .92, 42: .92, 50: .88 };      // levelnummer: minder of meer vijanden waar de simulaties een kaart te zwaar of te licht vonden
+function maakReis() {
+  const laatste = PADEN.length - 1;
+  return PADEN.map((P, i) => {
+    const z = zwaarte(i), licht = LICHT[i + 1] || 1, regio = THEMAVOLGORDE.indexOf(P.thema), eind = i === laatste || PADEN[i + 1].thema !== P.thema;
+    const L = { naam: P.naam, thema: P.thema, regio, palet: THEMAS[P.thema].palet, zaad: 101 + i * 17, wereld: {}, blikvangers: P.blikvangers, goud: Math.round((300 + 30 * z) / 5) * 5, buit: (1 + .085 * z) / Math.min(1, licht),
+      waves: Math.min(15, 7 + Math.floor(z / 2.8)), b0: (24 + 4 * z) * licht, b1: (14 + 1.75 * z) * licht, hp: (.86 + .02 * z + .0078 * z * z) * (1 + 1.05 * Math.pow(z / 23, 1.25)), kronen: 80 + 13 * i, types: levelTypes(z, P.thema) };
+    const baas = eind ? BAZEN[P.thema] : TUSSENBAAS[i + 1];
+    if (baas) { L.baas = true; L.baasType = baas; L.baasHp = i === laatste ? .55 : .15 + .022 * z; L.baasLevens = i === laatste ? 20 : 6; }
+    return metPaden(L, P);
+  });
+}
+const LEVELS = maakReis();
+EINDELOOS.thema = 'stad'; EINDELOOS.blikvangers = ['kasteel', 'stadspoort'];
+metPaden(EINDELOOS, KONINGSBRUG);
+
+/* ---------- de reiskaart: acht platen naast elkaar die in elkaar overlopen, met een doorlopende weg ---------- */
+const REGIOBREED = 960;
+function regioRoute(ri) {      // de weg door een land; begint en eindigt op dezelfde hoogte, zodat de platen aansluiten
+  const s = ri % 2 ? -1 : 1, a = [150, 120, 160, 130, 150, 140, 125, 150][ri] * s, b = [130, 150, 120, 150, 135, 150, 140, 110][ri] * -s;
+  return [[-30, 270], [60, 270], [170, 270 + a * .55], [300, 270 + a], [430, 270 + a * .5], [520, 270 + b * .45], [650, 270 + b], [780, 270 + b * .62], [890, 272], [990, 270]];
+}
+function regioLevels(ri) { return LEVELS.map((L, i) => i).filter(i => LEVELS[i].regio === ri); }
+let KNOPEN = null;
+function reisKnopen() {
+  if (KNOPEN) return KNOPEN; KNOPEN = [];
+  REGIOS.forEach((R, ri) => { const p = maakPad(regioRoute(ri)), l = regioLevels(ri); l.forEach((i, k) => { const q = puntOpPad(p, 100 + (p.len - 200) * (l.length < 2 ? .5 : k / (l.length - 1))); KNOPEN[i] = { x: q.x + ri * REGIOBREED, y: q.y }; }); });
+  return KNOPEN;
+}
+let kaartKeuze = 0;
+function maakReiskaart() {
+  const vak = $('k-kaart'); if (vak.dataset.klaar) return; vak.dataset.klaar = '1';
+  REGIOS.forEach((R, ri) => {
+    const t = el('div', 'land land-' + R.id), im = el('img'); im.alt = ''; im.loading = 'lazy'; im.decoding = 'async'; im.src = 'kaarten/r' + (ri + 1) + '.webp'; im.onerror = () => im.remove();
+    t.style.setProperty('--x', ri * REGIOBREED); if (ri) t.classList.add('volgt'); t.append(im); vak.append(t);
+    const n = el('div', 'landnaam', R.naam); n.style.setProperty('--x', ri * REGIOBREED + REGIOBREED / 2); vak.append(n);
+  });
+}
+function schaalReiskaart() { const rol = $('k-rol'), u = rol.clientHeight / KADER.h; if (u) $('k-kaart').style.setProperty('--u', u + 'px'); return u; }
+function tekenKaart() {
+  maakReiskaart(); const u = schaalReiskaart(), vak = $('k-kaart'), knopen = reisKnopen();
+  vak.querySelectorAll('.knoop').forEach(e => e.remove());
+  let verste = 0; LEVELS.forEach((L, i) => { if (i === 0 || S.sterren[i - 1] > 0) verste = i; });
+  if (!tekenKaart.gekozen) { kaartKeuze = verste; tekenKaart.gekozen = true; }
+  LEVELS.forEach((L, i) => {
+    const open = i <= verste, b = el('button', 'knoop' + (L.baas ? ' baas' : '') + (open ? (S.sterren[i] ? ' gedaan' : ' open') : ' dicht') + (i === kaartKeuze ? ' gekozen' : ''), String(i + 1));
+    b.style.setProperty('--x', knopen[i].x.toFixed(1)); b.style.setProperty('--y', knopen[i].y.toFixed(1));
+    b.setAttribute('aria-label', 'Level ' + (i + 1) + ': ' + L.naam + (open ? '' : ' (nog dicht)'));
+    const st = el('span', 'mini'); for (let s = 1; s <= 3; s++) st.append(el('i', S.sterren[i] >= s ? 'aan' : '')); b.append(st);
+    if (S.uitd[i]) b.append(el('i', 'vaan'));      // uitdaging gehaald
+    b.addEventListener('click', () => { kaartKeuze = i; tekenKaart(); });
+    vak.append(b);
+  });
+  const L = LEVELS[kaartKeuze], open = kaartKeuze <= verste, totaal = S.sterren.reduce((a, b) => a + b, 0), nr = String(kaartKeuze + 1).padStart(2, '0');
+  $('k-stand').textContent = totaal + ' van ' + LEVELS.length * 3 + ' sterren';
+  $('k-naam').textContent = L.naam;
+  $('k-regio').textContent = REGIOS[L.regio].naam + ' · level ' + (kaartKeuze + 1) + ' van ' + LEVELS.length;
+  $('k-details').textContent = L.waves + ' waves · ' + L.kronen + ' kronen bij de eerste winst' + (L.baas ? (kaartKeuze === LEVELS.length - 1 ? ' · eindgevecht met de Schaduwvorst' : ' · een veldheer bewaakt de doorgang') : '');
+  const pr = $('k-prent'); pr.hidden = !KAARTLAP[kaartKeuze + 1]; if (!pr.hidden) pr.style.backgroundPosition = (kaartKeuze % 10) / 9 * 100 + '% ' + Math.floor(kaartKeuze / 10) / 5 * 100 + '%';      // een vel met alle kaarten in het klein
+  if (open && KAARTLAP[kaartKeuze + 1]) haalPlaat('k' + nr);      // alvast laden, dan staat het landschap er meteen
+  const st = $('k-sterren'); st.textContent = ''; for (let s = 1; s <= 3; s++) st.append(el('span', 'ster' + (S.sterren[kaartKeuze] >= s ? ' aan' : '')));
+  const ud = $('k-uitdaging'), uit = uitdagingVan(kaartKeuze); ud.textContent = ''; ud.className = S.uitd[kaartKeuze] ? 'gehaald' : '';
+  ud.append(el('span', 'lint'), document.createTextNode(S.uitd[kaartKeuze] ? 'Uitdaging gehaald: ' + uit.tekst(L).toLowerCase() : 'Uitdaging: ' + uit.tekst(L).toLowerCase() + ' (' + uitdagingKronen(L) + ' kronen)'));
+  toonUitrusting('k-plek');
+  for (const id of ['k-speel', 'k-speel2']) { const sp = $(id); sp.disabled = !open; sp.className = 'koop speel' + (open ? '' : ' arm'); sp.textContent = !open ? 'Win eerst level ' + kaartKeuze : id === 'k-speel2' ? 'Speel level ' + (kaartKeuze + 1) : 'Speel ' + L.naam; }
+  const rol = $('k-rol'), naarX = knopen[kaartKeuze].x * u + 130 * u - rol.clientWidth / 2;
+  if (!tekenKaart.gerold) { tekenKaart.gerold = true; setTimeout(() => { rol.scrollLeft = Math.max(0, naarX); }, 30); }
+}
+/* gegevens voor de renderpijplijn: de acht platen van de reiskaart (nummers 801 tot 808) */
+function regioGegevens() {
+  return REGIOS.map((R, ri) => { const p = maakPad(regioRoute(ri)), blik = Object.keys(R.blik), n = v => Math.round(v * 10) / 10, L = { thema: R.id, blikvangers: [blik[0], blik[ri % 2 ? 1 : 2], blik[ri % 2 ? 4 : 3], blik[5]] };
+    return { nr: 801 + ri, naam: 'reiskaart ' + R.id, thema: R.id, zaad: 900 + ri * 13, paden: [{ pts: p.pts.map(a => [n(a.x), n(a.y)]), opening: null }], plekken: [], water: { rivieren: [], meren: [], zee: R.id === 'zee' ? [[150, 640], [170, 520], [300, 470], [470, 500], [560, 560], [600, 700], [560, 820], [100, 820]] : null }, blikvangers: plaatsBlikvangers(L, [p], [], () => false, []), openingen: [], uitgangen: [], vrij: [] }; });
+}
