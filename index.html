@@ -128,13 +128,13 @@ button.tegel:active{transform:translateY(3px);box-shadow:inset 0 0 0 3px var(--d
 #k-links{position:relative;flex:1 1 0;min-width:0;height:100%}
 #k-rol{position:absolute;inset:0;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none}
 #k-rol::-webkit-scrollbar{display:none}
-#k-kaart{--u:1px;position:relative;width:calc(var(--u)*7940);height:100%}
-.land{position:absolute;top:0;left:calc(var(--u)*var(--x));width:calc(var(--u)*1220);height:100%;background:#6f9f58}
+#k-kaart{--u:1px;position:relative;width:calc(var(--u)*7940);height:calc(var(--u)*740);min-height:100%}
+.land{position:absolute;top:0;left:calc(var(--u)*var(--x));width:calc(var(--u)*1220);height:calc(var(--u)*740);background:#6f9f58}
 .land.volgt{-webkit-mask-image:linear-gradient(90deg,transparent 4%,#000 17%);mask-image:linear-gradient(90deg,transparent 4%,#000 17%)}
 .land img{display:block;width:100%;height:100%}
 .land-zee{background:#58a9b5}.land-bos{background:#3f7a48}.land-dorp{background:#a58a4e}.land-jungle{background:#3a8458}.land-ijs{background:#c9dbea}.land-stad{background:#938a7a}.land-vuur{background:#4a3f3f}
-.landnaam{position:absolute;top:calc(var(--u)*30 + 46px);left:calc(var(--u)*(var(--x) + 130));transform:translateX(-50%);font-family:var(--kop);font-weight:800;font-size:clamp(20px,calc(var(--u)*44),52px);line-height:1;color:#fff4dc;text-shadow:0 2px 0 #3a1c1c,0 3px 12px rgba(10,8,30,.8);white-space:nowrap;pointer-events:none}
-#k-boven{position:absolute;left:0;right:0;top:0;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:calc(8px + var(--vt,env(safe-area-inset-top,0px))) 14px 0 calc(14px + var(--vl,env(safe-area-inset-left,0px)));pointer-events:none}
+#k-stand b{display:block;font-family:var(--kop);font-weight:800;font-size:19px;line-height:1.05;color:#fff4dc}#k-stand{text-align:right;white-space:nowrap}
+#k-boven{position:absolute;left:0;right:0;top:0;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:calc(12px + var(--vt,env(safe-area-inset-top,0px))) 14px 0 calc(14px + var(--vl,env(safe-area-inset-left,0px)));pointer-events:none}
 #k-boven .terug{pointer-events:auto;align-self:auto;background:rgba(15,26,60,.82);border-radius:10px;padding:5px 14px 6px}
 #k-stand{background:rgba(15,26,60,.82);border-radius:10px;padding:6px 12px;font-weight:700;opacity:1}
 #k-info{flex:none;width:clamp(290px,36vw,400px);height:100%;border-radius:0;overflow-y:auto;-webkit-overflow-scrolling:touch;box-shadow:inset 3px 0 0 var(--delfts);background-image:none;padding:calc(14px + var(--vt,env(safe-area-inset-top,0px))) calc(16px + var(--vr,env(safe-area-inset-right,0px))) calc(14px + var(--vb,env(safe-area-inset-bottom,0px))) 18px}
@@ -197,7 +197,7 @@ button.tegel:active{transform:translateY(3px);box-shadow:inset 0 0 0 3px var(--d
 <section id="s-kaart" class="scherm" hidden>
   <div id="k-links">
     <div id="k-rol"><div id="k-kaart"></div></div>
-    <div id="k-boven"><button class="terug" data-naar="home">Terug</button><div class="klein" id="k-stand"></div></div>
+    <div id="k-boven"><button class="terug" data-naar="home">Terug</button><div class="klein" id="k-stand"><b id="k-land"></b><span id="k-tel"></span></div></div>
   </div>
   <div class="tegel" id="k-info">
     <div id="k-prent" aria-hidden="true" hidden></div>
