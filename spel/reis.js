@@ -55,10 +55,17 @@ function maakReiskaart() {
   REGIOS.forEach((R, ri) => {
     const t = el('div', 'land land-' + R.id), im = el('img'); im.alt = ''; im.loading = 'lazy'; im.decoding = 'async'; im.src = 'kaarten/r' + (ri + 1) + '.webp'; im.onerror = () => im.remove();
     t.style.setProperty('--x', ri * REGIOBREED); if (ri) t.classList.add('volgt'); t.append(im); vak.append(t);
-    const n = el('div', 'landnaam', R.naam); n.style.setProperty('--x', ri * REGIOBREED + REGIOBREED / 2); vak.append(n);
   });
 }
-function schaalReiskaart() { const rol = $('k-rol'), u = rol.clientHeight / KADER.h; if (u) $('k-kaart').style.setProperty('--u', u + 'px'); return u; }
+function reisMaat() {      // op een staande telefoon met camera-eiland iets groter, zodat de bovenste levels onder de knoppen vandaan blijven
+  const h = $('k-rol').clientHeight, onder = Math.max(...reisKnopen().map(k => k.y)), vt = parseFloat(document.documentElement.style.getPropertyValue('--vt')) || 0;
+  return h / KADER.h * (vt >= 40 && innerHeight > innerWidth ? Math.min(1.2, KADER.h * .93 / (onder - KADER.y0)) : 1);
+}
+function schaalReiskaart() { const u = reisMaat(); if (u) $('k-kaart').style.setProperty('--u', u + 'px'); return u; }
+function toonLand() {      // het land dat midden in beeld is, vast rechtsboven
+  const rol = $('k-rol'), u = reisMaat(); if (!u) return;
+  const ri = Math.max(0, Math.min(REGIOS.length - 1, Math.floor(((rol.scrollLeft + rol.clientWidth / 2) / u - 130) / REGIOBREED))); if ($('k-land').textContent !== REGIOS[ri].naam) $('k-land').textContent = REGIOS[ri].naam;
+}
 function tekenKaart() {
   maakReiskaart(); const u = schaalReiskaart(), vak = $('k-kaart'), knopen = reisKnopen();
   vak.querySelectorAll('.knoop').forEach(e => e.remove());
@@ -74,7 +81,7 @@ function tekenKaart() {
     vak.append(b);
   });
   const L = LEVELS[kaartKeuze], open = kaartKeuze <= verste, totaal = S.sterren.reduce((a, b) => a + b, 0), nr = String(kaartKeuze + 1).padStart(2, '0');
-  $('k-stand').textContent = totaal + ' van ' + LEVELS.length * 3 + ' sterren';
+  $('k-tel').textContent = totaal + ' van ' + LEVELS.length * 3 + ' sterren';
   $('k-naam').textContent = L.naam;
   $('k-regio').textContent = REGIOS[L.regio].naam + ' · level ' + (kaartKeuze + 1) + ' van ' + LEVELS.length;
   $('k-details').textContent = L.waves + ' waves · ' + L.kronen + ' kronen bij de eerste winst' + (L.baas ? (kaartKeuze === LEVELS.length - 1 ? ' · eindgevecht met de Schaduwvorst' : ' · een veldheer bewaakt de doorgang') : '');
@@ -86,7 +93,8 @@ function tekenKaart() {
   toonUitrusting('k-plek');
   for (const id of ['k-speel', 'k-speel2']) { const sp = $(id); sp.disabled = !open; sp.className = 'koop speel' + (open ? '' : ' arm'); sp.textContent = !open ? 'Win eerst level ' + kaartKeuze : id === 'k-speel2' ? 'Speel level ' + (kaartKeuze + 1) : 'Speel ' + L.naam; }
   const rol = $('k-rol'), naarX = knopen[kaartKeuze].x * u + 130 * u - rol.clientWidth / 2;
-  if (!tekenKaart.gerold) { tekenKaart.gerold = true; setTimeout(() => { rol.scrollLeft = Math.max(0, naarX); }, 30); }
+  if (!tekenKaart.gerold) { tekenKaart.gerold = true; setTimeout(() => { rol.scrollLeft = Math.max(0, naarX); toonLand(); }, 30); }
+  if (!tekenKaart.luistert) { tekenKaart.luistert = true; rol.addEventListener('scroll', toonLand, { passive: true }); } toonLand();
 }
 /* gegevens voor de renderpijplijn: de acht platen van de reiskaart (nummers 801 tot 808) */
 function regioGegevens() {
