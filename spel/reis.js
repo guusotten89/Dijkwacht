@@ -22,21 +22,22 @@ function levelTypes(z, thema, i, waves, zaad) {
   const uit = alle.map((t, k) => [t, k < 2 ? k + 1 : Math.min(laatst, 1 + Math.ceil((k - 1) / Math.max(1, alle.length - 2) * (laatst - 1)))]); baas.forEach((b, k) => uit.push([b, Math.max(4, waves - 1 - k * 2), true]));
   return uit;
 }
-const LICHT = { 6: .84, 12: .9, 18: .92, 24: .95, 34: .87, 36: .87, 38: .92, 39: .92, 42: .88, 44: .92, 47: .95, 48: .82, 49: .92, 50: .85 };      // levelnummer: minder of meer vijanden waar de simulaties een kaart te zwaar of te licht vonden
-const sparen = i => 1 + .36 * klem((i - 5) / 5, 0, 1) - .14 * klem((i - 18) / 14, 0, 1);      // vanaf level 7 lopen de levenspunten op: dan moet je kronen sparen in de snelle ronde om verder te komen
+const LICHT = { 6: .84, 12: .9, 18: .92, 24: .95, 34: .83, 36: .82, 38: .92, 39: .92, 40: .92, 42: .88, 44: .92, 46: .95, 47: .88, 48: .82, 49: .92, 50: .85 };      // levelnummer: minder of meer vijanden waar de simulaties een kaart te zwaar of te licht vonden
+const aantalWaves = i => Math.min(18, 8 + Math.floor(i / 4.5));      // acht waves in het begin, achttien aan het eind
+const sparen = i => 1 + .55 * klem((i - 4) / 5, 0, 1) - .24 * klem((i - 25) / 8, 0, 1);      // vanaf level 7 lopen de levenspunten op: dan moet je kronen sparen in de snelle ronde om verder te komen
 function maakReis() {
   const laatste = PADEN.length - 1;
   return PADEN.map((P, i) => {
     const z = zwaarte(i), licht = LICHT[i + 1] || 1, regio = THEMAVOLGORDE.indexOf(P.thema), eind = i === laatste || PADEN[i + 1].thema !== P.thema;
     const L = { naam: P.naam, thema: P.thema, regio, palet: THEMAS[P.thema].palet, zaad: 101 + i * 17, wereld: {}, blikvangers: P.blikvangers, goud: Math.round((300 + 30 * z) / 5) * 5, buit: (1 + .085 * z) / Math.min(1, licht),
-      waves: Math.min(15, 7 + Math.floor(z / 2.8)), b0: (24 + 4 * z) * licht, b1: (14 + 1.75 * z) * licht, hp: sparen(i) * (.86 + .02 * z + .0078 * z * z) * (1 + 1.05 * Math.pow(z / 23, 1.25)), kronen: 30 + 5 * i, types: levelTypes(z, P.thema, i, Math.min(15, 7 + Math.floor(z / 2.8)), 101 + i * 17) };
+      waves: aantalWaves(i), b0: (24 + 4 * z) * licht, b1: (14 + 1.75 * z) * licht * Math.min(15, 7 + z / 2.8) / aantalWaves(i), menigte: 1.35 + 1.05 * klem(i / 22, 0, 1), hp: sparen(i) * (.86 + .02 * z + .0078 * z * z) * (1 + 1.05 * Math.pow(z / 23, 1.25)), kronen: 30 + 5 * i, types: levelTypes(z, P.thema, i, aantalWaves(i), 101 + i * 17) };
     const baas = eind ? BAZEN[P.thema] : TUSSENBAAS[i + 1];
     if (baas) { L.baas = true; L.baasType = baas; L.baasHp = i === laatste ? .55 : .15 + .022 * z; L.baasLevens = i === laatste ? 20 : 6; }
     return metPaden(L, P);
   });
 }
 const LEVELS = maakReis();
-EINDELOOS.thema = 'stad'; EINDELOOS.blikvangers = ['kasteel', 'stadspoort'];
+EINDELOOS.thema = 'stad'; EINDELOOS.menigte = 1.4; EINDELOOS.blikvangers = ['kasteel', 'stadspoort'];
 metPaden(EINDELOOS, KONINGSBRUG);
 { const l = Object.keys(VIJ).filter(t => VIJ[t].land && VIJ[t].rol !== 'minibaas' && heeftBeeld(t)).sort((a, b) => VIJ[a].kost - VIJ[b].kost), n = l.length; l.forEach((t, i) => { const w = 2 + Math.floor(Math.pow(i / n, 1.15) * 40); if (VIJ[t].bende || i % 3 === 0 || w > 6) EINDELOOS.types.push([t, w + (i % 3)]); }); }      // de Koningsbrug ziet alle volken langskomen
 

@@ -249,7 +249,7 @@ function controleerPrestaties() {      // boekt nieuwe prestaties bij (kronen er
   }
   return nieuw;
 }
-const kronenVoorWave = w => Math.round(5 + 1.8 * Math.min(w, 60));      // de snelle ronde is de geldmotor: hoe verder je komt, hoe meer elke wave oplevert
+const kronenVoorWave = w => Math.round(7 + 2.4 * Math.min(w, 60));      // de snelle ronde is de geldmotor: hoe verder je komt, hoe meer elke wave oplevert
 const KISTNAAM = { hout: 'Houten kist', zilver: 'Zilveren kist', goud: 'Gouden kist' };
 const KISTINHOUD = { hout: { kr: [20, 40], gratis: 0 }, zilver: { kr: [60, 100], gratis: 1 }, goud: { kr: [140, 200], gratis: 2 } };
 const gratisSporen = () => { const l = alleSporen().filter(s => U(s.id) < s.max).sort((a, b) => a.kost(U(a.id)) - b.kost(U(b.id))); return l.slice(0, Math.max(3, Math.ceil(l.length / 3))); };      // een gratis upgrade zit altijd bij de goedkoopste stappen
