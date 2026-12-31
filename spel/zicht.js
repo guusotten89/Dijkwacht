@@ -2,6 +2,12 @@
 /* Dijkwacht: het zichtbare deel van de wereld. Het speelveld (960 x 540) past altijd helemaal in beeld; wat er op een brede telefoon links en rechts of op een iPad boven en onder overblijft, vult het landschap.
    Schermmaat is veldmaat bij zoom 1: ZICHT.l en ZICHT.t zijn de linker- en bovenrand (negatief), ZICHT.r en ZICHT.b rechts en onder; il, it, ir, ib zijn de randen die een camera-eiland of thuisbalk inneemt. */
 const ZICHT = { l: 0, t: 0, r: W, b: H, il: 0, it: 0, ir: 0, ib: 0, gedraaid: false };
+/* Als app op het beginscherm geeft iOS soms (na het opstarten of na het toetsenbord) geen randen en een te kleine hoogte door, terwijl de pagina wel het hele scherm beslaat. Dan gelden de maten van het toestel zelf. */
+function appMaat() {
+  if (!(window.navigator.standalone === true && window.top === window)) return null;
+  const kort = Math.min(screen.width, screen.height), lang = Math.max(screen.width, screen.height), lig = innerWidth > innerHeight, b = lig ? lang : kort, h = lig ? kort : lang;
+  return Math.abs(innerWidth - b) <= 3 && innerHeight <= h + 3 && innerHeight >= h - (kort < 600 ? 125 : 40) ? { b, h, lig, telefoon: kort < 600, bolle: kort < 600 && lang >= 780 } : null;
+}
 function randen() {      // veilige randen van het toestel in css-beeldpunten, ook voor de menu's (--vt, --vr, --vb, --vl)
   let e = document.getElementById('randen'); if (!e) { e = document.createElement('div'); e.id = 'randen'; e.style.cssText = 'position:fixed;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)'; document.body.append(e); }
   const c = getComputedStyle(e), n = v => parseFloat(v) || 0; let q = { t: n(c.paddingTop), r: n(c.paddingRight), b: n(c.paddingBottom), l: n(c.paddingLeft) };
@@ -10,6 +16,12 @@ function randen() {      // veilige randen van het toestel in css-beeldpunten, o
     const kort = Math.min(screen.width, screen.height), lang = Math.max(screen.width, screen.height), lig = innerWidth > innerHeight, vol = innerHeight >= (lig ? kort : lang) - 3 && innerWidth >= (lig ? lang : kort) - 3;
     if (vol) q = kort < 600 ? (lig ? { t: 78, r: 59, b: 21, l: 59 } : { t: 112, r: 0, b: 34, l: 0 }) : { t: 78, r: 0, b: 20, l: 0 };
   }
+  const app = window.proefRanden ? null : appMaat();
+  if (app) {
+    if (app.bolle) { const inham = app.b >= 852 || app.h >= 852 ? 59 : 47; if (app.lig) { if (!q.l && !q.r) q.l = q.r = inham; q.b = Math.max(q.b, 20); } else { q.t = Math.max(q.t, inham); q.b = Math.max(q.b, 34); } }
+    else if (!app.lig || !app.telefoon) q.t = Math.max(q.t, app.telefoon ? 20 : 24);
+  }
+  document.documentElement.style.setProperty('--ah', app ? app.h + 'px' : '100%');
   document.documentElement.classList.toggle('appbalk', q.t >= 44 && innerWidth > innerHeight);
   for (const [k, v] of Object.entries(q)) document.documentElement.style.setProperty('--v' + k, v + 'px');
   return q;
@@ -26,7 +38,7 @@ function spiegelRanden(g, p) {
 function pasZicht(vb, vh, gedraaid) {
   const heel = Math.min(vb / W, vh / H), s = Math.min(heel * 1.09, Math.max(heel, vb / KADER.b, vh / KADER.h)), b = vb / s, h = vh / s, q = randen(), Z = ZICHT;
   Z.l = -(b - W) / 2; Z.r = Z.l + b; Z.t = -(h - H) / 2; Z.b = Z.t + h; Z.gedraaid = gedraaid;
-  const [t, r, o, l] = gedraaid ? [q.r, q.b, q.l, q.t] : [q.t, q.r, q.b, q.l]; Z.il = (vh < 560 && !window.proefRanden && window.top === window ? Math.min(l, 32) : l) / s; Z.ir = (vh < 560 && !window.proefRanden && window.top === window ? Math.min(r, 32) : r) / s; Z.it = t / s; Z.ib = Math.max(0, o / s - 8);
+  const [t, r, o, l] = gedraaid ? [q.r, q.b, q.l, q.t] : [q.t, q.r, q.b, q.l]; Z.il = (vh < 560 && !gedraaid && !window.proefRanden && window.top === window ? Math.min(l, 32) : l) / s; Z.ir = (vh < 560 && !gedraaid && !window.proefRanden && window.top === window ? Math.min(r, 32) : r) / s; Z.it = t / s; Z.ib = Math.max(0, o / s - 8);
   Z.balk = !gedraaid && t >= 44 && vb > 640;      // de knoppenbalk van de app ligt over het spel: onze bovenrij komt er precies tussen
   if (Z.balk) { Z.bl = 94 / s; Z.br = 204 / s; Z.it = Math.max(0, 46 / s - 30); }
   Z.lijst = !!window.proefLijst || (!gedraaid && innerWidth > innerHeight && window.top !== window && navigator.maxTouchPoints > 1 && innerHeight < Math.min(screen.width, screen.height) - 24 && innerWidth < Math.max(screen.width, screen.height) - 24);      // de app houdt een rand vrij

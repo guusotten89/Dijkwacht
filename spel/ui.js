@@ -379,10 +379,11 @@ function toonUitslag(r) {
 
 /* Het spel vult het hele scherm. Houd je een telefoon of iPad rechtop, dan ligt het spel een kwartslag gedraaid: draai het toestel en het staat goed, ook als het scherm zelf op slot staat. */
 function pasAan() {
+  randen();
   if (!canvas) return;
   const vak = $('s-spel'); if (vak.hidden) return;
   vak.classList.remove('gedraaid'); vak.style.width = vak.style.height = vak.style.transform = '';
-  const b = vak.clientWidth, h = Math.min(vak.clientHeight || 1e9, window.innerHeight) || window.innerHeight; if (!b || !h) return;
+  const b = vak.clientWidth, h = appMaat() ? vak.clientHeight : Math.min(vak.clientHeight || 1e9, window.innerHeight) || window.innerHeight; if (!b || !h) return;
   const draai = h > b * 1.05, vb = draai ? h : b, vh = draai ? b : h;
   if (draai) { vak.classList.add('gedraaid'); vak.style.width = vb + 'px'; vak.style.height = vh + 'px'; vak.style.transform = 'translateX(' + b + 'px) rotate(90deg)'; }
   vak.classList.toggle('laag', vh < 640);
@@ -466,6 +467,10 @@ function start(data) {
   koppelBackup();
   for (const id of ['b-vol', 'p-vol']) $(id).addEventListener('click', wisselVol); for (const e of ['fullscreenchange', 'webkitfullscreenchange']) document.addEventListener(e, () => { volKnoppen(); setTimeout(pasAan, 120); }); volKnoppen(); randen();
   for (const id of ['k-speel', 'k-speel2']) $(id).addEventListener('click', () => begin('veldtocht', kaartKeuze));
+  let vorig = ''; const waak = () => { const q = randen(), a = appMaat(), k = [q.t, q.r, q.b, q.l, innerWidth, innerHeight, a ? a.h : 0].join(); if (vorig && k !== vorig) maat(); vorig = k; };      // iOS meldt een verandering van de randen niet altijd
+  setInterval(waak, 1000); for (const t of [100, 400]) setTimeout(waak, t); document.addEventListener('visibilitychange', () => { if (!document.hidden) setTimeout(waak, 100); });
+  document.addEventListener('focusout', () => setTimeout(() => { if (!/^(INPUT|TEXTAREA)$/.test((document.activeElement || {}).tagName) && window.scrollY) window.scrollTo(0, 0); waak(); }, 150));
+  window.addEventListener('scroll', () => { if (window.scrollY && !/^(INPUT|TEXTAREA)$/.test((document.activeElement || {}).tagName)) window.scrollTo(0, 0); }, { passive: true });
   let meetKlok = 0; const maat = () => { pasAan(); if (scherm === 'kaart') tekenKaart(); clearTimeout(meetKlok); meetKlok = setTimeout(() => meetScherm('draai'), 700); }; window.addEventListener('resize', maat); window.addEventListener('orientationchange', () => setTimeout(maat, 250));
   document.addEventListener('visibilitychange', () => { if (document.hidden && scherm === 'spel' && G && !G.klaar && !G.pauze) pauzeer(true); });
   if (data && typeof data.inv === 'string') $('bk-in').value = data.inv;
