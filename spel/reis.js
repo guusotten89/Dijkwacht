@@ -16,7 +16,7 @@ function levelTypes(z, thema, i, waves, zaad) {
   if (EIGEN[thema]) T.push(EIGEN[thema][0]); if (thema === 'stad' || thema === 'vuur') T.push('sk');
   const volk = Object.keys(VIJ).filter(t => VIJ[t].land === thema && VIJ[t].vanaf <= nr && heeftBeeld(t)), baas = volk.filter(t => VIJ[t].rol === 'minibaas' && VIJ[t].vanaf === nr), rest = volk.filter(t => VIJ[t].rol !== 'minibaas');
   const deel = (l, n) => { const nieuw = l.filter(t => VIJ[t].vanaf === nr); return nieuw.concat(schud(l.filter(t => !nieuw.includes(t))).slice(0, Math.max(1, n - nieuw.length))); };      // wat nieuw is komt zeker, de rest wisselt per kaart
-  const kies = deel(rest.filter(t => VIJ[t].bende), 8), wezens = deel(rest.filter(t => !VIJ[t].bende), 4), zwerf = schud(T).slice(0, 1);      // de bende van het land is de hoofdmacht, de wezens zijn de verrassing
+  const kies = deel(rest.filter(t => VIJ[t].bende), 8), wezens = deel(rest.filter(t => !VIJ[t].bende), 3), zwerf = schud(T).slice(0, 1);      // de bende van het land is de hoofdmacht, de wezens zijn de verrassing
   if (i < 3) zwerf[0] = 'k'; const alle = [...new Set(kies.concat(wezens, zwerf))].sort((a, b) => VIJ[a].kost - VIJ[b].kost), laatst = Math.max(3, waves - 2);
   const eerst = alle.findIndex(t => VIJ[t].bende); if (eerst > 0) alle.unshift(alle.splice(eerst, 1)[0]);      // de eerste wave is altijd van de bende
   const uit = alle.map((t, k) => [t, k < 2 ? k + 1 : Math.min(laatst, 1 + Math.ceil((k - 1) / Math.max(1, alle.length - 2) * (laatst - 1)))]); baas.forEach((b, k) => uit.push([b, Math.max(4, waves - 1 - k * 2), true]));

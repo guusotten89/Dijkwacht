@@ -1,0 +1,3 @@
+const { chromium } = require('/opt/npm-tools/node_modules/playwright');
+(async () => { const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome', headless: true, args: ['--no-sandbox'] }), p = await b.newPage(); p.on('pageerror', e => console.log('FOUT', e.message, (e.stack||'').split('\n')[1])); await p.route(/^https?:/, r => r.abort()); await p.goto('file:///home/claude/dijkwacht/index.html'); await p.waitForTimeout(300);
+ console.log(await p.evaluate(() => { const T={}; LEVELS.forEach((L,i)=>{startSpel("veldtocht",i);const o=T[L.thema]=T[L.thema]||[0,0,0,0];G.waves.forEach(w=>w.forEach(g=>{const b=VIJ[g.t].bende?0:1;o[b]+=g.n;o[2+b]++}))});return JSON.stringify(T)})); await b.close(); })();

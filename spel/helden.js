@@ -146,11 +146,11 @@ function stapHeld(h, dt) {
   }
   if (h.hp < h.vorigHp) h.strijd = 0;
   h.strijd += dt;
-  if (h.doel && h.hulp && !h.doel.dood && !h.doel.weg && !h.doel.blok && !(h.doel.rust > 0)) { h.doel.blok = h; h.hulp = false; }      // de ander viel weg: de held neemt het blokkeren over
+  if (h.doel && h.hulp && !h.doel.dood && !h.doel.weg && !h.doel.blok && !(h.doel.los > G.tijd) && !(h.doel.rust > 0)) { h.doel.blok = h; h.hulp = false; }      // de ander viel weg: de held neemt het blokkeren over
   if (h.doel && (h.doel.dood || h.doel.weg || (h.hulp ? !h.doel.blok || h.doel.blok === h : h.doel.blok !== h))) { h.doel = null; h.hulp = false; }
   if (!h.doel && !h.onderweg) {
     let best = null, bd = h.d.grijp * h.d.grijp;
-    for (const e of G.vijanden) { if (e.dood || e.d.vlieg || e.d.ijl || e.rust > 0 || e.blok) continue; const d = (e.x - h.hx) ** 2 + (e.y - h.hy) ** 2; if (d < bd) { bd = d; best = e; } }
+    for (const e of G.vijanden) { if (e.dood || e.d.vlieg || e.d.ijl || e.los > G.tijd || e.rust > 0 || e.blok) continue; const d = (e.x - h.hx) ** 2 + (e.y - h.hy) ** 2; if (d < bd) { bd = d; best = e; } }
     if (best) { h.doel = best; best.blok = h; h.hulp = false; }
     else if (!h.d.bereik) {      // niemand vrij: help een soldaat of boer die al iemand tegenhoudt
       for (const e of G.vijanden) { if (e.dood || e.d.vlieg || e.d.ijl || e.rust > 0 || e.weggedoken || !e.blok || e.blok === h) continue; const d = (e.x - h.hx) ** 2 + (e.y - h.hy) ** 2; if (d < bd) { bd = d; best = e; } }
