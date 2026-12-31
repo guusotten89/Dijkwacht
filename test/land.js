@@ -1,26 +1,6 @@
 const { chromium } = require('/opt/npm-tools/node_modules/playwright');
-(async () => {
-  const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome', headless: true, args: ['--no-sandbox'] });
-  const page = await (await browser.newContext({ viewport: { width: 960, height: 540 }, deviceScaleFactor: 1 })).newPage();
-  const fouten = [];
-  page.on('pageerror', e => fouten.push('PAGEERROR ' + e.message + ' ' + (e.stack || '').split('\n').slice(1, 3).join(' | ')));
-  await page.goto('file:///home/claude/dijkwacht/index.html'); await page.waitForTimeout(400);
-  const lijst = JSON.parse(process.argv[2]);
-  const voor = process.argv[3] || 'a';
-  for (const [modus, lvl, naam, zoom] of lijst) {
-    const info = await page.evaluate(([modus, lvl, zoom]) => {
-      begin(modus, lvl); roepWave(); G.goud = [3000, 3000];
-      const s = ['boog', 'magie', 'mortier', 'kazerne']; G.plekken.slice(0, 5).forEach((p, i) => { bouw(p, s[i % 4]); if (i % 2) verbeter(p); });
-      for (let i = 0; i < 300; i++) stap(.05);
-      if (typeof zoom === 'string') { const w0 = G.wereld, o = w0[zoom] || w0.props.find(p => p.soort === zoom) || { x: 480, y: 270 }; zoom = [2.5, o.x - 192, o.y - 120]; } if (zoom) { G.cam.z = zoom[0]; G.cam.x = Math.max(0, Math.min(W - W / zoom[0], zoom[1])); G.cam.y = Math.max(0, Math.min(H - H / zoom[0], zoom[2])); }
-      const t0 = performance.now(); for (let i = 0; i < 30; i++) teken(); const ms = (performance.now() - t0) / 30;
-      const w = G.wereld; return { naam: G.L.naam, palet: G.L.palet, props: w.props.length, ms: ms.toFixed(2) };
-    }, [modus, lvl, zoom]);
-    await page.waitForTimeout(250);
-    await page.screenshot({ path: '/home/claude/test/land/' + voor + '-' + naam + '.png' });
-    console.log(naam, JSON.stringify(info));
-  }
-  await page.evaluate(() => { G = null; S = nieuwSave(); bewaar(); });
-  console.log(fouten.length ? 'FOUTEN:\n' + fouten.join('\n') : 'geen fouten');
-  await browser.close();
-})();
+(async () => { const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome', headless: true, args: ['--no-sandbox', '--no-proxy-server'] });
+ for (const [n, w, h, sw, sh] of [['s', 393, 793, 393, 852], ['l', 852, 393, 393, 852], ['i', 820, 1180, 820, 1180]]) { const c = await b.newContext({ viewport: { width: w, height: h }, screen: { width: sw, height: sh }, hasTouch: true, serviceWorkers: 'block' }); await c.addInitScript(() => Object.defineProperty(navigator, 'standalone', { value: true })); await c.route(/fonts\./, r => r.abort());
+  const p = await c.newPage(); p.on('pageerror', e => console.log('FOUT', e.message)); await p.goto('http://localhost:8124/'); await p.waitForTimeout(500); await p.evaluate(() => { S.sterren = [3, 3, 3, 3].concat(new Array(46).fill(0)); naar('kaart'); }); await p.waitForTimeout(900); await p.screenshot({ path: '/home/claude/test/land-' + n + '.png' });
+  console.log(n, await p.evaluate(async () => { const uit = [], r = $('k-rol'), ks = reisKnopen().map(k => k.y), st0 = $('k-stand').getBoundingClientRect(), onderkant = r.getBoundingClientRect().bottom, kn = [...document.querySelectorAll('.knoop')].map(e => e.getBoundingClientRect()); uit.push('knopen y ' + Math.round(Math.min(...ks)) + '-' + Math.round(Math.max(...ks)) + ', boven ' + Math.round(Math.min(...kn.map(q => q.top))) + ' onder ' + Math.round(Math.max(...kn.map(q => q.bottom))) + ' van ' + Math.round(onderkant) + ', maat ' + (reisMaat() * KADER.h / r.clientHeight).toFixed(2)); for (let i = 0; i <= 8; i++) { r.scrollLeft = r.scrollWidth * i / 8; await new Promise(q => setTimeout(q, 60)); uit.push($('k-land').textContent); } const t = document.querySelector('#k-boven .terug').getBoundingClientRect(), s = $('k-stand').getBoundingClientRect(); return uit.join(', ') + ' | terug tot ' + Math.round(t.right) + ', land vanaf ' + Math.round(s.left) + '-' + Math.round(s.right) + ' y ' + Math.round(s.top) + '-' + Math.round(s.bottom); })); await c.close(); }
+ await b.close(); })();

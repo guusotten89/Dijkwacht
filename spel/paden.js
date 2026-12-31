@@ -355,7 +355,8 @@ function plekVrij(paden, nat, x, y) {
   for (const p of paden) for (const q of p.pts) if ((q.x - x) ** 2 + (q.y - y) ** 2 < 47 * 47) return false;
   return true;
 }
-function maakPlekken(paden, aantal, nat, L) {
+const PLEKKENMEER = 1.6, NAUW = 62;      // na de hoofdplekken komen er nog zoveel bij, om de blikvangers heen
+function maakPlekken(paden, aantal, nat, L, w) {
   const uit = [], ver = (x, y) => uit.every(q => (q.x - x) ** 2 + (q.y - y) ** 2 >= PLEKAFSTAND * PLEKAFSTAND);
   const neem = (x, y) => uit.push({ x: Math.round(x), y: Math.round(y), toren: null, eig: 0, nr: 0 });
   for (const [x, y] of (L && L.plekkenXY) || []) if (uit.length < aantal && ver(x, y)) neem(x, y);
@@ -382,6 +383,20 @@ function maakPlekken(paden, aantal, nat, L) {
     if (!best) break;
     best.weg = true; for (const m of best.raakt) m.n++; neem(best.x, best.y);
   }
+  let blik = null;
+  if (L && L.thema && typeof plaatsBlikvangers === 'function') {
+    blik = plaatsBlikvangers(L, paden, uit, nat, (w && w.openingen) || []); const doel = Math.round(aantal * PLEKKENMEER);
+    const vrij = (x, y) => uit.every(q => Math.hypot(q.x - x, (q.y - y) * 1.06) >= NAUW) && blik.every(b => Math.hypot(b.x - x, (b.y - y) * 1.35) - 28 - (y < b.y && Math.abs(b.x - x) < b.r * .7 ? 14 : 0) >= b.r * .9);
+    const extra = []; for (let y = 92; y <= H - 34; y += 6) for (let x = 40; x <= W - 40; x += 6) {
+      if (!plekVrij(paden, nat, x, y) || mond.some(m => (m[0] - x) ** 2 + (m[1] - y) ** 2 < m[2] * m[2]) || !vrij(x, y)) continue;
+      const raakt = M.filter(m => (m.x - x) ** 2 + (m.y - y) ** 2 < PLEKBEREIK * PLEKBEREIK); if (raakt.length < 5) continue;
+      let d = 1e9; for (const m of raakt) d = Math.min(d, Math.hypot(m.x - x, m.y - y)); if (d > 96) continue; extra.push({ x, y, raakt, d });
+    }
+    while (uit.length < doel) {
+      let best = null, bw = 0; for (const k of extra) { if (k.weg || (k.weg = !vrij(k.x, k.y))) continue; let s = 0; for (const m of k.raakt) s += m.w / (1 + .75 * m.n); s *= k.d < 66 ? 1.25 : 1; let buur = 1e9; for (const q of uit) buur = Math.min(buur, Math.hypot(q.x - k.x, q.y - k.y)); if (buur < 72) s *= 1.15; if (s > bw) { bw = s; best = k; } }
+      if (!best) break; best.weg = true; for (const m of best.raakt) m.n++; neem(best.x, best.y);
+    }
+  }
   uit.sort((a, b) => a.x + a.y * .2 - b.x - b.y * .2);
-  return uit.map((q, i) => (q.nr = i, q));
+  const lijst = uit.map((q, i) => (q.nr = i, q)); lijst.blik = blik; return lijst;
 }

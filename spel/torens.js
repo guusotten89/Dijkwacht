@@ -273,7 +273,7 @@ function stafTop(id, start, tijd, kijk) {      // waar het kristal hoort als de 
    Elk sheet gebouw-<soort>-<stand> heeft een beeld 'achter' en een beeld 'voor' (borstwering); de bemanning staat daartussen. Het anker is het midden van de voet,
    GEBOUWVOET veldpunten onder t.plek.y. Het manifest geeft ankerpunten (punt: vlag, vlam, rook, gloei, loop) in veldpunten vanaf dat anker.
    Is een stand nog niet geladen, dan toont het spel de vorige stand; is er niets geladen, dan de getekende toren. */
-const GEBOUWVOET = 8;
+const GEBOUWVOET = 0;      // het midden van de voet staat op het midden van de bouwplaats
 /* voeten van de bemanning per gebouw, in veldpunten vanaf het anker. De eerste is de hoofdfiguur; bij de mortier is dat de kanonnier en de tweede de lader. */
 const TORENVOLK = {
   boog: { 0: [[0, -31]], 1: [[0, -38]], 2: [[10, -45.5], [-10, -45]], a: [[10, -51], [-10, -50.5]], b: [[8, -52.5], [-8, -52]], a5: [[0, -53], [-13.2, -56.5], [13.2, -56.5]], b5: [[0, -53], [-10.5, -57.5], [10.5, -57.5]] },

@@ -63,7 +63,7 @@ function maakWave(n, L, rng, aantalPaden, factor) {
 /* ---------- een potje starten ---------- */
 function startSpel(modus, levelIdx) {
   const L = modus === 'veldtocht' ? LEVELS[levelIdx] : EINDELOOS, coop = modus === 'coop';
-  const paden = L.paden.map(maakPad), wereld = maakWereld(L, paden), plekken = maakPlekken(paden, L.plekken + (coop ? 2 : 0), wereld.nat, L);
+  const paden = L.paden.map(maakPad), wereld = maakWereld(L, paden), plekken = maakPlekken(paden, L.plekken, wereld.nat, L, wereld);
   vulWereld(wereld, paden, plekken);
   if (coop) plekken.forEach((p, i) => { p.eig = i % 2; });
   const rng = zaadRng(L.zaad * 97 + 5), graad = modus === 'veldtocht' ? GRADEN[S.graad] || GRADEN[1] : GRADEN[1], start = Math.round(L.goud * graad.goud) + V('algGoud');
@@ -636,7 +636,7 @@ function teken() {
   tekenOndergrond(g);
   tekenWereldOnder(g, G.wereld, G.tijd);
   if (G.plassen.length) tekenPlassen(g, G.tijd);
-  if (G.coop) for (const p of G.plekken) { g.strokeStyle = SPELER[p.eig]; g.lineWidth = 3; ell(g, p.x, p.y + 8, 27, 12.5); g.stroke(); }
+  if (G.coop) for (const p of G.plekken) { g.strokeStyle = SPELER[p.eig]; g.lineWidth = 3; ell(g, p.x, p.y, 28, 15); g.stroke(); }
   const sel = G.menu && G.menu.plek;
   if (sel) {
     const R = sel.toren ? torenStat(sel.toren).bereik : 0;
@@ -644,7 +644,7 @@ function teken() {
   }
   for (const t of G.torens) if (t.soort === 'kazerne' && (sel === t.plek || G.rally === t)) { icoon(g, 'vlag', t.rally.x + 6, t.rally.y - 12, .8); }
   const lijst = [];
-  for (const t of G.torens) lijst.push({ y: t.plek.y + 12, f: () => tekenToren(g, t, G.tijd) });
+  for (const t of G.torens) lijst.push({ y: t.plek.y + 5, f: () => tekenToren(g, t, G.tijd) });
   for (const s of G.soldaten) if (!s.dood) lijst.push({ y: s.y, f: () => tekenSoldaat(g, s, G.tijd) });
   if (G.held) lijst.push({ y: G.held.y, f: () => tekenHeld(g, G.held, G.tijd) });
   for (const r of G.resten) lijst.push({ y: r.y - 6, f: () => tekenRest(g, r, G.tijd) });
@@ -750,7 +750,7 @@ function openMenu(plek) {
 function tekenMenu(g) {
   const m = G.menu, p = m.plek, geld = G.goud[p.eig];
   g.textAlign = 'center'; g.textBaseline = 'middle';
-  g.strokeStyle = G.coop ? SPELER[p.eig] : '#fff'; g.lineWidth = 3; ell(g, p.x, p.y + 8, 29, 13.5); g.stroke();
+  g.strokeStyle = G.coop ? SPELER[p.eig] : '#fff'; g.lineWidth = 3; ell(g, p.x, p.y, 31, 17); g.stroke();
   for (const k of m.knoppen) {
     const kan = !k.vol && !k.dicht && !k.slot && (k.kost <= 0 || geld >= k.kost), kies = m.gekozen === k;
     grondschaduw(g, k.x, k.y + 4, 27, 27);
@@ -816,7 +816,9 @@ function tik(x, y) {
     G.menu = null;
   }
   if (heldTik(x, y)) return;
-  for (const p of G.plekken) if (Math.hypot(p.x - x, p.y + 2 - y) <= 34) { openMenu(p); return; }
+  let raak = null, ver = 34;      // de dichtstbijzijnde bouwplek; een toren kun je ook op zijn lijf aantikken
+  for (const p of G.plekken) { let d = Math.hypot(p.x - x, p.y - y); if (p.toren) for (const h of [18, 36]) d = Math.min(d, Math.hypot(p.x - x, p.y - h - y) + 6); if (d < ver) { ver = d; raak = p; } }
+  if (raak) { openMenu(raak); return; }
   tikWereld(G.wereld, x, y);
 }
 

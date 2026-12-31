@@ -52,8 +52,7 @@ const binnenKader = (x, y, m = 0) => x > KADER.x0 - m && x < KADER.x0 + KADER.b 
 /* ---------- alles neerzetten ---------- */
 function vulLandschap(w, paden, plekken) {
   const L = w.L, T = THEMALEVEN[L.thema], r = zaadRng(L.zaad * 131 + 17);
-  const eind = L === EINDELOOS, vast = eind ? maakPlekken(paden, L.plekken, w.nat, L) : plekken, alle = eind ? maakPlekken(paden, L.plekken + 2, w.nat, L) : plekken;      // de snelle ronde heeft samen twee bouwplekken meer: hetzelfde landschap moet bij allebei kloppen
-  w.blikvangers = plaatsBlikvangers(L, paden, vast, w.nat, w.openingen || []); w.vrijhouden = [];
+  const alle = plekken; w.blikvangers = plekken.blik || plaatsBlikvangers(L, paden, plekken, w.nat, w.openingen || []); w.vrijhouden = [];
   Object.assign(w, { beesten: [], trek: null, trekIn: 5, sfeer: [], wolken: [], oevers: [], boten: [], viswater: null, blikTik: {} });
   const P = []; for (const p of paden) for (let i = 0; i < p.pts.length; i += 2) P.push(p.pts[i]);
   const reserveer = (q, straal) => { w.vrijhouden.push({ x: Math.round(q.x), y: Math.round(q.y), r: straal }); return { x: Math.round(q.x), y: Math.round(q.y) }; };
@@ -90,7 +89,7 @@ function vulLandschap(w, paden, plekken) {
   if (T.geheim.includes('kikker')) { const q = zoek(22, 12, { bij: natBij }); if (q) { const p = reserveer(q, q.r); w.kikker = { x: p.x, y: p.y, vx: p.x, vy: p.y, tikken: 0, prins: false, sprong: 0, kijk: 1 }; for (let i = 0; i < 6; i++) { const a = i / 6 * TAU + r(), l = q.r * (i % 2 ? .85 : .45); w.oevers.push({ x: p.x + Math.cos(a) * l, y: p.y + Math.sin(a) * l * .7 }); } } }
   for (const b of w.blikvangers) {
     if (b.soort === 'vulkaan') {      // zelfde rekensom als themas/vuur-delen.js: de berg wordt lager als er vlak achter hem een pad of bouwplek ligt
-      let m = b.r / 96; for (let d = -b.r * .8; d <= b.r * .8; d += 6) { let n = 400; for (const q of P) if (Math.abs(q.x - b.x - d) < 9 && q.y < b.y) n = Math.min(n, b.y - q.y - 50); for (const q of vast) if (Math.abs(q.x - b.x - d) < 27 && q.y < b.y) n = Math.min(n, b.y - q.y - 46); m = Math.min(m, (n - 4) / 17 / (4.9 * Math.pow(1 - Math.abs(d) / b.r, 1.1) + .9)); }
+      let m = b.r / 96; for (let d = -b.r * .8; d <= b.r * .8; d += 6) { let n = 400; for (const q of P) if (Math.abs(q.x - b.x - d) < 9 && q.y < b.y) n = Math.min(n, b.y - q.y - 50); for (const q of alle) if (Math.abs(q.x - b.x - d) < 27 && q.y < b.y) n = Math.min(n, b.y - q.y - 46); m = Math.min(m, (n - 4) / 17 / (4.9 * Math.pow(1 - Math.abs(d) / b.r, 1.1) + .9)); }
       const hoog = Math.max(.55, m); w.vulkaan = { x: b.x, y: b.y, r: b.r * Math.max(.6, hoog), top: b.y - 78 * hoog, tikken: 0, cd: 0, gloed: 0 };
     }
     if (b.soort === 'molen' || b.soort === 'watermolen') w.molen = { x: b.x, y: b.y, r: b.r, plaat: true, hoek: 0, snel: .5, wind: 0, water: b.soort === 'watermolen' };
