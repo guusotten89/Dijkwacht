@@ -5,6 +5,8 @@ const alsApp = () => navigator.standalone === true || matchMedia('(display-mode:
   document.documentElement.classList.add('web'); if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
   const voet = document.querySelector('#s-home .voet'), tip = document.getElementById('web-tip'), iOS = /iPhone|iPad/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
   if (!alsApp() && iOS) { tip.hidden = false; tip.textContent = 'Speel schermvullend: tik in Safari op de deelknop en kies Zet op beginscherm'; }
+  const maten = document.createElement('p'); maten.id = 'web-maten'; maten.style.cssText = 'font-size:13px;opacity:.6'; document.querySelector('#s-backup .kolom').append(maten);      // handig bij een screenshot
+  setInterval(() => { if (scherm === 'backup') { const q = randen(), a = appMaat(); maten.textContent = 'Scherm ' + screen.width + ' x ' + screen.height + ', beeld ' + innerWidth + ' x ' + innerHeight + ', randen ' + [q.t, q.r, q.b, q.l].join(' ') + (alsApp() ? ', app' : ', browser') + (a ? ' volledig' : ''); } }, 1000);
   if (!('serviceWorker' in navigator) || location.protocol === 'file:') return;
   const knop = document.createElement('button'); knop.id = 'b-los'; voet.append(knop); const klaarTekst = 'Werkt ook zonder internet';
   const zet = t => { knop.textContent = t; }; let los = false; try { los = localStorage.getItem('dijkwacht-los') === '1'; } catch (e) { /* geen opslag */ } zet(los ? klaarTekst : 'Download voor zonder internet (45 MB)');
