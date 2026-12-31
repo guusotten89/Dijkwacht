@@ -17,12 +17,15 @@ function randen() {      // veilige randen van het toestel in css-beeldpunten, o
     if (vol) q = kort < 600 ? (lig ? { t: 78, r: 59, b: 21, l: 59 } : { t: 112, r: 0, b: 34, l: 0 }) : { t: 78, r: 0, b: 20, l: 0 };
   }
   const app = window.proefRanden ? null : appMaat();
+  let waas = 0;      // iOS legt bij de klok een waas over de pagina die nog zo'n 40 punten doorloopt; daar zetten we niets neer
   if (app) {
-    if (app.bolle) { const inham = app.b >= 852 || app.h >= 852 ? 59 : 47; if (app.lig) { if (!q.l && !q.r) q.l = q.r = inham; q.b = Math.max(q.b, 20); } else { q.t = Math.max(q.t, inham); q.b = Math.max(q.b, 34); } }
-    else if (!app.lig || !app.telefoon) q.t = Math.max(q.t, app.telefoon ? 20 : 24);
+    if (app.bolle) { const inham = app.b >= 852 || app.h >= 852 ? 59 : 47; if (app.lig) { if (!q.l && !q.r) q.l = q.r = inham; q.b = Math.max(q.b, 20); } else { q.t = Math.max(q.t, inham); q.b = Math.max(q.b, 34); waas = 42; } }
+    else if (!app.lig || !app.telefoon) { q.t = Math.max(q.t, app.telefoon ? 20 : 24); waas = app.telefoon ? 34 : 32; }
+    q.t += waas;
   }
+  document.documentElement.classList.toggle('waas', waas > 0);
   document.documentElement.style.setProperty('--ah', app ? app.h + 'px' : '100%');
-  document.documentElement.classList.toggle('appbalk', q.t >= 44 && innerWidth > innerHeight);
+  document.documentElement.classList.toggle('appbalk', !app && q.t >= 44 && innerWidth > innerHeight);
   for (const [k, v] of Object.entries(q)) document.documentElement.style.setProperty('--v' + k, v + 'px');
   return q;
 }
@@ -39,7 +42,7 @@ function pasZicht(vb, vh, gedraaid) {
   const heel = Math.min(vb / W, vh / H), s = Math.min(heel * 1.09, Math.max(heel, vb / KADER.b, vh / KADER.h)), b = vb / s, h = vh / s, q = randen(), Z = ZICHT;
   Z.l = -(b - W) / 2; Z.r = Z.l + b; Z.t = -(h - H) / 2; Z.b = Z.t + h; Z.gedraaid = gedraaid;
   const [t, r, o, l] = gedraaid ? [q.r, q.b, q.l, q.t] : [q.t, q.r, q.b, q.l]; Z.il = (vh < 560 && !gedraaid && !window.proefRanden && window.top === window ? Math.min(l, 32) : l) / s; Z.ir = (vh < 560 && !gedraaid && !window.proefRanden && window.top === window ? Math.min(r, 32) : r) / s; Z.it = t / s; Z.ib = Math.max(0, o / s - 8);
-  Z.balk = !gedraaid && t >= 44 && vb > 640;      // de knoppenbalk van de app ligt over het spel: onze bovenrij komt er precies tussen
+  Z.balk = !gedraaid && t >= 44 && vb > 640 && !document.documentElement.classList.contains('waas');      // de knoppenbalk van de app ligt over het spel: onze bovenrij komt er precies tussen
   if (Z.balk) { Z.bl = 94 / s; Z.br = 204 / s; Z.it = Math.max(0, 46 / s - 30); }
   Z.lijst = !!window.proefLijst || (!gedraaid && innerWidth > innerHeight && window.top !== window && navigator.maxTouchPoints > 1 && innerHeight < Math.min(screen.width, screen.height) - 24 && innerWidth < Math.max(screen.width, screen.height) - 24);      // de app houdt een rand vrij
   legHud(); return s;

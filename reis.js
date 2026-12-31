@@ -59,7 +59,7 @@ function maakReiskaart() {
 }
 function reisMaat() {      // op een staande telefoon met camera-eiland iets groter, zodat de bovenste levels onder de knoppen vandaan blijven
   const h = $('k-rol').clientHeight, onder = Math.max(...reisKnopen().map(k => k.y)), vt = parseFloat(document.documentElement.style.getPropertyValue('--vt')) || 0;
-  return h / KADER.h * (vt >= 40 && innerHeight > innerWidth ? Math.min(1.2, KADER.h * .93 / (onder - KADER.y0)) : 1);
+  return h / KADER.h * (vt >= 40 && innerHeight > innerWidth && innerWidth < 600 ? Math.min(1.35, KADER.h * .93 / (onder - KADER.y0)) : 1);
 }
 function schaalReiskaart() { const u = reisMaat(); if (u) $('k-kaart').style.setProperty('--u', u + 'px'); return u; }
 function toonLand() {      // het land dat midden in beeld is, vast rechtsboven
