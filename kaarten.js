@@ -34,7 +34,7 @@ function plaatsBlikvangers(L, paden, plekken, nat, openingen) {
 }
 /* Alles wat de renderpijplijn van een kaart moet weten. */
 function kaartVan(L, nr) {
-  const paden = L.paden.map(maakPad), w = maakWereld(L, paden), plekken = maakPlekken(paden, L.plekken, w.nat, L), n = v => Math.round(v * 10) / 10; vulWereld(w, paden, plekken);
+  const paden = L.paden.map(maakPad), w = maakWereld(L, paden), plekken = maakPlekken(paden, L.plekken, w.nat, L, w), n = v => Math.round(v * 10) / 10; vulWereld(w, paden, plekken);
   const oi = i => { const k = (L.openingen || []).findIndex(o => o.pad === i); return k < 0 ? null : k; }, uitg = [];
   for (const p of paden) { const q = puntOpPad(p, p.len - 56); if (!uitg.some(u => Math.hypot(u.x - q.x, u.y - q.y) < 40)) uitg.push({ x: n(q.x), y: n(q.y), hoek: n(Math.atan2(q.dy, q.dx) * 100) / 100 }); }
   return { nr, naam: L.naam, thema: L.thema, zaad: L.zaad, paden: paden.map((p, i) => ({ pts: p.pts.map(a => [n(a.x), n(a.y)]), opening: oi(i) })), plekken: plekken.map(q => [q.x, q.y]),
